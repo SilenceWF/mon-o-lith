@@ -1,0 +1,9 @@
+mon-o-lith
+Copyright 2026 the mon-o-lith contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes third-party software under their own licenses, among them:
+Laravel (MIT), Livewire (MIT), Alpine.js (MIT), Tailwind CSS (MIT), Lucide icons (ISC),
+Commissioner and Manrope fonts (SIL Open Font License 1.1),
+PhpSpreadsheet (MIT), Laravel Socialite (MIT), Symfony YAML (MIT).

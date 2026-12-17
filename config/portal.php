@@ -1,0 +1,20 @@
+<?php
+
+return [
+    // Email + password login. Meant for first setup and testing; production normally uses Microsoft SSO.
+    'local_auth' => (bool) env('ENABLE_LOCAL_AUTH', false),
+
+    // How open pages learn about changes made by other people:
+    //   poll    - the browser asks again every few seconds while the tab is visible (no extra process needed).
+    //   reverb  - Laravel Reverb pushes changes (needs `composer require laravel/reverb` and the reverb process).
+    'live' => [
+        'mode' => env('HUB_LIVE', 'poll'),
+        'poll_seconds' => (int) env('HUB_POLL_SECONDS', 20),
+    ],
+
+    // Personal background images uploaded by people (stored privately, re-encoded to WebP).
+    'backgrounds' => [
+        'max_kb' => (int) env('BACKGROUND_MAX_KB', 2048),
+        'max_edge' => 1920,
+    ],
+];
