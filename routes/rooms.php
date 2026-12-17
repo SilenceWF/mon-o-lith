@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('rooms')->name('rooms.')->group(function () {
     // Open to visitors: they get the free / busy board (the component decides what each person may see).
-    Route::livewire('/', Calendar::class)->name('index');
+    Route::livewire('/', Calendar::class)->middleware('throttle:120,1')->name('index');
 
     Route::livewire('/find', Find::class)->middleware('auth')->name('find');
     Route::livewire('/mine', Mine::class)->middleware('auth')->name('mine');
@@ -25,5 +25,5 @@ Route::prefix('rooms')->name('rooms.')->group(function () {
     Route::get('/export.xlsx', ExportController::class)->middleware(['auth', 'can:rooms.export'])->name('export');
 
     // The tablet at the door: a signed link that also carries the room's secret (see Room::displayUrl()).
-    Route::livewire('/display/{room}', Display::class)->middleware('signed')->name('display');
+    Route::livewire('/display/{room}', Display::class)->middleware(['throttle:120,1', 'signed'])->name('display');
 });

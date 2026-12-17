@@ -21,9 +21,9 @@ class AuthTest extends TestCase
         config(['portal.local_auth' => true]);
     }
 
-    private function fakeMicrosoft(string $id, string $email): void
+    private function fakeMicrosoft(string $id, string $email, string $tenant = 'tenant-guid'): void
     {
-        config(['services.microsoft.client_id' => 'client']);
+        config(['services.microsoft.client_id' => 'client', 'services.microsoft.tenant' => $tenant]);
         $social = new SocialUser;
         $social->id = $id;
         $social->email = $email;
@@ -83,6 +83,58 @@ class AuthTest extends TestCase
 
         $this->assertGuest();
         $this->assertTrue(AuditLog::where('action', 'auth.sso_rejected')->exists());
+    }
+
+    public function test_microsoft_sign_in_does_not_link_by_address_unless_the_tenant_is_pinned(): void
+    {
+        $this->fakeMicrosoft('ms-evil', 'employee@helios-foods.example', 'common');
+
+        $this->get('/auth/microsoft/callback')->assertRedirect('/login');
+
+        $this->assertGuest();
+        $this->assertNull(User::where('email', 'employee@helios-foods.example')->value('microsoft_id'));
+    }
+
+    public function test_a_person_linked_to_one_microsoft_account_is_not_taken_over_by_another_with_their_address(): void
+    {
+        User::where('email', 'employee@helios-foods.example')->update(['microsoft_id' => 'ms-real']);
+        $this->fakeMicrosoft('ms-impostor', 'employee@helios-foods.example');
+
+        $this->get('/auth/microsoft/callback')->assertRedirect('/login');
+
+        $this->assertGuest();
+        $this->assertSame('ms-real', User::where('email', 'employee@helios-foods.example')->value('microsoft_id'));
+    }
+
+    public function test_a_linked_person_signs_in_by_their_microsoft_account_id(): void
+    {
+        User::where('email', 'employee@helios-foods.example')->update(['microsoft_id' => 'ms-real']);
+        $this->fakeMicrosoft('ms-real', 'changed-address@helios-foods.example', 'common');
+
+        $this->get('/auth/microsoft/callback')->assertRedirect('/');
+
+        $this->assertAuthenticated();
+    }
+
+    public function test_trying_one_password_on_many_accounts_from_one_address_is_throttled(): void
+    {
+        foreach (range(1, 30) as $i) {
+            $this->post('/login', ['email' => "person$i@helios-foods.example", 'password' => 'Spring2026!']);
+        }
+
+        // Even the right password is refused for this address now, whichever account it is for.
+        $this->post('/login', ['email' => 'admin@helios-foods.example', 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_one_account_attacked_from_many_addresses_is_throttled(): void
+    {
+        foreach (range(1, 20) as $i) {
+            $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.$i"])->post('/login', ['email' => 'admin@helios-foods.example', 'password' => 'guess'.$i]);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.99'])->post('/login', ['email' => 'admin@helios-foods.example', 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 
     public function test_microsoft_sign_in_refuses_deactivated_people(): void

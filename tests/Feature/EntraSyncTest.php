@@ -55,6 +55,16 @@ class EntraSyncTest extends TestCase
         $this->assertSame(0, EntraCandidate::count());
     }
 
+    public function test_a_linked_person_is_not_handed_to_another_account_that_now_holds_their_address(): void
+    {
+        $person = $this->makeUser(['employee'], ['email' => 'recycled@example.test', 'microsoft_id' => 'm-old']);
+        $this->directory([['id' => 'm-new', 'displayName' => 'Namesake', 'mail' => 'recycled@example.test', 'userPrincipalName' => 'recycled@example.test']]);
+
+        app(EntraSync::class)->run();
+
+        $this->assertSame('m-old', $person->fresh()->microsoft_id, 'the link follows the account, not the address');
+    }
+
     public function test_people_whose_account_was_disabled_are_deactivated_but_administrators_never(): void
     {
         $leaver = $this->makeUser(['employee'], ['email' => 'gone@example.test', 'microsoft_id' => 'm3']);

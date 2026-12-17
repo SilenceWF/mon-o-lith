@@ -29,19 +29,29 @@ class AuthController extends Controller
         abort_unless(config('portal.local_auth'), 404);
 
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
-        $key = 'login:'.Str::lower($data['email']).'|'.$request->ip();
-
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages(['email' => __('ui.auth.throttled', ['seconds' => RateLimiter::availableIn($key)])]);
+        $email = Str::lower($data['email']);
+        // Three limits, so that neither one password tried on many accounts (one IP) nor one account hit from many
+        // addresses gets past them: per account and address, per address, and per account.
+        $limits = [
+            ['login:'.$email.'|'.$request->ip(), 5, 300],
+            ['login-ip:'.$request->ip(), 30, 300],
+            ['login-account:'.$email, 20, 900],
+        ];
+        foreach ($limits as [$key, $max]) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                throw ValidationException::withMessages(['email' => __('ui.auth.throttled', ['seconds' => RateLimiter::availableIn($key)])]);
+            }
         }
 
-        if (! Auth::attempt(['email' => Str::lower($data['email']), 'password' => $data['password'], 'is_active' => true], true)) {
-            RateLimiter::hit($key, 300);
-            Audit::log('auth.login_failed', null, ['email' => Str::lower($data['email'])]);
+        if (! Auth::attempt(['email' => $email, 'password' => $data['password'], 'is_active' => true], true)) {
+            foreach ($limits as [$key, , $decay]) {
+                RateLimiter::hit($key, $decay);
+            }
+            Audit::log('auth.login_failed', null, ['email' => $email]);
             throw ValidationException::withMessages(['email' => __('ui.auth.failed')]);
         }
 
-        RateLimiter::clear($key);
+        RateLimiter::clear($limits[0][0]);
 
         return $this->signedIn($request, 'local');
     }
@@ -67,8 +77,14 @@ class AuthController extends Controller
         }
 
         $email = Str::lower((string) ($ms->getEmail() ?: ($ms->user['userPrincipalName'] ?? '')));
-        $user = User::where('microsoft_id', $ms->getId())->first()
-            ?? ($email ? User::where('email', $email)->first() : null);
+        // The Microsoft account id is the identity. An address only links a first sign-in to a roster entry, and only
+        // when sign-in is pinned to the company's tenant: with "common" anybody's tenant can send any address, and a
+        // person already linked to one Microsoft account is never taken over by another that carries their address.
+        $user = User::where('microsoft_id', $ms->getId())->first();
+        if (! $user && $email && $this->tenantIsPinned()) {
+            $candidate = User::where('email', $email)->first();
+            $user = $candidate && blank($candidate->microsoft_id) ? $candidate : null;
+        }
 
         if (! $user || ! $user->is_active) {
             Audit::log('auth.sso_rejected', null, ['email' => $email]);
@@ -80,6 +96,11 @@ class AuthController extends Controller
         Auth::login($user, true);
 
         return $this->signedIn($request, 'microsoft');
+    }
+
+    private function tenantIsPinned(): bool
+    {
+        return ! in_array((string) config('services.microsoft.tenant'), ['', 'common', 'organizations', 'consumers'], true);
     }
 
     public function logout(Request $request)

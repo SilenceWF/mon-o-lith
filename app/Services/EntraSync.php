@@ -121,7 +121,9 @@ class EntraSync
             }
 
             $account = $user->microsoft_id ? ($byId[$user->microsoft_id] ?? null) : null;
-            if (! $account && $email) {
+            // An address links a person who is not linked yet. Someone linked to an account that no longer exists is
+            // not handed to whoever holds their old address now (a recycled address, a namesake): that is for an admin.
+            if (! $account && ! $user->microsoft_id && $email) {
                 $account = $byAddress[$email] ?? null;
             }
 

@@ -22,21 +22,27 @@ administrator cannot be removed or deactivated, and the directory sync never dea
 
 ## Sign-in
 
-Microsoft Entra ID (people must be on the roster; matched by Microsoft id, then email). Local email+password is
-for first setup and tests (`ENABLE_LOCAL_AUTH`), rate-limited and audited. The "return to where I was" parameter
+Microsoft Entra ID (people must be on the roster). The Microsoft account id is the identity; an e-mail address only
+links a person's *first* sign-in, and only when `MICROSOFT_TENANT_ID` names your tenant (with `common` any tenant can
+send any address, so nobody is linked by address). Someone linked to one Microsoft account is never taken over by
+another that carries their address, and neither is the directory sync. Local email+password is for first setup and
+tests (`ENABLE_LOCAL_AUTH`), audited, and rate-limited per account and address, per address and per account, so one
+password tried on many accounts is stopped as well. The "return to where I was" parameter
 accepts only a path on this site.
 
 ## Sessions and cookies
 
-Database sessions, encrypted (`SESSION_ENCRYPT=true`), `HttpOnly`, `SameSite=Lax`. Set `SESSION_SECURE_COOKIE=true`
-and `FORCE_HTTPS=true` once the site is served over HTTPS (it should be, even on an intranet). Behind a reverse
+Database sessions, encrypted (`SESSION_ENCRYPT=true`), `HttpOnly`, `SameSite=Lax`. The cookie is `Secure` automatically when `APP_URL` starts with `https://`. Set `FORCE_HTTPS=true`
+once the site is served over HTTPS (it should be, even on an intranet). Behind a reverse
 proxy set `TRUSTED_PROXIES`.
 
 ## Uploads
 
 Personal background pictures are re-encoded to WebP (metadata dropped, size limited) and stored outside the web
 root; logos are checked, and SVG files with scripts, handlers or external references are refused. Files are
-served by the application with `nosniff` and, for SVG, a policy that lets nothing run or load.
+served by the application with `nosniff` and, for SVG, a policy that lets nothing run or load. Only signed-in people
+can send files at all (including Livewire's temporary upload step), at most 20 requests a minute. The pages open to
+visitors (rooms board, wall display) are throttled per address.
 
 ## Audit trail
 

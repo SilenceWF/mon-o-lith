@@ -36,4 +36,14 @@ class SecurityHeadersTest extends TestCase
         $this->assertNotNull($cookie);
         $this->assertTrue($cookie->isHttpOnly());
     }
+
+    public function test_the_open_pages_are_throttled_per_visitor(): void
+    {
+        $this->installDemo();
+
+        foreach (range(1, 120) as $i) {
+            $this->get('/rooms')->assertOk();
+        }
+        $this->get('/rooms')->assertStatus(429);
+    }
 }
