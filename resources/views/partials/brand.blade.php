@@ -18,3 +18,29 @@
     :root[data-theme='dark']{ {!! $css($colors['dark']) !!} }
 </style>
 @endif
+{{-- How the glass looks for everyone (pack: branding.glass). Opacity never goes below the floor that keeps text
+     readable over any background (App\Support\Backgrounds::MIN_GLASS_OPACITY). Left out when the person asks the
+     system for less transparency, so that preference always wins. --}}
+@php
+    $glass = (array) setting('branding.glass', []);
+    $glassLight = '';
+    $glassDark = '';
+    if (isset($glass['blur']) && is_numeric($glass['blur'])) {
+        $blur = '--glass-blur:'.max(0, min(60, (int) $glass['blur'])).'px;';
+        $glassLight .= $blur;
+        $glassDark .= $blur;
+    }
+    if (isset($glass['opacity']) && is_numeric($glass['opacity'])) {
+        $floor = \App\Support\Backgrounds::MIN_GLASS_OPACITY;
+        $glassLight .= '--glass-opacity:'.max($floor, min(95, (int) $glass['opacity'])).'%;';
+        $glassDark .= '--glass-opacity:'.max($floor, min(95, (int) $glass['opacity'] - 4)).'%;';
+    }
+@endphp
+@if ($glassLight !== '')
+<style>
+    @media (prefers-reduced-transparency: no-preference) {
+        :root{ {!! $glassLight !!} }
+        :root[data-theme='dark']{ {!! $glassDark !!} }
+    }
+</style>
+@endif

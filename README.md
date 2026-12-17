@@ -2,11 +2,175 @@
 
 **The company hub: one front door for every internal app, the employee directory with roles and
 permissions, and meeting-room booking.** One page that never reloads, a glass-style interface with
-backgrounds people can choose, Microsoft Entra ID sign-in on demand, and an append-only audit trail.
-Each company runs it with its own logo, colours, backgrounds, departments, people, app tiles and rooms
-through a **company pack**.
+backgrounds people choose themselves, Microsoft Entra ID sign-in only when it is needed, and an
+append-only audit trail that serves as ISO/IEC 27001 evidence. Each company runs it with its own logo,
+colours, backgrounds, departments, roles, app tiles, rooms and people through a **company pack**.
 
-> Work in progress: the foundation is being built. This README grows with the code.
+[Ελληνικά](README.el.md)
+
+## Features
+
+- **One page, no refreshes:** pages change in place (the background, top bar and dock stay), and what other people change shows up by itself: a booking made by a colleague appears on your calendar within seconds.
+- **Open front door, sign in on demand:** visitors see the tiles the company marks public and which rooms are free or busy (never titles or names). Anything else opens a "Sign in with Microsoft" sheet and brings you back to where you were. A session that ends mid-use asks to sign in again in place.
+- **App launcher:** tiles for your other apps (training, projects, inspections, helpdesk, …), "coming soon" tiles, a ⌘K / Ctrl+K search that ignores capitals and Greek accents. Each tile is public, for any signed-in person, or for people holding a permission.
+- **Roles and permissions that you control:** four built-in roles (administrator, manager, auditor, employee) plus your own, each a set of permissions chosen in a matrix. A role can be held company-wide or for **one department** ("approve rooms for Logistics"). Roles and departments are managed in the Hub; people and departments come from Microsoft 365.
+- **Meeting rooms:** day, week and month calendar with a column per room, click or drag to book, recurring bookings (daily to yearly, edit this / this and following / all), conflict-free by construction, internal/external types, optional approval per room, "find a room" by time, capacity and equipment, my bookings, approvals, `.ics` and Excel export, confirmations by email, a wall display for a tablet at the door.
+- **Glass design:** translucent panels over a background of your choice: built-in gradients, the company's own (colours or pictures), a plain colour, or a personal upload, with dimming and drift. Light and dark theme, Greek and English. Phones get a tab bar.
+- **Administration:** people (search, roles, departments, Excel import/export), departments, roles matrix, app tiles, Microsoft 365 approval queue with default mappings, settings (company, logos, e-mail, system check, pack upload), audit trail with an integrity check.
+- **Microsoft 365:** sign-in, mail through Graph, and a nightly directory sync (new people wait for approval; leavers are deactivated, with a safety brake; administrators are never touched).
+- **Security:** server-side permission checks on every action, append-only hash-chained audit log (database triggers), encrypted sessions, no external CDNs. See [docs/SECURITY_NOTES.md](docs/SECURITY_NOTES.md).
+
+**Not yet:** push updates with Laravel Reverb (pages refresh by polling while visible, which needs no extra process); a redesign of GLPI; importing existing MRBS bookings.
+
+## Quick start (local, about 2 minutes)
+
+Requirements: PHP 8.3+ with `intl`, `zip`, `xml`, `gd`, `mbstring`, `fileinfo`, `pdo_sqlite` (or `pdo_mysql`); Composer; Node 20+. **Admin → Settings → System check** lists anything missing.
+
+```bash
+git clone https://github.com/SilenceWF/mon-o-lith.git && cd mon-o-lith
+```
+
+```bash
+composer install && npm install && npm run build
+```
+
+```bash
+cp .env.example .env && php artisan key:generate && touch database/database.sqlite && php artisan migrate
+```
+
+```bash
+php artisan pack:install packs/demo
+```
+
+```bash
+php artisan serve
+```
+
+Open http://localhost:8000. Visitors see the open front door; sign in with a demo account (password `password`):
+
+| Role | Email |
+| --- | --- |
+| Administrator | `admin@helios-foods.example` |
+| Manager (Quality) | `manager@helios-foods.example` |
+| Employee | `employee@helios-foods.example` |
+| Auditor (read-only) | `auditor@helios-foods.example` |
+
+The demo company and every person in it are fictional.
+
+## Run with Docker (app + scheduler + MySQL + Nginx)
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`: set `APP_URL`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, and set `APP_KEY` to the output of `docker run --rm php:8.3-cli php -r "echo 'base64:'.base64_encode(random_bytes(32));"`. Then:
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+docker compose exec app php artisan pack:install packs/demo
+```
+
+The app is on port `8080` (change `HTTP_PORT`). Put your own pack in `packs/` (mounted read-only) or upload it as a `.zip` on the first-run screen.
+
+## Hosting on Windows (Laragon) with HTTPS
+
+Step by step, including an internal-CA certificate, the Apache vhost, firewall and scheduler: [docs/HOSTING_WINDOWS.md](docs/HOSTING_WINDOWS.md).
+
+## Set it up for your company
+
+1. Copy `packs/_skeleton` to `packs/<your-company>` and fill it in. [docs/PACK_GUIDE.md](docs/PACK_GUIDE.md) explains every file.
+2. Check it: `php artisan pack:install packs/<your-company> --validate-only`.
+3. Install it: `php artisan pack:install packs/<your-company>` (or upload the zipped folder on the first-run screen).
+4. Adjust people, departments, roles and tiles in **Admin**.
+
+Keep your pack in a **private** place: `packs/*` is git-ignored here, apart from the skeleton and the demo.
+
+## Roles and permissions
+
+| Built-in role | Can |
+| --- | --- |
+| Employee | Open the apps they may see, see rooms, book rooms. |
+| Manager | Also book for others and see the people directory. Typically held for one department (e.g. approving that department's rooms). |
+| Auditor | Read every room booking, the people directory and the audit trail, and export. Change nothing. |
+| Administrator | Everything: people, roles, tiles, settings, rooms. |
+
+Add your own roles in the pack (`roles.yaml`) or in **Admin → Roles**; the permission list is in [docs/PACK_GUIDE.md](docs/PACK_GUIDE.md). New modules bring their own permissions ([docs/MODULE_GUIDE.md](docs/MODULE_GUIDE.md)).
+
+## Microsoft Entra ID sign-in
+
+1. In the Entra admin centre: **App registrations → New registration**.
+2. Redirect URI (*Web*): `https://<your-host>/auth/microsoft/callback`.
+3. **Certificates & secrets** → new client secret.
+4. Put the values in `.env`:
+
+```dotenv
+MICROSOFT_CLIENT_ID=<Application (client) ID>
+MICROSOFT_CLIENT_SECRET=<secret value>
+MICROSOFT_TENANT_ID=<Directory (tenant) ID>
+```
+
+People sign in only if their email is on the roster (matched by Microsoft ID, then email). Once SSO works, set `ENABLE_LOCAL_AUTH=false`.
+
+The other company apps use the same tenant, so moving from the Hub to one of them normally does not ask for a password again (Microsoft's session signs you in silently).
+
+## Email through Microsoft 365 (Graph)
+
+1. IT lets the app send from **one** mailbox only, with Exchange Online *RBAC for Applications* (a shared mailbox such as `rooms@company.com` is best):
+
+    ```powershell
+    New-ServicePrincipal -AppId <Client ID> -ObjectId <Enterprise Application object ID> -DisplayName "mon-o-lith"
+    New-ManagementScope -Name "mon-o-lith mailbox" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'rooms@company.com'"
+    New-ManagementRoleAssignment -App <Client ID> -Role "Application Mail.Send" -CustomResourceScope "mon-o-lith mailbox"
+    ```
+
+    Do **not** grant `Mail.Send` as an application permission in Entra: that allows sending as anyone.
+2. In `.env`: `MAIL_MAILER=graph`, `MAIL_FROM_ADDRESS=rooms@company.com`, the real `MICROSOFT_TENANT_ID`; then `php artisan config:clear`.
+3. **Admin → Settings → Email**: send a test email, then turn sending on.
+
+## Microsoft 365 directory sync
+
+Needs the Graph **application** permission `User.Read.All` (admin consent) on the same Entra app and the real `MICROSOFT_TENANT_ID`. In **Admin → Microsoft 365** run a test, then switch it on. It runs nightly at 02:15 through the scheduler. New accounts wait in the approval queue, where you pick roles and departments (pre-selected from the Microsoft 365 department and your mappings). Mapping by **security group** is optional and needs the extra Graph permission `GroupMember.Read.All`.
+
+## Scheduler (directory sync, recurring bookings)
+
+The nightly sync and the extension of recurring bookings need Laravel's scheduler running every minute:
+
+- Linux: cron `* * * * * cd /path/to/app && php artisan schedule:run`. Docker: the `scheduler` service does it.
+- Windows (e.g. Laragon): Task Scheduler → run every 1 minute → program `C:\laragon\bin\php\<version>\php.exe`, arguments `artisan schedule:run`, start in the application folder.
+
+## Live updates
+
+By default open pages ask the server again every few seconds while the tab is visible (`HUB_POLL_SECONDS`, default 20), which needs no extra process and works the same on Windows, Linux and Docker. Increase the interval to lighten the server.
+
+## Where is my data? Backups
+
+| What | Where |
+| --- | --- |
+| All records (people, roles, rooms, bookings, audit log, settings) | The database in `.env` (SQLite: `database/database.sqlite` by default). |
+| Personal background pictures | `storage/app/private/backgrounds/` |
+| Logos, favicon, pack backgrounds | `storage/app/pack/` |
+| Application log | `storage/logs/laravel.log` |
+
+Back up the database **and** `storage/app/` together. `audit_logs` cannot be changed or deleted (database triggers), and `php artisan audit:verify` detects tampering.
+
+## Useful commands
+
+| Command | What it does |
+| --- | --- |
+| `php artisan pack:install <folder or zip>` | Install or update a company pack (idempotent) |
+| `php artisan pack:install <path> --validate-only` | Check a pack and list every problem |
+| `php artisan hub:sync-roles` | Give new permissions their default grants after an update |
+| `php artisan entra:sync [--dry-run]` | Sync the roster with Microsoft 365 |
+| `php artisan user:password <email>` | Set a local-login password |
+| `php artisan audit:verify` | Verify the audit log hash chain |
+| `php artisan test` | Run the test suite |
+
+## Tech
+
+Laravel 13, PHP 8.3, Livewire 4 with Alpine.js, Tailwind CSS 4 via Vite, Lucide icons, Laravel Socialite. Everything is bundled; nothing is loaded from a CDN.
 
 ## License
 

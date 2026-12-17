@@ -8,6 +8,12 @@
 #   url         where a link tile leads
 #   open_in     blank (new tab, default) or self
 #   visibility  public (visitors too) | auth (any signed-in person, default) | permission (needs `permission`)
+- key: rooms
+  kind: native             # the Hub's own meeting rooms module (defined in rooms.yaml)
+  name: { en: "Meeting rooms" }
+  description: { en: "See which rooms are free and book one" }
+  icon: calendar-days
+  visibility: public       # visitors see only whether a room is free or busy
 - key: intranet
   kind: link
   name: { en: "Intranet" }

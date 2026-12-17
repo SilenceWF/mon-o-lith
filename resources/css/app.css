@@ -293,7 +293,22 @@
 }
 
 @utility chip-on {
-    @apply chip border-header bg-header text-white hover:border-header dark:border-brand dark:bg-brand dark:text-on-brand;
+    @apply chip;
+    /* Plain declarations (not @apply) so they win over the base chip's background. */
+    border-color: var(--header);
+    background-color: var(--header);
+    color: #fff;
+    &:hover {
+        border-color: var(--header);
+    }
+    @variant dark {
+        border-color: var(--brand);
+        background-color: var(--brand);
+        color: var(--on-brand);
+        &:hover {
+            border-color: var(--brand);
+        }
+    }
 }
 
 @utility tag {
@@ -387,4 +402,323 @@
 }
 @media (min-width: 768px) {
     .has-tabbar { padding-bottom: 2rem; }
+}
+
+/* ── Appearance: backgrounds (App\Support\Backgrounds, resources/js/appearance.js) ──────────────────────────
+   #stage gets its variables inline: --stage-bg/-img (light), --stage-bg-dark/-img-dark (dark), --stage-fade-*
+   (a white / black layer that keeps text readable, see Backgrounds' class comment) and --stage-blur.
+   The fallbacks below are the company mesh from the shell, used only if nothing was rendered. */
+#stage {
+    background-color: var(--stage-bg, color-mix(in srgb, var(--brand) 14%, #f4f0ed));
+    background-image: var(--stage-img, radial-gradient(55% 50% at 8% 4%, color-mix(in srgb, var(--brand) 72%, white), transparent 64%), radial-gradient(50% 58% at 94% 8%, color-mix(in srgb, var(--header) 52%, white), transparent 66%));
+}
+[data-theme='dark'] #stage {
+    background-color: var(--stage-bg-dark, color-mix(in srgb, var(--header) 62%, #06040a));
+    background-image: var(--stage-img-dark, radial-gradient(55% 50% at 8% 4%, color-mix(in srgb, var(--brand) 55%, #0a0710), transparent 64%), radial-gradient(50% 58% at 94% 8%, color-mix(in srgb, var(--header) 85%, var(--brand)), transparent 66%));
+}
+#stage::after {
+    background: rgb(255 255 255 / var(--stage-fade-light, 0));
+}
+[data-theme='dark'] #stage::after {
+    background: rgb(8 5 12 / var(--stage-fade-dark, 0.22));
+}
+
+/* The appearance panel */
+.swatch {
+    position: relative;
+    display: flex;
+    min-height: 44px;
+    aspect-ratio: 4 / 3;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 2px solid transparent;
+    background-color: var(--sw-bg, var(--soft));
+    background-image: var(--sw-img, none);
+    background-size: cover;
+    background-position: center;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+    transition: transform 0.15s, border-color 0.15s;
+    cursor: pointer;
+}
+[data-theme='dark'] .swatch {
+    background-color: var(--sw-bg-dark, var(--soft));
+    background-image: var(--sw-img-dark, none);
+}
+.swatch:hover {
+    transform: translateY(-2px);
+}
+.swatch-on {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent);
+}
+.swatch-label {
+    margin: 0.35rem;
+    max-width: calc(100% - 0.7rem);
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    padding: 0.1rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+.swatch-check {
+    position: absolute;
+    top: 0.35rem;
+    inset-inline-end: 0.35rem;
+    display: flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+}
+.swatch-add {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border: 2px dashed var(--line);
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+    background-image: none;
+    color: var(--muted);
+}
+[data-theme='dark'] .swatch-add {
+    background-image: none;
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.range {
+    width: 100%;
+    height: 2rem;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+.switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.5rem;
+    appearance: none;
+    cursor: pointer;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 25%, transparent);
+    transition: background 0.2s;
+}
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 0.2rem;
+    inset-inline-start: 0.2rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    transition: transform 0.2s;
+}
+.switch:checked {
+    background: var(--brand);
+}
+.switch:checked::after {
+    transform: translateX(1.25rem);
+}
+
+/* ═══ Meeting rooms (module: rooms) ═══
+ * The calendar grid: a time column plus one column per room (day view) or per day (week view). Rows are fixed-height
+ * slot buttons; bookings, the "now" line and the drag selection are positioned on top, in units of rows. */
+.rg {
+    --row-h: 1.75rem;
+    --time-w: 3.25rem;
+    --rg-line: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.rg-head,
+.rg-body {
+    display: grid;
+    --col-min: 9.5rem;
+    grid-template-columns: var(--time-w) repeat(var(--cols), minmax(var(--col-min), 1fr));
+    min-width: calc(var(--time-w) + var(--cols) * var(--col-min));
+}
+@media (max-width: 767px) {
+    /* Phones show one room at a time (chosen with the chips above the grid). */
+    .rg-head,
+    .rg-body {
+        grid-template-columns: var(--time-w) minmax(0, 1fr);
+        min-width: 0;
+    }
+}
+.rg-head {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    border-bottom: 1px solid var(--rg-line);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+.rg-headcell {
+    padding: 0.55rem 0.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 800;
+    border-inline-start: 1px solid var(--rg-line);
+}
+.rg-times {
+    position: relative;
+}
+.rg-time {
+    display: flex;
+    height: var(--row-h);
+    justify-content: flex-end;
+    padding-inline-end: 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    transform: translateY(-0.5em);
+}
+.rg-time:first-child {
+    transform: translateY(0.15em);
+}
+.rg-col {
+    position: relative;
+    border-inline-start: 1px solid var(--rg-line);
+}
+.rg-slot {
+    display: block;
+    width: 100%;
+    height: var(--row-h);
+    border-top: 1px dashed var(--rg-line);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+.rg-slot[data-hour] {
+    border-top-style: solid;
+}
+.rg-slot:hover:not([disabled]),
+.rg-slot:focus-visible:not([disabled]) {
+    background: color-mix(in srgb, var(--brand) 18%, transparent);
+}
+.rg-slot[disabled] {
+    cursor: default;
+}
+/* Closed hours are hatched; time that has already passed is only dimmed. */
+.rg-slot[data-closed] {
+    background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ink) 7%, transparent) 6px 7px);
+}
+.rg-slot[data-past] {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.rg-ev {
+    position: absolute;
+    inset-inline: 3px;
+    z-index: 2;
+    overflow: hidden;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    border-radius: 0.6rem;
+    padding: 0.2rem 0.45rem;
+    text-align: start;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    cursor: pointer;
+    background: var(--brand);
+    color: var(--on-brand);
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.25);
+}
+.rg-ev:hover {
+    filter: brightness(1.05);
+}
+/* A booking of one row (30 minutes) shows title and time on one line. */
+.rg-ev[data-short] {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0;
+    white-space: nowrap;
+}
+/* In the narrow columns of the week view a one-row booking keeps its title; the time is in the tooltip. */
+.rg-body[data-week] .rg-ev[data-short] .rg-ev-time {
+    display: none;
+}
+.rg-ev[data-short] > .rg-ev-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Awaiting approval: it holds the slot, but is drawn dashed and striped. */
+.rg-ev[data-tentative] {
+    border: 2px dashed currentColor;
+    background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.4) 0 6px, transparent 6px 12px);
+}
+.rg-ev[data-mine] {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+/* The room is busy but this person may not see what for. */
+.rg-ev[data-busy] {
+    cursor: default;
+    background: color-mix(in srgb, var(--ink) 16%, var(--surface));
+    color: var(--ink);
+}
+.rg-now {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 3;
+    height: 0;
+    border-top: 2px solid var(--bad);
+    pointer-events: none;
+}
+.rg-now::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    inset-inline-start: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bad);
+}
+.rg-sel-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+.rg-sel {
+    position: absolute;
+    inset-inline: 3px;
+    border: 2px solid var(--brand);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--brand) 38%, transparent);
+}
+
+/* The booking sheet slides in from the side (from the bottom on phones). */
+.sheet-in {
+    animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sheet-in {
+    from { opacity: 0; transform: translateX(2rem); }
+    to { opacity: 1; transform: none; }
+}
+@media (max-width: 767px) {
+    .sheet-in { animation-name: sheet-up; }
+    @keyframes sheet-up {
+        from { opacity: 0; transform: translateY(2rem); }
+        to { opacity: 1; transform: none; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sheet-in { animation: none; }
+}
+
+/* The wall display for the tablet at the door. */
+.rd-state {
+    transition: background 0.4s, color 0.4s;
 }

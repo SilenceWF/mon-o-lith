@@ -1,0 +1,29 @@
+<?php
+
+// Meeting rooms. Loaded at the end of routes/web.php (inside the "web" group).
+
+use App\Http\Controllers\Rooms\ExportController;
+use App\Http\Controllers\Rooms\IcsController;
+use App\Livewire\Rooms\Approvals;
+use App\Livewire\Rooms\Calendar;
+use App\Livewire\Rooms\Display;
+use App\Livewire\Rooms\Find;
+use App\Livewire\Rooms\Manage;
+use App\Livewire\Rooms\Mine;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('rooms')->name('rooms.')->group(function () {
+    // Open to visitors: they get the free / busy board (the component decides what each person may see).
+    Route::livewire('/', Calendar::class)->name('index');
+
+    Route::livewire('/find', Find::class)->middleware('auth')->name('find');
+    Route::livewire('/mine', Mine::class)->middleware('auth')->name('mine');
+    Route::livewire('/approvals', Approvals::class)->middleware('auth')->name('approvals');
+    Route::livewire('/manage', Manage::class)->middleware(['auth', 'can:rooms.manage'])->name('manage');
+
+    Route::get('/booking/{booking}/ics', [IcsController::class, 'booking'])->middleware('auth')->name('ics');
+    Route::get('/export.xlsx', ExportController::class)->middleware(['auth', 'can:rooms.export'])->name('export');
+
+    // The tablet at the door: a signed link that also carries the room's secret (see Room::displayUrl()).
+    Route::livewire('/display/{room}', Display::class)->middleware('signed')->name('display');
+});

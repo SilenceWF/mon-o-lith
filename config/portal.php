@@ -1,11 +1,13 @@
 <?php
 
 use App\Modules\Core\CoreModule;
+use App\Modules\Rooms\RoomsModule;
 
 return [
     // Modules that plug into the Hub (permissions, pack sections, launcher tiles). See docs/MODULE_GUIDE.md.
     'modules' => [
         CoreModule::class,
+        RoomsModule::class,
     ],
 
     // Email + password login. Meant for first setup and testing; production normally uses Microsoft SSO.

@@ -1,0 +1,40 @@
+# Meeting rooms of the fictional Helios Foods. Matched by key when the pack is installed again; nothing is ever deleted.
+#
+# booking_types   colour the calendar; a room can refuse some of them
+# areas           sites or buildings; each has rooms
+booking_types:
+  - { key: internal, name: { el: "Εσωτερικά", en: "Internal" }, color: "#96CC66" }
+  - { key: external, name: { el: "Εξωτερικά", en: "External" }, color: "#6ED9C3", external: true }
+
+areas:
+  - key: hq
+    name: { el: "HQ - Κεντρικά", en: "HQ" }
+    rooms:
+      - key: room-2a
+        name: { el: "Αίθουσα 2ου ορόφου 2A", en: "Room 2nd floor 2A" }
+        description: { el: "Αίθουσα σύσκεψης 2ου ορόφου", en: "Conference room, 2nd floor" }
+        capacity: 12
+        equipment: [projector, video-conference, whiteboard]
+      - key: room-0a
+        name: { el: "Αίθουσα εισόδου 0A (μικρή)", en: "Entrance room 0A (small)" }
+        description: { el: "Μικρή αίθουσα στην είσοδο", en: "Small room at the entrance" }
+        capacity: 8
+        equipment: [screen, whiteboard]
+      - key: room-0b
+        name: { el: "Αίθουσα εισόδου 0B (μεγάλη)", en: "Entrance room 0B (large)" }
+        description: { el: "Μεγάλη αίθουσα στην είσοδο", en: "Large room at the entrance" }
+        capacity: 10
+        equipment: [projector, screen]
+        max_duration_minutes: 240
+      - key: boardroom
+        name: { el: "Αίθουσα διοίκησης", en: "Boardroom" }
+        description: { el: "Χρειάζεται έγκριση από την Ποιότητα", en: "Needs approval from Quality" }
+        capacity: 16
+        equipment: [projector, video-conference]
+        department: quality          # department-scoped managers of Quality approve bookings here
+        requires_approval: true
+        admin_email: boardroom@helios-foods.example
+        hours: { open: "08:00", close: "18:00" }
+        min_notice_minutes: 60
+        blocked_types: []
+        display_titles: true

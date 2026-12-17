@@ -1,4 +1,11 @@
 # Tiles of the fictional Helios Foods. The addresses do not exist: replace them with your own apps.
+- key: rooms
+  kind: native
+  name: { el: "Αίθουσες σύσκεψης", en: "Meeting rooms" }
+  description: { el: "Δείτε ποιες αίθουσες είναι ελεύθερες και κλείστε μία", en: "See which rooms are free and book one" }
+  icon: calendar-days
+  color: "#0F766E"
+  visibility: public
 - key: training
   kind: link
   name: { el: "Εκπαίδευση", en: "Training" }

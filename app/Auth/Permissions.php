@@ -13,6 +13,11 @@ class Permissions
 {
     public const ALL = '*';
 
+    /** Holding the key also grants the listed permissions ("manage" without "view" would make no sense). */
+    private const IMPLIES = [
+        'users.manage' => ['users.view'],
+    ];
+
     /** @var array<string, string[]> group => permissions */
     private static array $groups = [];
 
@@ -32,6 +37,12 @@ class Permissions
     public static function all(): array
     {
         return array_values(array_unique(array_merge(...array_values(self::$groups ?: [[]]))));
+    }
+
+    /** The permission plus everything it implies. @return string[] */
+    public static function expand(string $permission): array
+    {
+        return array_merge([$permission], self::IMPLIES[$permission] ?? []);
     }
 
     public static function exists(string $permission): bool

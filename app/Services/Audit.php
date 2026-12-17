@@ -11,7 +11,7 @@ class Audit
 {
     /**
      * Append an entry to the audit trail. The subject is what the action was about: a person
-     * (stored as target_user_id) or any other record (a submission, a form…). The actor defaults
+     * (stored as target_user_id) or any other record (a booking, a room…). The actor defaults
      * to the signed-in user.
      */
     public static function log(string $action, Model|int|null $subject = null, array $metadata = [], User|int|null $actor = null): AuditLog

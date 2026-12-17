@@ -1,0 +1,155 @@
+# Meeting rooms
+
+The Hub's own room booking: a replacement for the old MRBS. Areas (sites) with rooms, a day / week / month
+calendar, single and repeating bookings, approvals for rooms that need them, a free / busy board for visitors,
+a wall display for the tablet at the door, email with calendar files, and Excel export.
+
+Everything company-specific (rooms, booking types, rules) lives in the company pack (`rooms.yaml`) or is edited
+in the app under **Rooms → Rooms** (permission `rooms.manage`).
+
+## Who may do what
+
+| Permission | What it allows |
+| --- | --- |
+| `rooms.view` | See titles, people and descriptions in the calendar. Without it a person gets the same board as a visitor. |
+| `rooms.book` | Book a room and change or cancel one's own bookings. |
+| `rooms.book_for_others` | Book on behalf of another person. |
+| `rooms.edit_any` | Change and cancel anyone's booking. |
+| `rooms.approve` | Approve or reject requests for rooms that need approval. |
+| `rooms.manage` | Rooms, areas and booking types; the wall display links; ignores the timing rules (notice, how far ahead, past). Never a clash. |
+| `rooms.export` | Download bookings as Excel. |
+
+Default grants: **employee** `view, book`; **manager** `view, book, book_for_others, approve`; **auditor** `view, export`;
+**administrator** everything.
+
+### Department-scoped roles
+
+A room can have an **owner department** (`department:` in `rooms.yaml`). A role held *for a department*
+("manager of Quality", `manager@quality` in `people.csv`) applies only to the rooms that department owns, so a
+Quality manager approves requests for the boardroom and nothing else. A role held for the whole company applies to
+every room. Checks are made with `can('rooms.approve', $room)`; see `docs/MODULE_GUIDE.md`.
+
+## What visitors see
+
+Without signing in (or without `rooms.view`) the Rooms page shows a **board**: for each room whether it is free or
+busy right now, until when, and today as a bar. It never contains a title, description or name, not even in the
+page source. Any attempt to book opens the "Sign in with Microsoft" sheet.
+
+## Bookings
+
+- A booking is on one day, between the room's opening and closing time, aligned to the room's slot size.
+- It **holds the room** from the moment it is made, also while it waits for approval (shown dashed). Cancelled and
+  rejected bookings stay in the history but free the room. Bookings that only touch (one ends when the next
+  starts) do not clash.
+- Clashes are checked inside a transaction that holds the room, so two people cannot take the same slot at once.
+  The message names the clashing time, never the other booking.
+- A booking that has ended cannot be changed (except with `rooms.manage`).
+
+### Room rules (all optional, per room)
+
+| Setting | Meaning |
+| --- | --- |
+| `hours.open` / `hours.close` | Opening hours in local time. |
+| `slot_minutes` | Times must be multiples of this (5, 10, 15, 20, 30, 60). |
+| `max_duration_minutes` | Longest booking. |
+| `min_notice_minutes` | How long ahead a booking must be made. With `0` the slot running now may still be booked. |
+| `max_advance_days` | How far ahead (checked for the first occurrence of a repeating booking). |
+| `blocked_types` | Booking types the room refuses ("invalid types" in MRBS). |
+| `requires_approval` | Requests are tentative until someone with `rooms.approve` for the room decides. People who can approve book without asking. |
+
+## Repeating bookings
+
+The rule: every *n* days / weeks / months / years; for weeks, on chosen weekdays; for months, on the same day number
+or the same weekday of the month ("the second Tuesday"; the fifth one means the last); ending on a date or after a
+number of times (at most 366).
+
+- Dates are generated in **local time** and then converted to UTC, so a meeting at 10:00 stays at 10:00 across the
+  summer / winter time changes.
+- Months and years without the day (the 31st, 29 February) are skipped.
+- Each occurrence is a real booking, so conflict checks and the calendar stay plain SQL. They are made up to 12 months
+  ahead; `php artisan rooms:extend-series` (scheduled nightly at 02:45) adds the next ones. Make sure the scheduler runs.
+- One clash in the requested range stops the whole request and nothing is created. The nightly extension skips a clashing day instead.
+- Changing or cancelling an occurrence asks **this one**, **this and the following**, or **all still to come**. "This one"
+  sets it apart from the series. With "following" and "all" each booking keeps its own day; time, room and details change.
+  Cancelling from some occurrence on ends the series there.
+
+## Approvals
+
+A request for a room with `requires_approval` is **tentative**. People who may decide (`rooms.approve` for that room) see it
+under **Approvals** and in the room's mail (the room's `admin_email`, else the owner department's mailbox). Approving
+confirms it, rejecting frees the slot; a note travels with the email. Changing the time or room of an approved booking
+asks again (changing only the title does not). For a repeating request they can decide on all waiting occurrences at once.
+
+## The wall display
+
+**Rooms → Rooms → Edit** shows the room's display link. Open it on the tablet at the door: a big *free / busy*,
+until when, what is next, and today as a bar; it refreshes itself every 15 seconds and needs no sign-in.
+
+- The link is **signed** and carries the room's **secret**: changing either makes it fail. **Make a new link** replaces the
+  secret and ends every link handed out before (an open display notices at its next refresh).
+- Meeting titles appear only for rooms with `display_titles: true`. By default the display shows nothing but free / busy.
+- Treat the link like a password for that room's status. Do not paste it in public places.
+
+## Email and calendar files
+
+When an administrator has turned sending on (Admin → Settings → email) the Hub emails: a confirmation, a "request received"
+note, a request to the people who decide, the decision, and cancellations. Each carries an `.ics` file. Mail is written in the
+recipient's language. A mail failure never stops a booking (it is logged). A single booking can also be downloaded as `.ics`
+from its details, and `rooms.export` people can download bookings of a date range as Excel from the calendar.
+
+## `rooms.yaml`
+
+```yaml
+booking_types:
+  - { key: internal, name: { el: "Εσωτερικά", en: "Internal" }, color: "#96CC66" }
+  - { key: external, name: { el: "Εξωτερικά", en: "External" }, color: "#6ED9C3", external: true }
+
+areas:
+  - key: hq
+    name: { el: "HQ - Κεντρικά", en: "HQ" }
+    rooms:
+      - key: boardroom
+        name: { el: "Αίθουσα διοίκησης", en: "Boardroom" }
+        description: { en: "Needs approval from Quality" }
+        capacity: 16
+        equipment: [projector, video-conference]
+        department: quality          # key from departments.yaml; scoped roles apply to this room
+        requires_approval: true
+        admin_email: boardroom@example.com
+        hours: { open: "08:00", close: "18:00" }
+        slot_minutes: 30
+        max_duration_minutes: 240
+        min_notice_minutes: 60
+        max_advance_days: 90
+        blocked_types: [external]
+        display_titles: true
+        active: true
+```
+
+Only `key` and `name` are required. Keys are lowercase letters, digits, `-` and `_` and are what installing again matches on, so never change
+one that is in use. Installing again updates rooms, areas and types; **nothing is ever deleted** (rooms may hold bookings), and the wall display
+secrets are kept. `php artisan pack:install <pack> --validate-only` lists every problem in plain words. Equipment names are free text; common
+ones (`projector`, `video-conference`, `whiteboard`, `screen`, `phone`, `speakers`, `air-conditioning`, `catering`) are translated in `lang/*/rooms.php`.
+
+## Audit trail
+
+`booking.created`, `booking.updated`, `booking.cancelled`, `booking.approved`, `booking.rejected`, `room.created|updated|deleted`,
+`room.display_link_regenerated`, `room_area.*`, `booking_type.*` (see Admin → Audit trail).
+
+## Coming from MRBS
+
+| MRBS | Here |
+| --- | --- |
+| Area | Area |
+| Room (with capacity, admin email, invalid types) | Room (same, plus rules and equipment) |
+| Entry | Booking |
+| Type (a letter) | Booking type (name, colour, external flag) |
+| Repeat / series | Repeating booking: occurrences are real bookings, edit this / following / all |
+| Confirmation status (tentative) | Approval flow with decisions and notes |
+| "Export entry" | Add to calendar (`.ics`) |
+
+An importer for MRBS data is not part of this release.
+
+## Tables
+
+`room_areas`, `rooms`, `booking_types`, `room_blocked_types`, `booking_series`, `bookings` (times in UTC). Back them up with the database.

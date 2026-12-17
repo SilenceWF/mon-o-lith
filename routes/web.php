@@ -34,3 +34,9 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     require __DIR__.'/admin_directory.php';
     require __DIR__.'/admin_system.php';
 });
+
+// Background pictures (stage).
+require __DIR__.'/appearance.php';
+
+// Meeting rooms module.
+require __DIR__.'/rooms.php';

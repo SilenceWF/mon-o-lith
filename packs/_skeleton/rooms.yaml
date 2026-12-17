@@ -1,0 +1,23 @@
+# Meeting rooms. Copy, rename and fill in. Matched by key when the pack is installed again; nothing is ever deleted.
+#
+# booking_types   colour the calendar; a room can refuse some of them (blocked_types)
+# areas           sites or buildings; each has rooms
+#
+# Room options (all optional except key and name):
+#   description, capacity, equipment [list of short names], department (key from departments.yaml: its
+#   department-scoped managers approve here), requires_approval, admin_email, hours {open, close} (local time),
+#   slot_minutes (5, 10, 15, 20, 30 or 60), max_duration_minutes, min_notice_minutes, max_advance_days,
+#   blocked_types, color, display_titles (the wall display may show meeting titles), active
+booking_types:
+  - { key: internal, name: { en: "Internal" }, color: "#96CC66" }
+  - { key: external, name: { en: "External" }, color: "#6ED9C3", external: true }
+
+areas:
+  - key: main
+    name: { en: "Main building" }
+    rooms:
+      - key: meeting-1
+        name: { en: "Meeting room 1" }
+        capacity: 8
+        equipment: [screen, whiteboard]
+        hours: { open: "08:00", close: "18:00" }

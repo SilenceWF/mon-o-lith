@@ -2,6 +2,7 @@
 // (nothing is loaded from a CDN) and lets us register Alpine components before it starts.
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { send } from './http';
+import './appearance.js';
 
 Alpine.data('toast', () => ({
     open: false,
@@ -90,5 +91,7 @@ Livewire.interceptRequest(({ onError }) => {
         }
     });
 });
+
+import './rooms.js';
 
 Livewire.start();

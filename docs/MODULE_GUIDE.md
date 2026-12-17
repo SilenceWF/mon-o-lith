@@ -1,0 +1,126 @@
+# Module guide
+
+A **module** is a part of the Hub that has its own pages, permissions and (optionally) pack file: Meeting
+Rooms is one. The next ones (for example expense requests) plug in the same way, without patching the core.
+
+What a module can contribute:
+
+| Contribution | Where |
+| --- | --- |
+| Permissions (and which built-in roles get them by default) | `permissions()`, `defaultGrants()` |
+| Entries in the dock and the phone tab bar | `navigation()` |
+| A launcher tile (`kind: native`) | the pack's `apps.yaml`, `key` = the module's key |
+| Widgets on the home page | `homeWidgets()` |
+| A pack file (e.g. `rooms.yaml`) | `packSections()` |
+| Routes, Livewire pages, migrations, language files | ordinary Laravel/Livewire |
+
+## 1. The module class
+
+Implement `App\Modules\Module` (see `App\Modules\Core\CoreModule` and `App\Modules\Rooms\RoomsModule`):
+
+```php
+namespace App\Modules\Expenses;
+
+use App\Modules\Module;
+use App\Modules\NavItem;
+
+class ExpensesModule implements Module
+{
+    public function key(): string { return 'expenses'; }
+
+    public function permissions(): array
+    {
+        return ['expenses' => ['expenses.submit', 'expenses.approve']];   // group => permissions
+    }
+
+    public function defaultGrants(): array
+    {
+        return ['employee' => ['expenses.submit']];                       // role key => permissions
+    }
+
+    public function packSections(): array { return []; }
+    public function homeRoute(): ?string { return 'expenses.index'; }
+    public function homeWidgets(): array { return []; }
+
+    public function navigation(): array
+    {
+        // Shown to every signed-in person who may submit; visitors do not see it.
+        return [new NavItem('expenses.index', 'expenses.nav', 'receipt', ['expenses.*'], anyOf: ['expenses.submit'], order: 40)];
+    }
+
+    public function boot(): void {}
+}
+```
+
+Register it in `config/portal.php`:
+
+```php
+'modules' => [
+    App\Modules\Core\CoreModule::class,
+    App\Modules\Rooms\RoomsModule::class,
+    App\Modules\Expenses\ExpensesModule::class,
+],
+```
+
+Registering a module adds its permissions to the catalogue, so they appear in **Admin → Roles** and in the
+pack validation. Add their labels to `lang/en/permissions.php` and `lang/el/permissions.php`
+(`'expenses' => ['submit' => '…']`).
+
+### Default grants are offered once
+
+When an update introduces a new permission, `php artisan hub:sync-roles` (run automatically by the Docker
+entrypoint and by `pack:install`) gives the *default grants* once. If an administrator later removes it from a
+role, it stays removed.
+
+## 2. Pages
+
+Pages are Livewire 4 class components (`app/Livewire/...`, views in `resources/views/livewire/...`) routed with
+`Route::livewire()`, so navigation happens without a page reload (`wire:navigate`). The layout, the background
+and the dock stay on screen while the page changes.
+
+```php
+Route::livewire('/expenses', Index::class)->name('expenses.index')->middleware('auth');
+```
+
+Rules every page and action follows:
+
+1. **Authorize on the server, in every action.** Livewire actions can be called by anyone who can reach the
+   component, whatever the page shows. Use `$this->authorize()` / `abort_unless(auth()->user()?->can(...), 403)`.
+2. **Use the permission catalogue.** `can('expenses.approve')` means "for the whole company". For records that
+   belong to a department pass the record (it implements `App\Auth\DepartmentScoped`) or the department:
+   `can('expenses.approve', $claim)`, so a department-scoped role applies.
+3. **Lock ids.** Public component properties can be changed from the browser: mark identifiers `#[Locked]` and
+   re-load and re-check records inside actions.
+4. **Visitors get the least possible.** Anything reachable without signing in returns only what is meant to be
+   public. When a visitor tries to act, dispatch the sign-in sheet: `$this->dispatch('hub:signin')`.
+5. **Everything through `lang/`**, in Greek and English. **No external requests**, fonts or images.
+6. **Audit what matters** with `App\Services\Audit::log('expenses.approved', $claim, [...])` (append-only,
+   hash-chained). Register the model in the morph map (`Relation::morphMap`) so the audit subject has a short, stable name.
+
+## 3. Live updates
+
+Pages that other people change while you look at them use `wire:poll.visible.{{ config('portal.live.poll_seconds') }}s`
+(refreshes only while the tab is visible). With `HUB_LIVE=reverb` the same pages can be pushed instead; see
+the README. Keep polled queries cheap and bounded.
+
+## 4. A pack file
+
+Implement `App\Packs\PackSection`:
+
+```php
+public function file(): string { return 'expenses.yaml'; }
+public function validate(array $data, array $context = []): array { /* plain-language problems */ }
+public function install(array $data): array { /* idempotent; matched by keys; never deletes history */ return ['categories' => 3]; }
+```
+
+Return it from `packSections()`. `php artisan pack:install <pack> --validate-only` then reports its problems
+together with the rest. `$context['departments']` lists the department keys the pack (or the database) knows.
+
+## 5. Migrations and tests
+
+Put migrations in `database/migrations` with a date prefix after the core ones (`0001_09_01_…`). Tests live in
+`tests/Feature`; `tests/TestCase.php` has `installDemo()`, `makeUser(['employee'])`,
+`makeUser([['manager', 'logistics']])` (department-scoped role) and `department('quality')`.
+
+At minimum test: what a visitor sees, each role's permissions, direct action calls without permission
+(`Livewire::test(...)->call(...)->assertForbidden()`), and the pack section.

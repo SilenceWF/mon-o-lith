@@ -162,14 +162,16 @@ class User extends Authenticatable implements HasLocalePreference
             ->get(['role_permissions.permission', 'role_user.department_id']);
 
         foreach ($rows as $row) {
-            if ($row->department_id === null) {
-                if ($row->permission === Permissions::ALL) {
-                    $cache['all'] = true;
-                } else {
-                    $cache['global'][$row->permission] = true;
+            foreach (Permissions::expand($row->permission) as $permission) {
+                if ($row->department_id === null) {
+                    if ($permission === Permissions::ALL) {
+                        $cache['all'] = true;
+                    } else {
+                        $cache['global'][$permission] = true;
+                    }
+                } elseif ($permission !== Permissions::ALL) {
+                    $cache['scoped'][(int) $row->department_id][$permission] = true;
                 }
-            } elseif ($row->permission !== Permissions::ALL) {
-                $cache['scoped'][(int) $row->department_id][$row->permission] = true;
             }
         }
 

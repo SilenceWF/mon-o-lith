@@ -41,3 +41,5 @@ branding:
     gradients:
       - { key: helios-dawn, name: { el: "Αυγή", en: "Dawn" }, colors: ["#0F766E", "#0B1F3A", "#F59E0B", "#2DD4BF"] }
       - { key: helios-harvest, name: { el: "Σοδειά", en: "Harvest" }, colors: ["#F59E0B", "#0B1F3A", "#16A34A"] }
+    images:
+      - { key: helios-field, name: { el: "Χωράφι", en: "Field" }, file: branding/backgrounds/helios-field.svg }

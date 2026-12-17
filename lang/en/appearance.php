@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'title' => 'Appearance',
+    'lead' => 'Choose the background behind the glass. It follows you on every device.',
+    'loading' => 'Loading…',
+    'saving' => 'Saving…',
+    'brand' => 'Company',
+    'my_picture' => 'My picture',
+    'groups' => [
+        'builtin' => 'Built-in',
+        'company' => 'Company',
+        'mine' => 'Mine',
+    ],
+    'upload' => 'Upload',
+    'upload_hint' => 'Your own picture (JPG, PNG or WebP, up to :mb MB). Only you see it.',
+    'remove' => 'Remove my picture',
+    'remove_confirm' => 'Remove your picture?',
+    'guest_hint' => 'Sign in to use your own picture and to keep your choice on every device. Your choice below lasts for this visit.',
+    'solid' => 'One colour',
+    'use_colour' => 'Use this colour',
+    'adjust' => 'How it looks',
+    'soften' => 'Soften',
+    'soften_hint' => 'Fades the background so text is easier to read.',
+    'blur' => 'Blur',
+    'motion' => 'Slow movement',
+    'motion_hint' => 'The colours drift gently. Off if your device asks for less motion.',
+    'reset' => 'Back to the default',
+    'errors' => [
+        'invalid' => 'That file is not a usable picture. Use a JPG, PNG or WebP image.',
+        'too_large' => 'The picture is too large. The limit is :mb MB.',
+        'dimensions' => 'The picture has too many pixels. Use one up to about 24 megapixels.',
+        'throttled' => 'Too many uploads. Try again in a few minutes.',
+    ],
+];

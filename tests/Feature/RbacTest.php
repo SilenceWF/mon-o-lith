@@ -129,4 +129,15 @@ class RbacTest extends TestCase
         $this->assertSame(0, app(Roles::class)->syncDefaults());
         $this->assertNotContains('audit.view', $auditor->fresh()->permissions());
     }
+
+    public function test_managing_people_implies_seeing_them(): void
+    {
+        $role = Role::create(['key' => 'people_admin', 'name' => ['en' => 'People admin']]);
+        $role->setPermissions(['users.manage']);
+        $person = $this->makeUser();
+        $person->assignRole($role);
+
+        $this->assertTrue($person->can('users.manage'));
+        $this->assertTrue($person->can('users.view'));
+    }
 }
