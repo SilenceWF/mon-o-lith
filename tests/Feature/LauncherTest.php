@@ -22,7 +22,8 @@ class LauncherTest extends TestCase
         $this->get('/')->assertRedirect('/setup');
         $this->get('/setup')->assertOk();
 
-        $this->post('/setup')->assertRedirect('/login');
+        config(['portal.setup_token' => 'letmein']);
+        $this->post('/setup', ['token' => 'letmein', 'demo' => 1])->assertRedirect('/login');
         $this->get('/setup')->assertRedirect('/login');
     }
 

@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Simple, readable Excel workbooks: one styled table per sheet, sent as a download. */
 class Table
 {
+    use WritesSafeCells;
+
     private Spreadsheet $book;
 
     private bool $first = true;
@@ -28,10 +30,8 @@ class Table
         $sheet = $this->first ? $this->book->getActiveSheet() : $this->book->createSheet();
         $this->first = false;
         $sheet->setTitle(mb_substr(preg_replace('/[\\\\\/\?\*\[\]:]/', ' ', $name), 0, 31));
-        $sheet->fromArray($headers, null, 'A1');
-        if ($rows) {
-            $sheet->fromArray(array_map('array_values', $rows), null, 'A2', true);
-        }
+        $this->writeRows($sheet, [$headers]);
+        $this->writeRows($sheet, $rows, 2);
         $this->style($sheet, count($headers), count($rows), $late);
 
         return $this;

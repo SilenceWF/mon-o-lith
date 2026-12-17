@@ -46,8 +46,8 @@ class HubApp extends Model
 
         return match ($this->visibility) {
             'public' => true,
-            'permission' => $user !== null && $this->permission && $user->hasPermissionAnywhere($this->permission),
-            default => $user !== null,
+            'permission' => $user?->is_active && $this->permission && $user->hasPermissionAnywhere($this->permission),
+            default => (bool) $user?->is_active,
         };
     }
 

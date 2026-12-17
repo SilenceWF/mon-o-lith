@@ -15,6 +15,9 @@ class Settings
 {
     private ?array $cache = null;
 
+    /** True when the settings could not be read (database error), as opposed to "nothing stored yet". */
+    private bool $failed = false;
+
     public function all(): array
     {
         if ($this->cache !== null) {
@@ -28,6 +31,8 @@ class Settings
             $this->cache = DB::table('settings')->pluck('value', 'key')
                 ->map(fn ($v) => json_decode($v, true))->all();
         } catch (Throwable) {
+            $this->failed = true;
+
             return [];
         }
 
@@ -52,6 +57,13 @@ class Settings
     public function flush(): void
     {
         $this->cache = null;
+    }
+
+    public function unavailable(): bool
+    {
+        $this->all();
+
+        return $this->failed;
     }
 
     public function installed(): bool

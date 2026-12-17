@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -23,6 +24,17 @@ class User extends Authenticatable implements HasLocalePreference
 
     /** @var array{all: bool, global: array<string, true>, scoped: array<int, array<string, true>>}|null */
     private ?array $grantCache = null;
+
+    protected static function booted(): void
+    {
+        // Deactivating someone ends every session they have and invalidates their "remember me" cookie.
+        static::updated(function (User $user) {
+            if ($user->wasChanged('is_active') && ! $user->is_active) {
+                DB::table('sessions')->where('user_id', $user->getKey())->delete();
+                $user->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -156,6 +168,9 @@ class User extends Authenticatable implements HasLocalePreference
         }
 
         $cache = ['all' => false, 'global' => [], 'scoped' => []];
+        if (! $this->is_active) {
+            return $this->grantCache = $cache; // a deactivated person holds nothing, whatever roles they still have
+        }
         $rows = DB::table('role_user')
             ->join('role_permissions', 'role_permissions.role_id', '=', 'role_user.role_id')
             ->where('role_user.user_id', $this->getKey())

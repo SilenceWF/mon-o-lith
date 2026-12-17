@@ -3,11 +3,15 @@
 return [
     'installed' => 'Pack installed: :departments departments, :roles roles, :apps app tiles, :people_created new people, :people_updated updated.',
     'errors' => [
+        'too_big' => 'The pack is too large: it may hold at most 500 files and 50 MB when unpacked.',
         'bad_zip' => 'The file is not a valid .zip.',
         'not_found' => 'Folder :path was not found.',
         'no_manifest' => 'No pack.yaml was found in the pack.',
     ],
     'setup' => [
+        'bad_token' => 'The setup code is wrong.',
+        'token' => 'Setup code',
+        'token_hint' => 'Find it in storage/app/setup-token on the server, or run: php artisan setup:token',
         'title' => 'First-time setup',
         'lead' => 'The Hub needs a "company pack": a folder with your company\'s logo, colours, backgrounds, departments, roles, app tiles, rooms and people.',
         'upload_title' => 'Upload your company pack',

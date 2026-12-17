@@ -144,4 +144,62 @@ class PackTest extends TestCase
         $this->artisan('pack:install', ['path' => $dir, '--validate-only' => true])->assertFailed();
         $this->artisan('pack:install', ['path' => base_path('packs/demo'), '--validate-only' => true])->assertSuccessful();
     }
+
+    private function packWithLogo(string $logo, array $extra = []): array
+    {
+        $dir = $this->pack(['pack.yaml' => "slug: t\ncompany: { name: T }\nlocales: [en]\nbranding:\n  logo: '$logo'\n"] + $extra);
+
+        return [$dir, $this->problemsOf($dir)];
+    }
+
+    public function test_a_pack_cannot_publish_files_from_outside_itself(): void
+    {
+        $secret = base_path('.env.example');
+        foreach (['../../../../../../'.ltrim($secret, '/'), $secret, '..\\..\\x.png', 'branding/../../x.png', 'C:\\Windows\\win.ini'] as $logo) {
+            [, $problems] = $this->packWithLogo($logo);
+            $this->assertNotEmpty($problems, $logo);
+            $this->assertStringContainsString('branding.logo', implode(' ', $problems), $logo);
+        }
+    }
+
+    public function test_a_symlink_leading_out_of_the_pack_is_refused(): void
+    {
+        [$dir] = $this->packWithLogo('branding/logo.png');
+        File::ensureDirectoryExists("$dir/branding");
+        symlink(base_path('.env.example'), "$dir/branding/logo.png");
+
+        $this->assertNotEmpty($this->problemsOf($dir));
+    }
+
+    public function test_pack_logos_must_be_real_images_of_an_allowed_type(): void
+    {
+        [$dir] = $this->packWithLogo('branding/logo.svg', ['branding/logo.svg' => '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>']);
+        $this->assertStringContainsString('script', strtolower(implode(' ', $this->problemsOf($dir))));
+
+        [$dir] = $this->packWithLogo('branding/logo.php', ['branding/logo.php' => '<?php echo 1;']);
+        $this->assertStringContainsString('must be one of', implode(' ', $this->problemsOf($dir)));
+
+        [$dir] = $this->packWithLogo('branding/logo.png', ['branding/logo.png' => 'not really a png']);
+        $this->assertStringContainsString('not a valid image', implode(' ', $this->problemsOf($dir)));
+    }
+
+    public function test_a_pack_background_cannot_escape_the_pack_either(): void
+    {
+        $dir = $this->pack(['pack.yaml' => "slug: t\ncompany: { name: T }\nlocales: [en]\nbranding:\n  backgrounds:\n    images:\n      - { key: x, name: X, file: ../../../../etc/hostname }\n"]);
+
+        $this->assertStringContainsString('inside the pack', implode(' ', $this->problemsOf($dir)));
+    }
+
+    public function test_a_zip_that_unpacks_to_something_huge_is_refused(): void
+    {
+        $zipPath = sys_get_temp_dir().'/bomb-'.bin2hex(random_bytes(3)).'.zip';
+        $zip = new \ZipArchive;
+        $zip->open($zipPath, \ZipArchive::CREATE);
+        $zip->addFromString('pack.yaml', "slug: t\ncompany: { name: T }\nlocales: [en]\n");
+        $zip->addFromString('big.bin', str_repeat('0', 60 * 1024 * 1024)); // compresses to a few KB
+        $zip->close();
+
+        $this->expectException(PackException::class);
+        app(PackLoader::class)->read($zipPath);
+    }
 }

@@ -76,6 +76,13 @@ class SystemCheck
             'detail' => $mail->configured()
                 ? $mail->mailer().' · '.$mail->from().' · '.($mail->enabled() ? __('admin.mail.on') : __('admin.mail.off'))
                 : $mail->mailer().($mail->missing() !== ['MAIL_MAILER'] ? ' · '.__('admin.mail.missing', ['keys' => implode(', ', $mail->missing())]) : '')];
+        if (app(Settings::class)->get('pack.slug') === 'demo' && (app()->isProduction() || config('portal.local_auth'))) {
+            // The demo accounts have the password "password": fine to try, never to keep.
+            $rows[] = ['key' => 'demo', 'label' => __('admin.system.demo_pack'), 'ok' => false, 'detail' => __('admin.system.demo_pack_detail')];
+        }
+        if (filled(config('services.microsoft.client_id')) && in_array((string) config('services.microsoft.tenant'), ['', 'common', 'organizations', 'consumers'], true)) {
+            $rows[] = ['key' => 'tenant', 'label' => __('admin.system.tenant'), 'ok' => false, 'optional' => true, 'detail' => 'MICROSOFT_TENANT_ID'];
+        }
         $rows[] = ['key' => 'sso', 'label' => __('admin.system.sso'), 'ok' => filled(config('services.microsoft.client_id')),
             'detail' => filled(config('services.microsoft.client_id')) ? 'Microsoft Entra ID' : '—', 'optional' => true];
 

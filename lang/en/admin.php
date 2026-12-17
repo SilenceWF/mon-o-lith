@@ -174,6 +174,9 @@ return [
         'test_open' => 'Open :product',
     ],
     'system' => [
+        'demo_pack' => 'Demo company installed',
+        'demo_pack_detail' => 'The demo accounts use the password "password". Install your own pack and remove the demo people.',
+        'tenant' => 'Sign-in is not limited to your company',
         'title' => 'System check',
         'lead' => 'What the platform needs from the server. Red lines must be fixed; amber ones are optional.',
         'https' => 'HTTPS',

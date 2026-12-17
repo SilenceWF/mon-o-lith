@@ -10,6 +10,9 @@ return [
         RoomsModule::class,
     ],
 
+    // Code that unlocks the first-run setup screen. Leave empty to have the Hub create one in storage/app/setup-token.
+    'setup_token' => env('SETUP_TOKEN'),
+
     // Email + password login. Meant for first setup and testing; production normally uses Microsoft SSO.
     'local_auth' => (bool) env('ENABLE_LOCAL_AUTH', false),
 

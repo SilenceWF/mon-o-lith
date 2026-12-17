@@ -10,6 +10,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Support\Settings;
+use App\Support\Urls;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Urls::pinIfNeeded();
         if (config('app.force_https')) {
             URL::forceScheme('https');
         }

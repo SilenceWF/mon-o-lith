@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Bookings in a range as a readable Excel sheet (rooms.export). */
 class RoomsBookingsExport
 {
+    use WritesSafeCells;
+
     /** @return array{0: string[], 1: array<int, array<int, string|int|null>>} headers and rows */
     public function table(string $from, string $to, ?int $roomId = null): array
     {
@@ -40,10 +42,8 @@ class RoomsBookingsExport
         $book = new Spreadsheet;
         $book->getProperties()->setTitle(__('rooms.export.title'))->setCompany((string) setting('company.legal_name', setting('company.name')));
         $sheet = $book->getActiveSheet()->setTitle(mb_substr(__('rooms.export.title'), 0, 31));
-        $sheet->fromArray($headers, null, 'A1');
-        if ($rows) {
-            $sheet->fromArray($rows, null, 'A2', true);
-        }
+        $this->writeRows($sheet, [$headers]);
+        $this->writeRows($sheet, $rows, 2);
         $last = Coordinate::stringFromColumnIndex(count($headers));
         $head = $sheet->getStyle("A1:{$last}1");
         $head->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');

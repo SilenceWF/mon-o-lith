@@ -10,10 +10,12 @@ use App\Modules\ModuleRegistry;
 use App\Services\Audit;
 use App\Services\Roles;
 use App\Services\Roster;
+use App\Support\Logo;
 use App\Support\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 use ZipArchive;
@@ -31,6 +33,11 @@ class PackLoader
 
     private const COLOR_KEYS = ['primary', 'primary_dark', 'on_primary', 'header', 'canvas', 'surface'];
 
+    /** Limits when unpacking a .zip pack. */
+    private const MAX_ZIP_FILES = 500;
+
+    private const MAX_ZIP_BYTES = 52428800;
+
     private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
 
     private array $errors = [];
@@ -42,6 +49,51 @@ class PackLoader
         private Roles $roles,
     ) {}
 
+    /**
+     * A file named in the pack, as a real path inside the pack folder, or null. Rejects absolute paths, `..`,
+     * Windows drive letters, NUL bytes and symlinks that lead out of the folder: a pack is often someone
+     * else's file and must never be able to name (and so publish) anything outside itself.
+     */
+    private function packFile(string $dir, mixed $relative): ?string
+    {
+        $relative = (string) $relative;
+        if ($relative === '' || str_contains($relative, "\0") || str_starts_with($relative, '/') || str_starts_with($relative, '\\')
+            || preg_match('~^[A-Za-z]:~', $relative) || preg_match('~(^|[\\\\/])\.\.([\\\\/]|$)~', $relative)) {
+            return null;
+        }
+        $root = realpath($dir);
+        $path = realpath($dir.'/'.$relative);
+        if ($root === false || $path === false || ! is_file($path)) {
+            return null;
+        }
+
+        return str_starts_with($path, rtrim($root, '/\\').DIRECTORY_SEPARATOR) ? $path : null;
+    }
+
+    /** Problems with a pack logo/favicon/background: wrong place, wrong type, unsafe SVG, not an image. */
+    private function imageProblem(string $dir, mixed $relative, array $extensions): ?string
+    {
+        $path = $this->packFile($dir, $relative);
+        if ($path === null) {
+            return "'$relative' was not found inside the pack (paths must stay within the pack folder).";
+        }
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (! in_array($extension, $extensions, true)) {
+            return "'$relative' must be one of: ".implode(', ', $extensions).'.';
+        }
+        try {
+            if ($extension === 'svg') {
+                Logo::assertSafeSvg((string) file_get_contents($path));
+            } elseif ($extension !== 'ico' && ! @getimagesize($path)) {
+                return "'$relative' is not a valid image.";
+            }
+        } catch (InvalidArgumentException $e) {
+            return "'$relative': ".$e->getMessage();
+        }
+
+        return null;
+    }
+
     /** Resolve a folder or zip to a pack folder (the one containing pack.yaml). */
     public function resolve(string $path): string
     {
@@ -52,7 +104,16 @@ class PackLoader
             if ($zip->open($path) !== true) {
                 throw new PackException([__('pack.errors.bad_zip')]);
             }
+            // A pack is a few small text files and pictures: refuse anything that would unpack to a huge size.
+            $total = 0;
+            if ($zip->numFiles > self::MAX_ZIP_FILES) {
+                throw new PackException([__('pack.errors.too_big')]);
+            }
             for ($i = 0; $i < $zip->numFiles; $i++) {
+                $total += (int) ($zip->statIndex($i)['size'] ?? 0);
+                if ($total > self::MAX_ZIP_BYTES) {
+                    throw new PackException([__('pack.errors.too_big')]);
+                }
                 $name = (string) $zip->getNameIndex($i);
                 if (str_contains($name, '..') || str_starts_with($name, '/') || str_contains($name, '\\')) {
                     throw new PackException([__('pack.errors.bad_zip')]);
@@ -214,11 +275,11 @@ class PackLoader
             $keepAdmin = ($current[$kind.'_source'] ?? null) === 'admin';
             $files[$kind] = $keepAdmin ? ($current[$kind] ?? null) : null;
             $files[$kind.'_source'] = $keepAdmin ? 'admin' : null;
-            $source = $m['branding'][$kind] ?? null;
-            if (! $keepAdmin && $source && is_file($dir.'/'.$source)) {
+            $source = $this->packFile($dir, $m['branding'][$kind] ?? null);
+            if (! $keepAdmin && $source) {
                 $files[$kind] = $kind.'.'.strtolower(pathinfo($source, PATHINFO_EXTENSION));
                 File::ensureDirectoryExists(storage_path('app/pack/branding'));
-                File::copy($dir.'/'.$source, storage_path('app/pack/branding/'.$files[$kind]));
+                File::copy($source, storage_path('app/pack/branding/'.$files[$kind]));
             }
         }
 
@@ -242,7 +303,7 @@ class PackLoader
         File::ensureDirectoryExists(storage_path('app/pack/backgrounds'));
         foreach ((array) ($b['images'] ?? []) as $image) {
             $file = $image['key'].'.'.strtolower(pathinfo((string) $image['file'], PATHINFO_EXTENSION));
-            File::copy($dir.'/'.$image['file'], storage_path('app/pack/backgrounds/'.$file));
+            File::copy((string) $this->packFile($dir, $image['file']), storage_path('app/pack/backgrounds/'.$file));
             $images[] = ['key' => $image['key'], 'name' => $this->tr($image['name'] ?? $image['key']), 'file' => $file];
         }
         $gradients = [];
@@ -292,10 +353,9 @@ class PackLoader
         if (isset($m['branding']['font']) && ! in_array($m['branding']['font'], self::FONTS, true)) {
             $this->errors[] = 'pack.yaml: branding.font must be one of: '.implode(', ', self::FONTS).'.';
         }
-        foreach (['logo', 'logo_dark', 'favicon'] as $kind) {
-            $file = $m['branding'][$kind] ?? null;
-            if ($file && ! is_file($pack['dir'].'/'.$file)) {
-                $this->errors[] = "pack.yaml: branding.$kind '$file' was not found in the pack.";
+        foreach (['logo' => Logo::TYPES, 'logo_dark' => Logo::TYPES, 'favicon' => ['ico', 'png', 'svg']] as $kind => $extensions) {
+            if (($file = $m['branding'][$kind] ?? null) && ($problem = $this->imageProblem($pack['dir'], $file, $extensions))) {
+                $this->errors[] = "pack.yaml: branding.$kind $problem";
             }
         }
         $this->validateGlass((array) ($m['branding']['glass'] ?? []));
@@ -349,11 +409,8 @@ class PackLoader
             if (! preg_match('/^[a-z0-9_-]+$/', (string) ($image['key'] ?? ''))) {
                 $this->errors[] = "$where: 'key' is required (lowercase letters, digits, '-' and '_').";
             }
-            $file = (string) ($image['file'] ?? '');
-            if ($file === '' || str_contains($file, '..') || ! is_file($dir.'/'.$file)) {
-                $this->errors[] = "$where: file '$file' was not found in the pack.";
-            } elseif (! in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), self::IMAGE_EXTENSIONS, true)) {
-                $this->errors[] = "$where: '$file' must be one of: ".implode(', ', self::IMAGE_EXTENSIONS).'.';
+            if ($problem = $this->imageProblem($dir, $image['file'] ?? '', self::IMAGE_EXTENSIONS)) {
+                $this->errors[] = "$where: $problem";
             }
             $keys[] = $image['key'] ?? null;
         }
