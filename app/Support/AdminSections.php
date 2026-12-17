@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+
+/** The sections of the administration, with the permission each needs (company-wide). */
+class AdminSections
+{
+    /** @return array<string, array{route: string, label: string, icon: string, permission: string}> */
+    public static function all(): array
+    {
+        return [
+            'users' => ['route' => 'admin.users', 'label' => 'admin.nav.users', 'icon' => 'users', 'permission' => 'users.view'],
+            'departments' => ['route' => 'admin.departments', 'label' => 'admin.nav.departments', 'icon' => 'building-2', 'permission' => 'departments.manage'],
+            'roles' => ['route' => 'admin.roles', 'label' => 'admin.nav.roles', 'icon' => 'shield-check', 'permission' => 'roles.manage'],
+            'apps' => ['route' => 'admin.apps', 'label' => 'admin.nav.apps', 'icon' => 'layout-grid', 'permission' => 'apps.manage'],
+            'entra' => ['route' => 'admin.entra', 'label' => 'admin.nav.entra', 'icon' => 'refresh-cw', 'permission' => 'directory.sync'],
+            'settings' => ['route' => 'admin.settings', 'label' => 'admin.nav.settings', 'icon' => 'sliders-horizontal', 'permission' => 'settings.manage'],
+            'audit' => ['route' => 'admin.audit', 'label' => 'admin.nav.audit', 'icon' => 'scroll-text', 'permission' => 'audit.view'],
+        ];
+    }
+
+    /** @return array<string, array{route: string, label: string, icon: string, permission: string}> the sections this person may open */
+    public static function for(?User $user): array
+    {
+        return array_filter(self::all(), fn (array $s) => $user?->can($s['permission']));
+    }
+}

@@ -41,6 +41,17 @@ class ModuleRegistry
         return $sections;
     }
 
+    /** @return string[] Livewire component names for the home page, over all modules */
+    public function homeWidgets(): array
+    {
+        $widgets = [];
+        foreach ($this->modules as $module) {
+            array_push($widgets, ...$module->homeWidgets());
+        }
+
+        return $widgets;
+    }
+
     /** @return array<string, string[]> role key => permissions, merged over all modules */
     public function defaultGrants(): array
     {

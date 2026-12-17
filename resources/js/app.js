@@ -42,6 +42,35 @@ Alpine.data('themeToggle', (url, signedIn) => ({
     },
 }));
 
+// ⌘K palette: type to filter, arrows and Enter to go. Matching ignores capitals and Greek accents.
+const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+Alpine.data('palette', (entries) => ({
+    open: false,
+    q: '',
+    active: 0,
+    items: entries,
+    get results() {
+        const q = plain(this.q).trim();
+        return q ? this.items.filter((i) => plain(i.label).includes(q) || plain(i.hint).includes(q)) : this.items;
+    },
+    show() {
+        this.open = true;
+        this.q = '';
+        this.active = 0;
+        this.$nextTick(() => this.$refs.q.focus());
+    },
+    move(step) {
+        const n = this.results.length;
+        if (n) this.active = (this.active + step + n) % n;
+    },
+    go(item) {
+        item = item || this.results[this.active];
+        if (!item) return;
+        this.open = false;
+        item.internal ? Livewire.navigate(item.url) : window.open(item.url, '_blank', 'noopener');
+    },
+}));
+
 // A soft light that follows the pointer across glass tiles: <div x-glint>.
 Alpine.directive('glint', (el) => {
     el.setAttribute('data-glint', '');
@@ -52,15 +81,14 @@ Alpine.directive('glint', (el) => {
     });
 });
 
-// When a session ends while a page is open, ask for sign-in in place instead of showing a broken page.
-Livewire.hook('request', ({ fail }) => {
-    fail(({ status, preventDefault }) => {
-        if (status === 419 || status === 401) {
+// When a session ends while a page is open, ask for sign-in in place instead of showing Livewire's error dialog.
+Livewire.interceptRequest(({ onError }) => {
+    onError(({ response, preventDefault }) => {
+        if (response && (response.status === 419 || response.status === 401)) {
             preventDefault();
             window.dispatchEvent(new CustomEvent('hub:signin'));
         }
     });
 });
 
-window.Alpine = Alpine;
 Livewire.start();

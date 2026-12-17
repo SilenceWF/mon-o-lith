@@ -3,9 +3,11 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\SetupController;
+use App\Livewire\Home;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/brand/logo', [BrandController::class, 'logo'])->name('brand.logo');
+Route::get('/brand/logo-dark', [BrandController::class, 'logoDark'])->name('brand.logo_dark');
 Route::get('/brand/favicon', [BrandController::class, 'favicon'])->name('brand.favicon');
 Route::post('/locale', [AuthController::class, 'locale'])->name('locale');
 Route::post('/theme', [AuthController::class, 'theme'])->name('theme');
@@ -24,4 +26,11 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // The launcher is open to visitors; it shows each person only the tiles they may see.
-Route::view('/', 'home')->name('home');
+Route::livewire('/', Home::class)->name('home');
+
+// Administration: every page checks its own permission; the section tabs only list what this person may open.
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+    Route::livewire('/', App\Livewire\Admin\Home::class)->name('home');
+    require __DIR__.'/admin_directory.php';
+    require __DIR__.'/admin_system.php';
+});

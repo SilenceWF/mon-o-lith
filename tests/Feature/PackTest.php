@@ -74,6 +74,15 @@ class PackTest extends TestCase
         $this->assertFalse($manager->can('users.view'));
     }
 
+    public function test_the_pack_can_bring_a_second_logo_for_the_dark_theme(): void
+    {
+        $this->installDemo();
+
+        $this->get('/brand/logo')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+        $this->get('/brand/logo-dark')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+        $this->get('/')->assertSee('logo-light', false)->assertSee('logo-dark', false);
+    }
+
     public function test_installing_twice_changes_nothing(): void
     {
         $this->installDemo();

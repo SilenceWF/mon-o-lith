@@ -20,6 +20,7 @@ timezone: Europe/Athens
 
 branding:
   logo: branding/logo.svg
+  logo_dark: branding/logo-dark.svg
   font: commissioner
   colors:
     light:

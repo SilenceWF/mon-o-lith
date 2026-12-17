@@ -29,6 +29,21 @@ interface Module
     /** Route name of the module's main page, or null for modules without a page. */
     public function homeRoute(): ?string;
 
+    /**
+     * Livewire components (by name) shown on the Hub's home page, e.g. "Rooms now". Each decides for itself
+     * what a visitor or a signed-in person may see.
+     *
+     * @return string[]
+     */
+    public function homeWidgets(): array;
+
+    /**
+     * Entries for the dock (desktop) and tab bar (phones).
+     *
+     * @return NavItem[]
+     */
+    public function navigation(): array;
+
     /** Called when the application boots (register routes' view namespaces, listeners…). */
     public function boot(): void;
 }

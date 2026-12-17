@@ -19,10 +19,13 @@ return [
         'sso_failed' => 'Signing in with Microsoft 365 did not complete. Please try again.',
         'not_in_roster' => 'The account :email has no access to the Hub. Ask the administrator to add you.',
         'needed' => 'Please sign in to continue.',
+        'with_password' => 'Sign in with email and password',
     ],
     'nav' => [
         'home' => 'Home',
         'logout' => 'Sign out',
+        'main' => 'Main menu',
+        'admin' => 'Administration',
     ],
     'mail' => [
         'automatic' => 'This is an automatic message from the Hub.',
@@ -31,5 +34,27 @@ return [
         'system' => 'Follow the device',
         'light' => 'Light',
         'dark' => 'Dark',
+    ],
+    'close' => 'Close',
+    'palette' => [
+        'open' => 'Search',
+        'placeholder' => 'Search pages and apps…',
+        'page' => 'Page',
+        'app' => 'App',
+        'none' => 'Nothing found.',
+    ],
+    'home' => [
+        'welcome' => 'Welcome to :name',
+        'lead' => 'Your apps, rooms and colleagues in one place.',
+        'lead_guest' => 'Open an app, or sign in to see everything you can use.',
+        'apps' => 'Apps',
+        'soon' => 'Soon',
+        'greeting' => [
+            'night' => 'Working late, :name?',
+            'morning' => 'Good morning, :name',
+            'afternoon' => 'Good afternoon, :name',
+            'evening' => 'Good evening, :name',
+        ],
+        'more_after_sign_in' => '{1} :count more app is available after you sign in.|[2,*] :count more apps are available after you sign in.',
     ],
 ];

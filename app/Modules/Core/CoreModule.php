@@ -3,6 +3,7 @@
 namespace App\Modules\Core;
 
 use App\Modules\Module;
+use App\Modules\NavItem;
 
 /** The Hub itself: directory, roles, launcher tiles, settings and the audit trail. */
 class CoreModule implements Module
@@ -38,6 +39,22 @@ class CoreModule implements Module
     public function homeRoute(): ?string
     {
         return 'home';
+    }
+
+    public function homeWidgets(): array
+    {
+        return [];
+    }
+
+    public function navigation(): array
+    {
+        return [
+            new NavItem('home', 'ui.nav.home', 'house', ['home'], order: 10),
+            // Anyone who can do something in the administration gets the entry; each page checks its own permission.
+            new NavItem('admin.home', 'ui.nav.admin', 'settings', ['admin.*'], order: 90, anyOf: [
+                'users.view', 'users.manage', 'roles.manage', 'departments.manage', 'apps.manage', 'settings.manage', 'audit.view', 'directory.sync',
+            ]),
+        ];
     }
 
     public function boot(): void {}

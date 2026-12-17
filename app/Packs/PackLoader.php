@@ -210,7 +210,7 @@ class PackLoader
         // A logo or favicon uploaded in Admin → Settings wins over the pack's.
         $current = (array) $this->settings->get('branding', []);
         $files = [];
-        foreach (['logo', 'favicon'] as $kind) {
+        foreach (['logo', 'logo_dark', 'favicon'] as $kind) {
             $keepAdmin = ($current[$kind.'_source'] ?? null) === 'admin';
             $files[$kind] = $keepAdmin ? ($current[$kind] ?? null) : null;
             $files[$kind.'_source'] = $keepAdmin ? 'admin' : null;
@@ -292,7 +292,7 @@ class PackLoader
         if (isset($m['branding']['font']) && ! in_array($m['branding']['font'], self::FONTS, true)) {
             $this->errors[] = 'pack.yaml: branding.font must be one of: '.implode(', ', self::FONTS).'.';
         }
-        foreach (['logo', 'favicon'] as $kind) {
+        foreach (['logo', 'logo_dark', 'favicon'] as $kind) {
             $file = $m['branding'][$kind] ?? null;
             if ($file && ! is_file($pack['dir'].'/'.$file)) {
                 $this->errors[] = "pack.yaml: branding.$kind '$file' was not found in the pack.";

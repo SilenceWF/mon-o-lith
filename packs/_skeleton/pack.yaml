@@ -22,7 +22,8 @@ default_locale: en
 timezone: Europe/Athens     # times are stored in UTC and shown in this timezone
 
 branding:
-  logo: branding/logo.svg   # optional; svg or png. Shown on the glass header: make sure it reads on light AND dark.
+  logo: branding/logo.svg            # optional; svg or png. Shown on the glass header in the light theme.
+  logo_dark: branding/logo-dark.svg  # optional; shown in the dark theme. A wordmark that reads on light glass often vanishes on dark glass.
   # favicon: branding/favicon.ico   # optional browser-tab icon; defaults to the logo
   font: commissioner        # commissioner (default, has Greek) or manrope
   colors:                   # all optional; leave out to keep the built-in palette

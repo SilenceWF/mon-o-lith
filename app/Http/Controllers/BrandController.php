@@ -4,10 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Support\Favicon;
 use App\Support\Logo;
+use App\Support\LogoDark;
 
 class BrandController extends Controller
 {
     public function logo(Logo $logo)
+    {
+        return $this->serve($logo->path());
+    }
+
+    public function logoDark(LogoDark $logo)
     {
         return $this->serve($logo->path());
     }

@@ -14,5 +14,6 @@
             <div class="w-full">@yield('content')</div>
         </main>
     </div>
+    @livewireScriptConfig
 </body>
 </html>

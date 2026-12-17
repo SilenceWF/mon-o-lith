@@ -1,0 +1,13 @@
+<?php
+
+// Microsoft 365 directory sync, company settings and the audit trail. Loaded inside the `admin` group
+// (see routes/web.php): prefix "admin", names "admin.*", signed-in only.
+
+use App\Livewire\Admin\Audit;
+use App\Livewire\Admin\Entra;
+use App\Livewire\Admin\Settings;
+use Illuminate\Support\Facades\Route;
+
+Route::livewire('/directory', Entra::class)->middleware('can:directory.sync')->name('entra');
+Route::livewire('/settings', Settings::class)->middleware('can:settings.manage')->name('settings');
+Route::livewire('/audit', Audit::class)->middleware('can:audit.view')->name('audit');

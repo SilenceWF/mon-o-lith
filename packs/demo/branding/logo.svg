@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="Helios Foods">
   <rect x="2" y="8" width="48" height="48" rx="14" fill="#0F766E"/>
   <path d="M26 20v24M26 32c0-6 5-10 12-10" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <text x="62" y="43" font-family="Commissioner, Segoe UI, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">Helios Foods</text>
+  <text x="62" y="43" font-family="Commissioner, Segoe UI, sans-serif" font-size="28" font-weight="800" fill="#1D1520">Helios Foods</text>
 </svg>

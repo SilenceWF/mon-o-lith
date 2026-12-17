@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" role="img" aria-label="My Company">
+  <rect x="2" y="8" width="48" height="48" rx="14" fill="#F08A24"/>
+  <path d="M26 20v24M26 32c0-6 5-10 12-10" stroke="#2A1300" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <text x="62" y="43" font-family="Commissioner, Segoe UI, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">My Company</text>
+</svg>
