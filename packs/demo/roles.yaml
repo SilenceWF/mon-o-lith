@@ -1,0 +1,5 @@
+- key: people_viewer
+  name: { el: "Πρόσβαση στον κατάλογο", en: "People directory viewer" }
+  description: { el: "Μπορεί να ανοίξει τον κατάλογο ανθρώπων.", en: "Can open the people directory." }
+  color: "#0891B2"
+  permissions: [users.view]

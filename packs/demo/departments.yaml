@@ -1,0 +1,13 @@
+# Sites and teams of the fictional Helios Foods. notify_email is optional (a team mailbox).
+- key: logistics
+  name: { el: "Logistics", en: "Logistics" }
+  color: "#0891B2"
+- key: warehouse
+  name: { el: "Αποθήκη", en: "Warehouse" }
+  color: "#EA580C"
+- key: quality
+  name: { el: "Ποιότητα", en: "Quality" }
+  color: "#16A34A"
+- key: it
+  name: { el: "Πληροφορική", en: "IT" }
+  color: "#2563EB"

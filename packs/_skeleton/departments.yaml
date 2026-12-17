@@ -1,0 +1,11 @@
+# Teams of the company. They group people, own rooms and limit roles ("manager of Logistics").
+#   key         short Latin id, used in people.csv and rooms.yaml. Never change it once in use.
+#   name        display name (translatable)
+#   color       badge colour
+#   notify_email  optional shared mailbox for the whole department
+- key: it
+  name: { en: "IT" }
+  color: "#2563EB"
+- key: operations
+  name: { en: "Operations" }
+  color: "#16A34A"

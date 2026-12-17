@@ -9,6 +9,8 @@ fi
 
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force
+    # New permissions that came with an update get their default grants (what admins removed stays removed).
+    php artisan hub:sync-roles
 fi
 php artisan config:cache
 php artisan route:cache

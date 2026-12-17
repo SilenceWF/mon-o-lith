@@ -24,3 +24,8 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/pint --test
       - run: php artisan test
+      - name: Validate public packs
+        run: |
+          touch database/database.sqlite
+          php artisan pack:install packs/_skeleton --validate-only
+          php artisan pack:install packs/demo --validate-only

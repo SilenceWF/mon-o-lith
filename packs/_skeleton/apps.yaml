@@ -1,0 +1,22 @@
+# The tiles on the Hub's home page, in this order.
+#   key         short id
+#   kind        link   opens another app (needs url)
+#               soon   a "coming soon" placeholder
+#               native a module of the Hub itself (key must be the module's key)
+#   name, description   translatable
+#   icon        a Lucide icon name (https://lucide.dev/icons)
+#   url         where a link tile leads
+#   open_in     blank (new tab, default) or self
+#   visibility  public (visitors too) | auth (any signed-in person, default) | permission (needs `permission`)
+- key: intranet
+  kind: link
+  name: { en: "Intranet" }
+  description: { en: "News and documents" }
+  icon: newspaper
+  url: https://intranet.example.com
+  visibility: auth
+- key: expenses
+  kind: soon
+  name: { en: "Expense requests" }
+  description: { en: "Coming soon" }
+  icon: receipt

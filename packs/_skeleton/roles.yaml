@@ -1,0 +1,9 @@
+# Extra roles besides the built-in ones (admin, manager, auditor, employee).
+# A role is created with the permissions listed here; once it exists, change its permissions in
+# Admin → Roles (installing the pack again only updates its name, description and colour).
+# See docs/PACK_GUIDE.md for the list of permissions.
+- key: people_viewer
+  name: { en: "People directory viewer" }
+  description: { en: "Can open the people directory." }
+  color: "#0891B2"
+  permissions: [users.view]

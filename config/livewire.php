@@ -179,7 +179,7 @@ return [
     |
     */
 
-    'inject_assets' => true,
+    'inject_assets' => false, // the scripts are bundled by Vite (resources/js/app.js), see layouts/app.blade.php
 
     /*
     |---------------------------------------------------------------------------

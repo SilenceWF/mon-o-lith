@@ -1,6 +1,13 @@
 <?php
 
+use App\Modules\Core\CoreModule;
+
 return [
+    // Modules that plug into the Hub (permissions, pack sections, launcher tiles). See docs/MODULE_GUIDE.md.
+    'modules' => [
+        CoreModule::class,
+    ],
+
     // Email + password login. Meant for first setup and testing; production normally uses Microsoft SSO.
     'local_auth' => (bool) env('ENABLE_LOCAL_AUTH', false),
 

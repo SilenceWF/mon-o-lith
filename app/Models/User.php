@@ -2,31 +2,215 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Auth\DepartmentScoped;
+use App\Auth\Permissions;
+use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    public const THEMES = ['system', 'light', 'dark'];
+
+    protected $guarded = ['id'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    /** @var array{all: bool, global: array<string, true>, scoped: array<int, array<string, true>>}|null */
+    private ?array $grantCache = null;
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'preferences' => 'array',
+            'last_login_at' => 'datetime',
+            'deactivated_by_sync_at' => 'datetime',
         ];
+    }
+
+    public function departments(): BelongsToMany
+    {
+        return $this->belongsToMany(Department::class)->withPivot('is_lead')->withTimestamps()->orderBy('sort_order');
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class)->withPivot('department_id')->withTimestamps()->orderBy('sort_order');
+    }
+
+    // ── Permissions ──────────────────────────────────────────────────────────────
+
+    /**
+     * Does this person hold the permission? Without a scope only roles held for the whole company
+     * count. With a department (or a record owned by one) roles held for that department count too.
+     */
+    public function hasPermission(string $permission, Department|DepartmentScoped|int|null $scope = null): bool
+    {
+        $grants = $this->grants();
+        if ($grants['all']) {
+            return true;
+        }
+        if (isset($grants['global'][$permission])) {
+            return true;
+        }
+
+        $departmentId = match (true) {
+            $scope instanceof Department => $scope->id,
+            $scope instanceof DepartmentScoped => $scope->scopeDepartmentId(),
+            default => $scope,
+        };
+
+        return $departmentId !== null && isset($grants['scoped'][$departmentId][$permission]);
+    }
+
+    /** Holds the permission for the whole company or for at least one department (to show a menu entry). */
+    public function hasPermissionAnywhere(string $permission): bool
+    {
+        $grants = $this->grants();
+        if ($grants['all'] || isset($grants['global'][$permission])) {
+            return true;
+        }
+        foreach ($grants['scoped'] as $set) {
+            if (isset($set[$permission])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return int[] departments for which the permission is held through a department-scoped role */
+    public function departmentIdsWith(string $permission): array
+    {
+        $ids = [];
+        foreach ($this->grants()['scoped'] as $departmentId => $set) {
+            if (isset($set[$permission])) {
+                $ids[] = $departmentId;
+            }
+        }
+
+        return $ids;
+    }
+
+    /** The administrator: holds every permission. */
+    public function isAdmin(): bool
+    {
+        return $this->grants()['all'];
+    }
+
+    public function hasRole(string ...$keys): bool
+    {
+        return $this->roles->contains(fn (Role $r) => in_array($r->key, $keys, true));
+    }
+
+    /** Give a role (object, key or id), for the whole company or one department. Idempotent. */
+    public function assignRole(Role|string|int $role, Department|int|null $department = null): void
+    {
+        $role = match (true) {
+            $role instanceof Role => $role,
+            is_int($role) => Role::findOrFail($role),
+            default => Role::where('key', $role)->firstOrFail(),
+        };
+        $departmentId = $department instanceof Department ? $department->id : $department;
+
+        $exists = $this->roles()->wherePivot('role_id', $role->id)
+            ->wherePivot('department_id', $departmentId)->exists();
+        if (! $exists) {
+            $this->roles()->attach($role->id, ['department_id' => $departmentId]);
+        }
+        $this->forgetGrants();
+    }
+
+    /**
+     * Replace every role assignment.
+     *
+     * @param  array<int, array{role: Role|string|int, department?: Department|int|null}>  $assignments
+     */
+    public function syncAssignments(array $assignments): void
+    {
+        $this->roles()->detach();
+        foreach ($assignments as $a) {
+            $this->assignRole($a['role'], $a['department'] ?? null);
+        }
+        $this->forgetGrants();
+    }
+
+    public function forgetGrants(): void
+    {
+        $this->grantCache = null;
+        $this->unsetRelation('roles');
+    }
+
+    /** @return array{all: bool, global: array<string, true>, scoped: array<int, array<string, true>>} */
+    private function grants(): array
+    {
+        if ($this->grantCache !== null) {
+            return $this->grantCache;
+        }
+
+        $cache = ['all' => false, 'global' => [], 'scoped' => []];
+        $rows = DB::table('role_user')
+            ->join('role_permissions', 'role_permissions.role_id', '=', 'role_user.role_id')
+            ->where('role_user.user_id', $this->getKey())
+            ->get(['role_permissions.permission', 'role_user.department_id']);
+
+        foreach ($rows as $row) {
+            if ($row->department_id === null) {
+                if ($row->permission === Permissions::ALL) {
+                    $cache['all'] = true;
+                } else {
+                    $cache['global'][$row->permission] = true;
+                }
+            } elseif ($row->permission !== Permissions::ALL) {
+                $cache['scoped'][(int) $row->department_id][$row->permission] = true;
+            }
+        }
+
+        return $this->grantCache = $cache;
+    }
+
+    // ── Everything else ──────────────────────────────────────────────────────────
+
+    /** @return int[] */
+    public function departmentIds(): array
+    {
+        return $this->relationLoaded('departments')
+            ? $this->departments->pluck('id')->all()
+            : $this->departments()->pluck('departments.id')->all();
+    }
+
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/u', trim($this->name)) ?: [];
+        $first = mb_substr($parts[0] ?? '?', 0, 1);
+        $last = count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '';
+
+        return mb_strtoupper($first.$last);
+    }
+
+    public function pref(string $key, mixed $default = null): mixed
+    {
+        return Arr::get((array) $this->preferences, $key, $default);
+    }
+
+    /** Store one personal choice (dot notation). Pass null to clear it. */
+    public function setPref(string $key, mixed $value): void
+    {
+        $prefs = (array) $this->preferences;
+        $value === null ? Arr::forget($prefs, $key) : Arr::set($prefs, $key, $value);
+        $this->forceFill(['preferences' => $prefs ?: null])->save();
+    }
+
+    /** Emails are written in the language the person chose, else the company default. */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?: (string) setting('default_locale', config('app.locale'));
     }
 }

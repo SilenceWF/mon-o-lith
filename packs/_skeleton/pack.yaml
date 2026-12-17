@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Company pack manifest. Copy this folder, rename it, fill it in, then run:
+#   php artisan pack:install packs/<your-folder>
+# or zip the folder and upload it under Admin → Settings → Company pack.
+#
+# Any text shown to people can be written either as a plain string (uses
+# default_locale) or per language:   name: { el: "Όνομα", en: "Name" }
+# ─────────────────────────────────────────────────────────────────────────────
+format: 1
+slug: my-company            # short id, lowercase, no spaces
+version: "1.0"
+
+company:
+  name: My Company                      # short name shown in the header
+  hub_name: { en: "My Company Hub" }    # optional: the name of the Hub itself (defaults to the company name)
+  legal_name: My Company S.A.           # used in the footer and in emails
+  frameworks: "Audit trail per ISO/IEC 27001:2022"   # optional reference line in the footer
+  contact_email: it@example.com         # shown to people who need help
+
+locales: [en]               # languages offered in the interface: el, en
+default_locale: en
+timezone: Europe/Athens     # times are stored in UTC and shown in this timezone
+
+branding:
+  logo: branding/logo.svg   # optional; svg or png. Shown on the glass header: make sure it reads on light AND dark.
+  # favicon: branding/favicon.ico   # optional browser-tab icon; defaults to the logo
+  font: commissioner        # commissioner (default, has Greek) or manrope
+  colors:                   # all optional; leave out to keep the built-in palette
+    light:
+      primary: "#F08A24"      # main accent (buttons, highlights)
+      primary_dark: "#C96A10" # hover / pressed accent
+      on_primary: "#2A1300"   # text on top of the accent
+      header: "#3A1838"       # the deep colour the default background is built from
+      # canvas: "#FAF8F6"     # page background (behind the glass)
+      # surface: "#FFFFFF"    # glass panels
+    dark:
+      primary: "#F08A24"
+      header: "#4A2347"
+  glass:                    # optional: how the glass looks for everyone (people cannot change this)
+    blur: 24                #   0-60 px
+    opacity: 62             #   20-95 % of the surface colour that is kept
+  # backgrounds:            # optional: extra choices in Appearance. Built-in ones are always offered.
+  #   default: harvest      #   the background new people start with (a key below or a built-in one)
+  #   gradients:
+  #     - { key: harvest, name: { en: "Harvest" }, colors: ["#F08A24", "#3A1838", "#C0322B"] }
+  #   images:
+  #     - { key: factory, name: { en: "Factory" }, file: branding/backgrounds/factory.jpg }

@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Nightly Microsoft 365 directory sync (does nothing until switched on in Admin → Settings).
+Schedule::command('entra:sync')->dailyAt('02:15')->withoutOverlapping();
