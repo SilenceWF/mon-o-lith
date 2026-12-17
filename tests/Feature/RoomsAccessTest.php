@@ -177,6 +177,53 @@ class RoomsAccessTest extends TestCase
         Livewire::actingAs($this->makeUser())->test(BookingSheet::class)->set('bookingId', $booking->id);
     }
 
+    /** A weekly series in the Boardroom (Quality decides), of which the second occurrence now sits in a Logistics-owned room. */
+    private function seriesWithOneMovedAway(): array
+    {
+        $board = $this->room('boardroom');
+        $other = $this->room('room-2a');
+        $other->update(['department_id' => $this->department('logistics')->id, 'requires_approval' => true]);
+
+        $series = app(Bookings::class)->create($this->makeUser(), $this->input($board, ['repeat' => ['freq' => 'weekly', 'count' => 3]]))->values();
+        $series[1]->forceFill(['room_id' => $other->id])->save();
+
+        return [$series, $other];
+    }
+
+    public function test_deciding_on_a_whole_series_skips_occurrences_in_rooms_outside_the_approvers_scope(): void
+    {
+        [$series] = $this->seriesWithOneMovedAway();
+        $quality = $this->makeUser([['manager', 'quality']]);
+
+        $this->assertSame(2, app(Bookings::class)->decide($quality, $series[0], true, null, 'all'));
+
+        $this->assertSame(Booking::CONFIRMED, $series[0]->fresh()->status);
+        $this->assertSame(Booking::TENTATIVE, $series[1]->fresh()->status, 'the occurrence in the Logistics room is not Quality\'s to decide');
+        $this->assertSame(Booking::CONFIRMED, $series[2]->fresh()->status);
+
+        // Logistics decides its own occurrence, but cannot reach the others through the series.
+        $logistics = $this->makeUser([['manager', 'logistics']]);
+        $this->assertSame(1, app(Bookings::class)->decide($logistics, $series[1], false, 'No', 'all'));
+        $this->assertSame(Booking::REJECTED, $series[1]->fresh()->status);
+        $this->assertSame(Booking::CONFIRMED, $series[0]->fresh()->status);
+    }
+
+    public function test_changing_or_cancelling_a_series_leaves_occurrences_the_person_may_not_edit(): void
+    {
+        [$series] = $this->seriesWithOneMovedAway();
+        $owner = $series[0]->owner;
+        $moved = $series[1];
+        // The owner may book the Boardroom but not edit bookings made by others in the moved-away room.
+        $owner->roles()->detach();
+        $owner->assignRole(Role::where('key', 'employee')->firstOrFail());
+        $moved->forceFill(['user_id' => $this->makeUser()->id, 'created_by' => null])->save();
+
+        $this->assertSame(2, app(Bookings::class)->cancel($owner, $series[0]->fresh(), 'all'));
+        $this->assertSame(Booking::CANCELLED, $series[0]->fresh()->status);
+        $this->assertNotSame(Booking::CANCELLED, $moved->fresh()->status);
+        $this->assertSame(Booking::CANCELLED, $series[2]->fresh()->status);
+    }
+
     public function test_the_approvals_page_lists_only_what_the_person_may_decide(): void
     {
         $this->room('boardroom');

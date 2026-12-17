@@ -196,7 +196,7 @@ class Bookings
         [$date, $startTime, $endTime] = $this->times($input);
         $minutes = (int) Zone::utc($date, $startTime)->diffInMinutes(Zone::utc($date, $endTime));
 
-        $targets = $this->targets($booking, $scope);
+        $targets = $this->targets($actor, $booking, $scope);
         $pairs = [];
         foreach ($targets as $t) {
             $day = $scope === 'this' ? $date : $t->localStart()->format('Y-m-d');
@@ -270,7 +270,7 @@ class Bookings
             throw BookingException::of('rooms.errors.past_locked');
         }
         $scope = in_array($scope, self::SCOPES, true) && $booking->series_id ? $scope : 'this';
-        $targets = $this->targets($booking, $scope);
+        $targets = $this->targets($actor, $booking, $scope);
 
         DB::transaction(function () use ($targets, $booking, $scope, $actor) {
             foreach ($targets as $t) {
@@ -307,8 +307,10 @@ class Bookings
         if (! $booking->isTentative()) {
             throw BookingException::of('rooms.errors.not_pending');
         }
+        // A series can have occurrences in other rooms (one was moved on its own): only those the actor may decide on count.
         $targets = $booking->series_id && $scope === 'all'
-            ? Booking::where('series_id', $booking->series_id)->where('status', Booking::TENTATIVE)->where('ends_at', '>', now())->orderBy('starts_at')->get()
+            ? Booking::where('series_id', $booking->series_id)->where('status', Booking::TENTATIVE)->where('ends_at', '>', now())->with('room')->orderBy('starts_at')->get()
+                ->filter(fn (Booking $t) => $t->id === $booking->id || $this->canApprove($actor, $t))->values()
             : collect([$booking]);
 
         DB::transaction(function () use ($targets, $approve, $note, $actor) {
@@ -426,18 +428,23 @@ class Bookings
 
     // ── Input ──────────────────────────────────────────────────────────────────────────
 
-    /** @return Collection<int, Booking> */
-    private function targets(Booking $booking, string $scope): Collection
+    /**
+     * The bookings a change with $scope reaches: the one given, or the series' occurrences from here on. Occurrences
+     * the actor may not edit (one can sit in another room, moved on its own) are left alone.
+     *
+     * @return Collection<int, Booking>
+     */
+    private function targets(User $actor, Booking $booking, string $scope): Collection
     {
         if (! $booking->series_id || $scope === 'this') {
             return collect([$booking]);
         }
-        $query = Booking::where('series_id', $booking->series_id)->holding()->orderBy('starts_at');
+        $query = Booking::where('series_id', $booking->series_id)->holding()->with('room')->orderBy('starts_at');
         $scope === 'following'
             ? $query->where('starts_at', '>=', $booking->starts_at)
             : $query->where(fn ($q) => $q->where('starts_at', '>=', now())->orWhere('id', $booking->id));
 
-        return $query->get();
+        return $query->get()->filter(fn (Booking $t) => $t->id === $booking->id || $this->canEdit($actor, $t))->values();
     }
 
     private function owner(User $actor, Room $room, array $input): User
