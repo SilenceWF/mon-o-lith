@@ -16,6 +16,7 @@
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.17",
+        "laravel/reverb": "^1.15",
         "laravel/socialite": "^5.32",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",
@@ -99,8 +100,5 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "suggest": {
-        "laravel/reverb": "Optional push updates (HUB_LIVE=reverb) instead of polling."
-    }
+    "prefer-stable": true
 }

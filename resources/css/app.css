@@ -48,9 +48,9 @@
     --ink: #1d1520;
     --muted: #6d6370;
     --line: #e7e1e4;
-    --ok: #1f7a4d;
-    --bad: #c0322b;
-    --warn: #a86400;
+    --ok: #1a6e45;
+    --bad: #b02a24;
+    --warn: #8f5400;
 
     /* Glass: how much of the surface colour is kept (percent), how blurred, how bright the rim. */
     --glass-opacity: 62%;
@@ -582,6 +582,11 @@
     font-variant-numeric: tabular-nums;
     color: var(--muted);
     transform: translateY(-0.5em);
+}
+/* Half hours are lighter by weight, not by transparency (which would fail the contrast minimum). */
+.rg-time-half {
+    font-weight: 500;
+    font-size: 0.66rem;
 }
 .rg-time:first-child {
     transform: translateY(0.15em);

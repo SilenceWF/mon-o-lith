@@ -20,7 +20,20 @@ colours, backgrounds, departments, roles, app tiles, rooms and people through a 
 - **Microsoft 365:** sign-in, mail through Graph, and a nightly directory sync (new people wait for approval; leavers are deactivated, with a safety brake; administrators are never touched).
 - **Security:** server-side permission checks on every action, append-only hash-chained audit log (database triggers), encrypted sessions, no external CDNs. See [docs/SECURITY_NOTES.md](docs/SECURITY_NOTES.md).
 
-**Not yet:** push updates with Laravel Reverb (pages refresh by polling while visible, which needs no extra process); a redesign of GLPI; importing existing MRBS bookings.
+**Not yet:** a redesign of GLPI; importing existing MRBS bookings.
+
+## A look
+
+| | |
+| --- | --- |
+| ![Home: launcher, rooms now, my bookings](docs/screenshots/home.jpg) | ![Day calendar with a column per room](docs/screenshots/rooms-day.jpg) |
+| **Home:** the apps you may open, which rooms are free now, your bookings today. | **Meeting rooms:** a column per room, click or drag to book. |
+| ![Choose the background behind the glass](docs/screenshots/appearance.jpg) | ![Dark theme](docs/screenshots/rooms-dark.jpg) |
+| **Appearance:** built-in, company and personal backgrounds. | **Dark theme**, light or follow the device. |
+| ![Booking sheet](docs/screenshots/booking-sheet.jpg) | ![Phone](docs/screenshots/phone-rooms.jpg) |
+| **Booking sheet** with repeat, type and approval. | **On a phone:** tab bar, one room at a time. |
+
+Visitors (not signed in) see the open front door: [docs/screenshots/guest-home.jpg](docs/screenshots/guest-home.jpg). Screenshots show the fictional demo company.
 
 ## Quick start (local, about 2 minutes)
 
@@ -112,7 +125,7 @@ MICROSOFT_CLIENT_SECRET=<secret value>
 MICROSOFT_TENANT_ID=<Directory (tenant) ID>
 ```
 
-People sign in only if their email is on the roster (matched by Microsoft ID, then email). Once SSO works, set `ENABLE_LOCAL_AUTH=false`.
+People sign in only if they are on the roster. The Microsoft account ID is their identity; an email address only links their *first* sign-in, and only when `MICROSOFT_TENANT_ID` is your own tenant's ID (with `common`, nobody is linked by address). Once SSO works, set `ENABLE_LOCAL_AUTH=false`.
 
 The other company apps use the same tenant, so moving from the Hub to one of them normally does not ask for a password again (Microsoft's session signs you in silently).
 
@@ -145,6 +158,8 @@ The nightly sync and the extension of recurring bookings need Laravel's schedule
 
 By default open pages ask the server again every few seconds while the tab is visible (`HUB_POLL_SECONDS`, default 20), which needs no extra process and works the same on Windows, Linux and Docker. Increase the interval to lighten the server.
 
+For changes that show up at once, run Laravel Reverb (`HUB_LIVE=reverb`; Docker: `docker compose --profile live up -d`). Only "something changed in room N" is pushed, never titles or names. Setup for Docker, Linux and Windows: [docs/LIVE_UPDATES.md](docs/LIVE_UPDATES.md).
+
 ## Where is my data? Backups
 
 | What | Where |
@@ -170,7 +185,7 @@ Back up the database **and** `storage/app/` together. `audit_logs` cannot be cha
 
 ## Tech
 
-Laravel 13, PHP 8.3, Livewire 4 with Alpine.js, Tailwind CSS 4 via Vite, Lucide icons, Laravel Socialite. Everything is bundled; nothing is loaded from a CDN.
+Laravel 13, PHP 8.3, Livewire 4 with Alpine.js, Tailwind CSS 4 via Vite, Lucide icons, Laravel Socialite, optional Laravel Reverb. Everything is bundled; nothing is loaded from a CDN.
 
 ## License
 

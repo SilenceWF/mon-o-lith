@@ -100,8 +100,12 @@ Rules every page and action follows:
 ## 3. Live updates
 
 Pages that other people change while you look at them use `wire:poll.visible.{{ config('portal.live.poll_seconds') }}s`
-(refreshes only while the tab is visible). With `HUB_LIVE=reverb` the same pages can be pushed instead; see
-the README. Keep polled queries cheap and bounded.
+(refreshes only while the tab is visible). With `HUB_LIVE=reverb` the same pages are also pushed
+([docs/LIVE_UPDATES.md](LIVE_UPDATES.md)). To take part, use `live_poll()` for the interval (it becomes a slow safety
+net when pushing), put a `data-live` attribute on the component's root element, and dispatch an event such as
+`BookingChanged` (a `ShouldBroadcastNow` event on a public channel that carries no personal data) after you save.
+The page then refreshes through the normal component render, so permissions apply as usual. Keep polled queries
+cheap and bounded.
 
 ## 4. A pack file
 

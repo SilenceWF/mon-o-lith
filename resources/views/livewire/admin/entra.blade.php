@@ -56,6 +56,7 @@
                         <thead>
                             <tr>
                                 <th class="w-10">
+                                    <span class="sr-only">{{ __('admin.entra.select_all') }}</span>
                                     @if ($candidates->isNotEmpty())
                                         <input type="checkbox" class="size-5 accent-brand" aria-label="{{ __('admin.entra.select_all') }}"
                                             @change="$wire.selected = $event.target.checked ? @js($candidates->pluck('id')->map(fn ($i) => (string) $i)->all()) : []">

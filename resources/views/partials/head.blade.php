@@ -6,6 +6,7 @@
 <title>{{ isset($title) ? $title.' · ' : '' }}{{ setting('company.hub_name') ? loc(setting('company.hub_name')) : setting('company.name', config('app.product')) }}</title>
 @include('partials.theme-boot')
 @if ($favicon = app(\App\Support\Favicon::class)->urlOrLogo())<link rel="icon" href="{{ $favicon }}">@endif
+@if ($live = live_client())<meta name="hub-live" content='@json($live)'>@endif
 @livewireStyles
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @include('partials.brand')

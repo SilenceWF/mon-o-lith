@@ -39,6 +39,19 @@ services:
     depends_on:
       - app
 
+  # Pushed updates instead of polling. Start with:  docker compose --profile live up -d
+  # Needs HUB_LIVE=reverb, BROADCAST_CONNECTION=reverb and the REVERB_* values in .env (see docs/LIVE_UPDATES.md).
+  reverb:
+    build: .
+    profiles: ["live"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    depends_on:
+      - app
+
   web:
     image: nginx:1.27-alpine
     restart: unless-stopped

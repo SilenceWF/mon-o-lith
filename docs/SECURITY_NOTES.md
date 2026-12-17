@@ -44,6 +44,12 @@ served by the application with `nosniff` and, for SVG, a policy that lets nothin
 can send files at all (including Livewire's temporary upload step), at most 20 requests a minute. The pages open to
 visitors (rooms board, wall display) are throttled per address.
 
+## Live updates
+
+With `HUB_LIVE=reverb` a public WebSocket channel carries "something changed in room N" (no titles, no names); only
+pages of your own site may connect, and every page then asks the server for what its user may see. See
+[LIVE_UPDATES.md](LIVE_UPDATES.md).
+
 ## Audit trail
 
 `audit_logs` is append-only (database triggers) and hash-chained; `php artisan audit:verify` and

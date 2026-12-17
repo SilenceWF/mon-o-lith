@@ -127,7 +127,7 @@ class Calendar extends Component
         $data = [
             'me' => $me, 'detailed' => $detailed, 'areas' => $areas, 'currentArea' => $current, 'rooms' => $rooms, 'focus' => $focus,
             'types' => BookingType::orderBy('sort_order')->orderBy('id')->get(),
-            'poll' => max(5, (int) config('portal.live.poll_seconds', 20)),
+            'poll' => live_poll(),
             'canBook' => $me ? $rooms->contains(fn (Room $r) => $bookings->canBook($me, $r)) : false,
             'pending' => $me ? $bookings->pendingFor($me)->count() : 0,
             'today' => Zone::now()->format('Y-m-d'),

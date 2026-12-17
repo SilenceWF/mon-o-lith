@@ -1,4 +1,4 @@
-<div wire:poll.visible.{{ max(5, (int) config('portal.live.poll_seconds', 20)) }}s>
+<div data-live wire:poll.visible.{{ live_poll() }}s>
     @include('livewire.rooms.partials.subnav', ['current' => 'approvals'])
     <h1 class="text-3xl sm:text-4xl">{{ __('rooms.nav.approvals') }}</h1>
     <p class="mt-2 max-w-2xl text-ink/80">{{ __('rooms.approvals.lead') }}</p>

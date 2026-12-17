@@ -2,7 +2,7 @@
     $tz = \App\Services\Rooms\Zone::tz();
     $monthStart = \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $date, $tz)->startOfMonth();
 @endphp
-<div class="rg" x-data="roomGrid" wire:poll.visible.{{ $poll }}s>
+<div class="rg" data-live x-data="roomGrid" wire:poll.visible.{{ $poll }}s>
     {{-- Title and controls --}}
     <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div class="min-w-0">
@@ -133,7 +133,7 @@
                             @pointerdown="down($event)" @pointermove.window="move($event)" @pointerup.window="up($event)" @click="click($event)" @keydown="key($event)">
                             <div class="rg-times" aria-hidden="true">
                                 @for ($m = $grid['start']; $m < $grid['end']; $m += $grid['res'])
-                                    <div class="rg-time" @if ($m % 60 !== 0) style="opacity:.55" @endif>{{ \App\Services\Rooms\Zone::hhmm($m) }}</div>
+                                    <div @class(['rg-time', 'rg-time-half' => $m % 60 !== 0])>{{ \App\Services\Rooms\Zone::hhmm($m) }}</div>
                                 @endfor
                             </div>
                             @foreach ($columns as $col)

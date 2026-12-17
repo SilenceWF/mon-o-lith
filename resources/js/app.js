@@ -4,6 +4,12 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 import { send } from './http';
 import './appearance.js';
 
+// Pushed updates are optional (HUB_LIVE=reverb); the code is only fetched when the server asks for it.
+const live = document.querySelector('meta[name="hub-live"]');
+if (live) {
+    import('./live.js').then((m) => m.startLive(JSON.parse(live.content)));
+}
+
 Alpine.data('toast', () => ({
     open: false,
     text: '',

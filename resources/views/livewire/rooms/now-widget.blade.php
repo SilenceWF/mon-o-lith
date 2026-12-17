@@ -1,4 +1,4 @@
-<section class="glass !rounded-3xl p-5" wire:poll.visible.{{ $poll }}s aria-label="{{ __('rooms.widget.title') }}">
+<section class="glass !rounded-3xl p-5" data-live wire:poll.visible.{{ $poll }}s aria-label="{{ __('rooms.widget.title') }}">
     <div class="mb-3 flex items-center justify-between gap-3">
         <h2 class="flex items-center gap-2 text-lg">{!! icon_svg('calendar-days', 'size-5') !!}{{ __('rooms.widget.title') }}</h2>
         <a href="{{ route('rooms.index') }}" wire:navigate class="btn-ghost btn-sm">{{ __('rooms.widget.open') }}{!! icon_svg('arrow-right', 'size-4') !!}</a>

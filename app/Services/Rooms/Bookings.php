@@ -508,6 +508,11 @@ class Bookings
     {
         $from = $bookings->min('starts_at');
         $to = $bookings->max('ends_at');
-        BookingChanged::dispatch($roomId, $action, $from?->toIso8601String(), $to?->toIso8601String());
+        // The booking is already saved: a push server that is down must never turn that into an error for the person.
+        try {
+            BookingChanged::dispatch($roomId, $action, $from?->toIso8601String(), $to?->toIso8601String());
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

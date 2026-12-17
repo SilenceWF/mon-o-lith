@@ -141,6 +141,11 @@ $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (Ne
 Register-ScheduledTask -TaskName "mon-o-lith scheduler" -Action $action -Trigger $trigger -User "SYSTEM" -RunLevel Highest
 ```
 
+## Optional: live updates
+
+Pages refresh by polling out of the box. For instant updates add Laravel Reverb behind Apache:
+[LIVE_UPDATES.md](LIVE_UPDATES.md#windows-laragon-apache).
+
 ## 8. Check
 
 Open `https://<HOST>` from another computer (padlock, no warning), sign in with Microsoft 365,

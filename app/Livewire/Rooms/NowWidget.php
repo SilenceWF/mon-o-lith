@@ -25,7 +25,7 @@ class NowWidget extends Component
 
         return view('livewire.rooms.now-widget', [
             'rooms' => $rooms, 'statuses' => $rooms->isEmpty() ? [] : $availability->statuses($rooms), 'mine' => $mine,
-            'poll' => max(5, (int) config('portal.live.poll_seconds', 20)),
+            'poll' => live_poll(),
         ]);
     }
 }

@@ -12,7 +12,7 @@
                 <div class="grid grid-cols-7">
                     @foreach ($week as $cell)
                         <button type="button" wire:click="goto('{{ $cell['date'] }}')" wire:key="mini-{{ $cell['date'] }}"
-                            @class(['m-px flex aspect-square items-center justify-center rounded-lg text-sm font-semibold', 'text-ink/35' => $cell['out'], 'hover:bg-soft/80' => ! $cell['selected'], 'bg-brand text-on-brand' => $cell['selected'], 'ring-2 ring-brand/70' => $cell['today'] && ! $cell['selected']])
+                            @class(['m-px flex aspect-square items-center justify-center rounded-lg text-sm font-semibold', 'text-muted font-medium' => $cell['out'], 'hover:bg-soft/80' => ! $cell['selected'], 'bg-brand text-on-brand' => $cell['selected'], 'ring-2 ring-brand/70' => $cell['today'] && ! $cell['selected']])
                             @if ($cell['selected']) aria-current="date" @endif>{{ $cell['day'] }}</button>
                     @endforeach
                 </div>

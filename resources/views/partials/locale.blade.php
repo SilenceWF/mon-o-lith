@@ -3,7 +3,7 @@
         @csrf
         @foreach (ui_locales() as $l)
             <button name="locale" value="{{ $l }}" @class(['min-h-8 min-w-8 rounded-lg px-2 uppercase', 'bg-surface text-ink shadow-sm' => app()->getLocale() === $l, 'text-muted hover:text-ink' => app()->getLocale() !== $l])
-                aria-label="{{ $l === 'el' ? 'Ελληνικά' : 'English' }}">{{ $l }}</button>
+                lang="{{ $l }}" aria-label="{{ strtoupper($l) }}, {{ $l === 'el' ? 'Ελληνικά' : 'English' }}" @if (app()->getLocale() === $l) aria-current="true" @endif>{{ $l }}</button>
         @endforeach
     </form>
 @endif

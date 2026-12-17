@@ -124,3 +124,31 @@ if (! function_exists('contrast_color')) {
         return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 150 ? '#17121A' : '#FFFFFF';
     }
 }
+
+if (! function_exists('live_pushed')) {
+    /** True when changes are pushed to open pages (HUB_LIVE=reverb and the broadcaster is set up for it). */
+    function live_pushed(): bool
+    {
+        return config('portal.live.mode') === 'reverb' && config('broadcasting.default') === 'reverb' && filled(config('reverb.apps.apps.0.key'));
+    }
+}
+
+if (! function_exists('live_poll')) {
+    /** Seconds between refreshes of a page others change: the poll interval, or a slow safety net when changes are pushed. */
+    function live_poll(int $min = 5): int
+    {
+        return live_pushed() ? 120 : max($min, (int) config('portal.live.poll_seconds', 20));
+    }
+}
+
+if (! function_exists('live_client')) {
+    /** What the browser needs to listen for pushed changes (public values only), or null when pages poll. */
+    function live_client(): ?array
+    {
+        if (! live_pushed()) {
+            return null;
+        }
+
+        return array_filter(['key' => config('reverb.apps.apps.0.key')] + (array) config('portal.live.client'), fn ($v) => filled($v));
+    }
+}

@@ -47,10 +47,10 @@
     <ul class="space-y-2" wire:loading.class="opacity-70">
         @forelse ($users as $person)
             <li wire:key="user-{{ $person->id }}" @class(['glass flex flex-wrap items-center gap-x-4 gap-y-3 !rounded-2xl px-4 py-3', 'opacity-60' => ! $person->is_active])>
-                <button type="button" class="flex min-w-0 flex-1 basis-64 items-center gap-3 text-start" wire:click="edit({{ $person->id }})" aria-label="{{ $canManage ? __('directory.users.edit') : __('directory.users.view') }}: {{ $person->name }}">
-                    <span class="avatar !size-11">{{ $person->initials() }}</span>
+                <button type="button" class="flex min-w-0 flex-1 basis-64 items-center gap-3 text-start" wire:click="edit({{ $person->id }})">
+                    <span class="avatar !size-11" aria-hidden="true">{{ $person->initials() }}</span>
                     <span class="min-w-0">
-                        <span class="block truncate font-extrabold">{{ $person->name }}</span>
+                        <span class="block truncate font-extrabold">{{ $person->name }}<span class="sr-only">, {{ $canManage ? __('directory.users.edit') : __('directory.users.view') }}</span></span>
                         <span class="block truncate text-sm text-ink/70">{{ $person->email }}@if ($person->job_title) · {{ $person->job_title }}@endif</span>
                     </span>
                 </button>

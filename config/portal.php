@@ -18,10 +18,17 @@ return [
 
     // How open pages learn about changes made by other people:
     //   poll    - the browser asks again every few seconds while the tab is visible (no extra process needed).
-    //   reverb  - Laravel Reverb pushes changes (needs `composer require laravel/reverb` and the reverb process).
+    //   reverb  - Laravel Reverb pushes changes (needs the reverb process: `php artisan reverb:start`, or the
+    //             compose profile "live"); polling stays as a slow safety net. See docs/LIVE_UPDATES.md.
     'live' => [
         'mode' => env('HUB_LIVE', 'poll'),
         'poll_seconds' => (int) env('HUB_POLL_SECONDS', 20),
+        // Where the browser reaches Reverb. Empty = the address the page came from (the web server proxies /app).
+        'client' => [
+            'host' => env('REVERB_CLIENT_HOST'),
+            'port' => env('REVERB_CLIENT_PORT'),
+            'scheme' => env('REVERB_CLIENT_SCHEME'),
+        ],
     ],
 
     // Personal background images uploaded by people (stored privately, re-encoded to WebP).
