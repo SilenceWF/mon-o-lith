@@ -108,6 +108,29 @@ class PackTest extends TestCase
         $this->assertTrue($employee->fresh()->hasRole('auditor'), 'roles added by hand stay');
     }
 
+    public function test_a_pack_for_a_hub_without_an_administrator_must_name_one(): void
+    {
+        $none = $this->problems(['people.csv' => "name,email,roles,departments,job_title,password\nAnn,ann@example.test,employee,,,\n"]);
+        $this->assertCount(1, $none);
+        $this->assertStringContainsString('no administrator', $none[0]);
+
+        // Only a company-wide administrator counts, not an administrator "for a department".
+        $this->assertNotSame([], $this->problems(['people.csv' => "name,email,roles,departments,job_title,password\nAnn,ann@example.test,admin@it,,,\n",
+            'departments.yaml' => "- { key: it, name: IT }\n"]));
+
+        $this->assertSame([], $this->problems(['people.csv' => "name,email,roles,departments,job_title,password\nAnn,ann@example.test,admin,,,\n"]));
+    }
+
+    public function test_a_hub_that_already_has_an_administrator_needs_none_in_the_pack(): void
+    {
+        $admin = $this->makeUser(['admin']);
+
+        $this->assertSame([], $this->problems([]));
+
+        $admin->forceFill(['is_active' => false])->save();
+        $this->assertNotSame([], $this->problems([]), 'a deactivated administrator cannot run the Hub');
+    }
+
     public function test_problems_are_listed_in_plain_words(): void
     {
         $problems = $this->problems([

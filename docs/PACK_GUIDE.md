@@ -11,7 +11,7 @@ packs/my-company/
 ├── departments.yaml   optional: teams
 ├── roles.yaml         optional: extra roles besides the built-in ones
 ├── apps.yaml          optional: the tiles on the home page
-├── people.csv         optional: roster
+├── people.csv         roster; at least one company-wide administrator unless the Hub already has one
 ├── rooms.yaml         optional: meeting rooms (see docs/ROOMS.md)
 └── branding/
     ├── logo.svg            optional
@@ -183,6 +183,8 @@ Every other app keeps its own sign-in: since all of them use the same Microsoft 
 the Hub is normally silent.
 
 ## people.csv
+
+On a new Hub the pack must name **at least one administrator** (a row with the role `admin`, not limited to a department); otherwise nobody could sign in and the pack is refused. Everybody else can come from Microsoft 365 and the approval queue.
 
 ```csv
 name,email,roles,departments,job_title,password

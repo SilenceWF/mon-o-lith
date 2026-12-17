@@ -46,7 +46,7 @@
     {{-- List --}}
     <ul class="space-y-2" wire:loading.class="opacity-70">
         @forelse ($users as $person)
-            <li wire:key="user-{{ $person->id }}" @class(['glass flex flex-wrap items-center gap-x-4 gap-y-3 !rounded-2xl px-4 py-3', 'opacity-60' => ! $person->is_active])>
+            <li wire:key="user-{{ $person->id }}" @class(['glass flex flex-wrap items-center gap-x-4 gap-y-3 !rounded-2xl px-4 py-3', 'border border-dashed border-ink/30' => ! $person->is_active])>
                 <button type="button" class="flex min-w-0 flex-1 basis-64 items-center gap-3 text-start" wire:click="edit({{ $person->id }})">
                     <span class="avatar !size-11" aria-hidden="true">{{ $person->initials() }}</span>
                     <span class="min-w-0">

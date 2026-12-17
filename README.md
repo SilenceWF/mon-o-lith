@@ -110,6 +110,8 @@ Keep your pack in a **private** place: `packs/*` is git-ignored here, apart from
 | Auditor | Read every room booking, the people directory and the audit trail, and export. Change nothing. |
 | Administrator | Everything: people, roles, tiles, settings, rooms. |
 
+Roles, permissions and departments belong to the Hub and are stored in its own database: they **work without Microsoft 365**, and the directory sync never changes them. Microsoft 365 only provides identities (and, if you switch it on, a queue of new people with *suggested* roles and departments that an administrator confirms). People can also be added by hand, by Excel/CSV import or by the pack.
+
 Add your own roles in the pack (`roles.yaml`) or in **Admin → Roles**; the permission list is in [docs/PACK_GUIDE.md](docs/PACK_GUIDE.md). New modules bring their own permissions ([docs/MODULE_GUIDE.md](docs/MODULE_GUIDE.md)).
 
 ## Microsoft Entra ID sign-in

@@ -6,6 +6,7 @@ use App\Auth\Permissions;
 use App\Models\Department;
 use App\Models\HubApp;
 use App\Models\Role;
+use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Services\Audit;
 use App\Services\Roles;
@@ -369,11 +370,26 @@ class PackLoader
             $pack['people'], 'people.csv', $departmentKeys, array_merge(array_keys(Roles::SYSTEM), $roleKeys),
         ));
 
+        $this->requireAnAdministrator($pack['people']);
+
         foreach ($pack['sections'] as $file => ['section' => $section, 'data' => $data]) {
             foreach ($section->validate($data, ['departments' => array_merge($departmentKeys, Department::existingKeys())]) as $problem) {
                 $this->errors[] = $problem;
             }
         }
+    }
+
+    /**
+     * Somebody must be able to run the Hub. Without an administrator, nobody could sign in to fix anything, and the
+     * first-run screen is already closed after the install.
+     */
+    private function requireAnAdministrator(array $people): void
+    {
+        $inPack = collect($people)->contains(fn ($p) => collect($p['roles'])->contains(fn ($r) => $r['role'] === 'admin' && $r['department'] === null));
+        if ($inPack || User::where('is_active', true)->get()->contains(fn (User $u) => $u->isAdmin())) {
+            return;
+        }
+        $this->errors[] = "people.csv: no administrator. Add at least one person with the role 'admin' (for example: Jane Doe,jane@company.com,admin,,IT Manager,); without one nobody could sign in.";
     }
 
     private function validateGlass(array $glass): void

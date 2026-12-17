@@ -6,7 +6,7 @@
     <ul class="space-y-2" wire:sort="reorder">
         @forelse ($apps as $app)
             @php($color = $app->color ?: setting('branding.colors.light.primary', '#F08A24'))
-            <li wire:key="app-{{ $app->id }}" wire:sort:item="{{ $app->id }}" @class(['glass flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-2xl px-4 py-3', 'opacity-60' => ! $app->is_enabled])>
+            <li wire:key="app-{{ $app->id }}" wire:sort:item="{{ $app->id }}" @class(['glass flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-2xl px-4 py-3', 'border border-dashed border-ink/30' => ! $app->is_enabled])>
                 <span wire:sort:handle class="cursor-grab text-muted" title="{{ __('directory.drag') }}">{!! icon_svg('grip-vertical', 'size-5') !!}</span>
                 <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl" style="background: {{ $color }}; color: {{ contrast_color($color) }}">{!! icon_svg($app->icon, 'size-5') !!}</span>
                 <button type="button" class="min-w-0 flex-1 basis-48 text-start" wire:click="edit({{ $app->id }})">
