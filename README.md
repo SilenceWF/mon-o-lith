@@ -187,7 +187,7 @@ Back up the database **and** `storage/app/` together. `audit_logs` cannot be cha
 
 ## Tech
 
-Laravel 13, PHP 8.3, Livewire 4 with Alpine.js, Tailwind CSS 4 via Vite, Lucide icons, Laravel Socialite, optional Laravel Reverb. Everything is bundled; nothing is loaded from a CDN.
+Laravel 13, PHP 8.3, Livewire 4 with Alpine.js, Tailwind CSS 4 via Vite, Boxicons, Laravel Socialite, optional Laravel Reverb. Everything is bundled; nothing is loaded from a CDN.
 
 ## License
 

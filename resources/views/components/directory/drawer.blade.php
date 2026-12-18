@@ -6,7 +6,7 @@
         class="glass-strong absolute inset-y-3 end-3 flex w-[min(44rem,calc(100vw-1.5rem))] flex-col !rounded-3xl">
         <header class="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-4 sm:px-6">
             <h2 class="text-xl">{{ $title }}</h2>
-            <button type="button" class="icon-btn" wire:click="{{ $close }}" aria-label="{{ __('ui.close') }}">{!! icon_svg('x', 'size-5') !!}</button>
+            <button type="button" class="icon-btn" wire:click="{{ $close }}" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
         </header>
         <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{{ $slot }}</div>
         @isset($footer)

@@ -4,7 +4,7 @@
 #               soon   a "coming soon" placeholder
 #               native a module of the Hub itself (key must be the module's key)
 #   name, description   translatable
-#   icon        a Lucide icon name (https://lucide.dev/icons)
+#   icon        a Boxicons name: bx-calendar (outline) or bxs-truck (solid); browse https://boxicons.com
 #   url         where a link tile leads
 #   open_in     blank (new tab, default) or self
 #   visibility  public (visitors too) | auth (any signed-in person, default) | permission (needs `permission`)
@@ -12,17 +12,17 @@
   kind: native             # the Hub's own meeting rooms module (defined in rooms.yaml)
   name: { en: "Meeting rooms" }
   description: { en: "See which rooms are free and book one" }
-  icon: calendar-days
+  icon: bx-calendar
   visibility: public       # visitors see only whether a room is free or busy
 - key: intranet
   kind: link
   name: { en: "Intranet" }
   description: { en: "News and documents" }
-  icon: newspaper
+  icon: bx-news
   url: https://intranet.example.com
   visibility: auth
 - key: expenses
   kind: soon
   name: { en: "Expense requests" }
   description: { en: "Coming soon" }
-  icon: receipt
+  icon: bx-receipt

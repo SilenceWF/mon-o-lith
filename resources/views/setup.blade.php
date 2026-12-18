@@ -20,14 +20,14 @@
                 <h2 class="text-xl">{{ __('pack.setup.upload_title') }}</h2>
                 <p class="mt-1 text-muted">{{ __('pack.setup.upload_lead') }}</p>
                 <input type="file" name="pack" accept=".zip" class="field mt-4 py-2">
-                <button class="btn-primary mt-4">{!! icon_svg('upload', 'size-5') !!}{{ __('pack.setup.upload') }}</button>
+                <button class="btn-primary mt-4">{!! icon_svg('bx-upload', 'size-5') !!}{{ __('pack.setup.upload') }}</button>
             </div>
 
             @if ($hasDemo)
                 <div class="rounded-2xl border border-line p-6">
                     <h2 class="text-xl">{{ __('pack.setup.demo_title') }}</h2>
                     <p class="mt-1 text-muted">{{ __('pack.setup.demo_lead') }}</p>
-                    <button class="btn mt-4" name="demo" value="1" formnovalidate>{!! icon_svg('play', 'size-5') !!}{{ __('pack.setup.demo') }}</button>
+                    <button class="btn mt-4" name="demo" value="1" formnovalidate>{!! icon_svg('bx-play', 'size-5') !!}{{ __('pack.setup.demo') }}</button>
                 </div>
             @endif
         </form>

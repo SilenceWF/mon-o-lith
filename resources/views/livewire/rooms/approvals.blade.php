@@ -17,10 +17,10 @@
                     <p class="text-sm text-ink/75">{{ $s->format('H:i') }} – {{ $b->localEnd()->format('H:i') }} · {{ $b->room->label() }} · {{ $b->owner?->name }}@if ($g['count'] > 1) · <span class="font-bold">{{ trans_choice('rooms.approvals.occurrences', $g['count'], ['count' => $g['count']]) }}</span>@endif</p>
                     @if ($b->description)<p class="mt-1 line-clamp-2 text-sm text-ink/70">{{ $b->description }}</p>@endif
                 </div>
-                <button type="button" class="btn-primary btn-sm" wire:click="$dispatch('booking-open', { id: {{ $b->id }}, mode: 'decide' })">{!! icon_svg('badge-check', 'size-4') !!}{{ __('rooms.approvals.review') }}</button>
+                <button type="button" class="btn-primary btn-sm" wire:click="$dispatch('booking-open', { id: {{ $b->id }}, mode: 'decide' })">{!! icon_svg('bxs-badge-check', 'size-4') !!}{{ __('rooms.approvals.review') }}</button>
             </article>
         @empty
-            <div class="card text-center"><span class="avatar mx-auto !size-12">{!! icon_svg('circle-check', 'size-6') !!}</span><p class="mt-3 text-lg font-bold">{{ __('rooms.approvals.empty') }}</p></div>
+            <div class="card text-center"><span class="avatar mx-auto !size-12">{!! icon_svg('bx-check-circle', 'size-6') !!}</span><p class="mt-3 text-lg font-bold">{{ __('rooms.approvals.empty') }}</p></div>
         @endforelse
     </div>
 

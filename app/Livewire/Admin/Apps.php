@@ -11,6 +11,7 @@ use App\Modules\Module;
 use App\Modules\ModuleRegistry;
 use App\Services\Audit;
 use App\Support\IconCatalog;
+use App\Support\Icons;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -40,7 +41,7 @@ class Apps extends Component
     /** @var array<string, string> */
     public array $descriptions = [];
 
-    public string $icon = 'layout-grid';
+    public string $icon = Icons::DEFAULT_TILE;
 
     public string $iconQuery = '';
 
@@ -78,7 +79,7 @@ class Apps extends Component
         $this->key = $app->key;
         $this->names = $this->textsFrom($app->name);
         $this->descriptions = $this->textsFrom($app->description);
-        $this->icon = $app->icon;
+        $this->icon = Icons::canonical($app->icon) ?? Icons::DEFAULT_TILE;
         $this->customColor = filled($app->color);
         $this->color = $app->color ?: '#F08A24';
         $this->url = (string) $app->url;
@@ -235,7 +236,7 @@ class Apps extends Component
     {
         $this->reset(['editId', 'key', 'iconQuery', 'url', 'permission']);
         $this->kind = 'link';
-        $this->icon = 'layout-grid';
+        $this->icon = Icons::DEFAULT_TILE;
         $this->customColor = false;
         $this->color = '#F08A24';
         $this->openIn = 'blank';
@@ -253,7 +254,7 @@ class Apps extends Component
 
         return new HubApp([
             'key' => $this->key, 'kind' => $kind, 'name' => $this->packTexts($this->names) ?: ['en' => '…'],
-            'description' => $this->packTexts($this->descriptions) ?: null, 'icon' => IconCatalog::exists($this->icon) ? $this->icon : 'layout-grid',
+            'description' => $this->packTexts($this->descriptions) ?: null, 'icon' => IconCatalog::exists($this->icon) ? $this->icon : Icons::DEFAULT_TILE,
             'color' => $this->customColor && preg_match('/^#[0-9a-fA-F]{6}$/', $this->color) ? $this->color : null,
             'url' => $this->url, 'open_in' => $this->openIn, 'visibility' => $this->visibility, 'permission' => $this->permission, 'is_enabled' => $this->enabled,
         ]);

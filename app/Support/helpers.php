@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Icons;
 use App\Support\Settings;
 use Illuminate\Support\Carbon;
 
@@ -60,21 +61,10 @@ if (! function_exists('local_dt')) {
 }
 
 if (! function_exists('icon_svg')) {
-    /** Render a bundled Lucide icon by name, falling back to a neutral one if unknown. */
+    /** Render a bundled Boxicons icon ("bx-calendar", "bxs-truck"; old Lucide names still work), or a neutral one if unknown. */
     function icon_svg(?string $name, string $class = 'size-6'): string
     {
-        foreach ([$name, 'circle-check'] as $candidate) {
-            if (! $candidate) {
-                continue;
-            }
-            try {
-                return svg('lucide-'.$candidate, $class)->toHtml();
-            } catch (Throwable) {
-                // try the fallback
-            }
-        }
-
-        return '';
+        return svg(Icons::canonical($name) ?? Icons::FALLBACK, $class)->toHtml();
     }
 }
 

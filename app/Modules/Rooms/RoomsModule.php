@@ -56,7 +56,7 @@ class RoomsModule implements Module
     /** Visible to everyone: visitors get the free / busy board, signed-in people the calendar. */
     public function navigation(): array
     {
-        return [new NavItem('rooms.index', 'rooms.title', 'calendar-days', ['rooms.*'], order: 20)];
+        return [new NavItem('rooms.index', 'rooms.title', 'bx-calendar', ['rooms.*'], order: 20)];
     }
 
     public function boot(): void

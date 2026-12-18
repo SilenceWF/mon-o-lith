@@ -7,7 +7,7 @@
         <div class="glass-strong relative flex max-h-[88dvh] w-full flex-col overflow-hidden !rounded-t-3xl sm:max-h-none sm:w-[26rem] sm:!rounded-3xl"
             x-show="open" x-trap.noscroll="open" x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-y-8 opacity-0 sm:translate-x-8 sm:translate-y-0"
             x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0" x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="translate-y-8 opacity-0 sm:translate-x-8 sm:translate-y-0">
-            <button type="button" class="icon-btn absolute end-3 top-3 z-10" @click="open = false" aria-label="{{ __('ui.close') }}">{!! icon_svg('x', 'size-5') !!}</button>
+            <button type="button" class="icon-btn absolute end-3 top-3 z-10" @click="open = false" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
             <livewire:appearance lazy />
         </div>
     </div>

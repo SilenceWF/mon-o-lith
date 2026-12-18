@@ -13,7 +13,7 @@
     <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="open = false" x-transition.opacity></div>
     <div class="glass-strong relative w-full max-w-xl overflow-hidden !rounded-3xl" x-show="open" x-transition.scale.origin.top.opacity>
         <div class="flex items-center gap-3 border-b border-line/70 px-4">
-            {!! icon_svg('search', 'size-5 text-muted') !!}
+            {!! icon_svg('bx-search', 'size-5 text-muted') !!}
             <input x-ref="q" x-model="q" type="text" class="h-14 w-full bg-transparent text-lg outline-none placeholder:text-muted" placeholder="{{ __('ui.palette.placeholder') }}"
                 @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()" autocomplete="off" spellcheck="false">
         </div>

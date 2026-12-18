@@ -1,7 +1,7 @@
 <div wire:poll.15s>
     @if (! $room)
         <div class="glass-strong mx-auto max-w-lg p-10 text-center">
-            <span class="avatar mx-auto !size-14">{!! icon_svg('link-2-off', 'size-7') !!}</span>
+            <span class="avatar mx-auto !size-14">{!! icon_svg('bx-unlink', 'size-7') !!}</span>
             <h1 class="mt-4 text-3xl">{{ __('rooms.display.invalid') }}</h1>
             <p class="mt-2 text-ink/75">{{ __('rooms.display.invalid_lead') }}</p>
         </div>

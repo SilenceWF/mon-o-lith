@@ -1,10 +1,10 @@
 <x-admin.page :title="__('admin.users.title')" :lead="__('admin.users.lead')">
     {{-- Actions --}}
     <div class="mb-4 flex flex-wrap items-center justify-end gap-2">
-        <a href="{{ route('admin.users.export') }}" class="btn btn-sm">{!! icon_svg('download', 'size-4') !!}{{ __('directory.users.export') }}</a>
+        <a href="{{ route('admin.users.export') }}" class="btn btn-sm">{!! icon_svg('bx-download', 'size-4') !!}{{ __('directory.users.export') }}</a>
         @if ($canManage)
-            <a href="{{ route('admin.users.import') }}" wire:navigate class="btn btn-sm">{!! icon_svg('file-up', 'size-4') !!}{{ __('admin.import.title') }}</a>
-            <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('user-plus', 'size-4') !!}{{ __('admin.users.new') }}</button>
+            <a href="{{ route('admin.users.import') }}" wire:navigate class="btn btn-sm">{!! icon_svg('bx-upload', 'size-4') !!}{{ __('admin.import.title') }}</a>
+            <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('bx-user-plus', 'size-4') !!}{{ __('admin.users.new') }}</button>
         @endif
     </div>
 
@@ -13,7 +13,7 @@
         <div class="min-w-56 flex-1">
             <label class="sr-only" for="q">{{ __('admin.users.search') }}</label>
             <div class="relative">
-                <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted">{!! icon_svg('search', 'size-4') !!}</span>
+                <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted">{!! icon_svg('bx-search', 'size-4') !!}</span>
                 <input id="q" type="search" class="field !ps-10" wire:model.live.debounce.300ms="search" placeholder="{{ __('admin.users.search') }}" autocomplete="off">
             </div>
         </div>
@@ -119,7 +119,7 @@
                         <div class="mb-2 flex items-center justify-between">
                             <h3 class="text-base">{{ __('directory.users.roles') }}</h3>
                             @unless ($readOnly)
-                                <button type="button" class="btn-ghost btn-sm" wire:click="addRole">{!! icon_svg('plus', 'size-4') !!}{{ __('directory.users.add_role') }}</button>
+                                <button type="button" class="btn-ghost btn-sm" wire:click="addRole">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('directory.users.add_role') }}</button>
                             @endunless
                         </div>
                         <p class="mb-3 text-sm text-ink/70">{{ __('directory.users.roles_hint') }}</p>
@@ -139,7 +139,7 @@
                                         @endforeach
                                     </select>
                                     @unless ($readOnly)
-                                        <button type="button" class="icon-btn" wire:click="removeRole({{ $i }})" aria-label="{{ __('directory.remove') }}">{!! icon_svg('trash-2', 'size-4') !!}</button>
+                                        <button type="button" class="icon-btn" wire:click="removeRole({{ $i }})" aria-label="{{ __('directory.remove') }}">{!! icon_svg('bx-trash', 'size-4') !!}</button>
                                     @endunless
                                 </div>
                             @endforeach
@@ -153,7 +153,7 @@
                         <div class="mb-2 flex items-center justify-between">
                             <h3 class="text-base">{{ __('admin.departments.column') }}</h3>
                             @unless ($readOnly)
-                                <button type="button" class="btn-ghost btn-sm" wire:click="addDepartment">{!! icon_svg('plus', 'size-4') !!}{{ __('directory.users.add_department') }}</button>
+                                <button type="button" class="btn-ghost btn-sm" wire:click="addDepartment">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('directory.users.add_department') }}</button>
                             @endunless
                         </div>
                         <p class="mb-3 text-sm text-ink/70">{{ __('admin.users.departments_hint') }}</p>
@@ -170,7 +170,7 @@
                                         <input type="checkbox" class="size-5 accent-[var(--brand)]" wire:model="departmentRows.{{ $i }}.lead"> {{ __('admin.users.lead_of') }}
                                     </label>
                                     @unless ($readOnly)
-                                        <button type="button" class="icon-btn" wire:click="removeDepartment({{ $i }})" aria-label="{{ __('directory.remove') }}">{!! icon_svg('trash-2', 'size-4') !!}</button>
+                                        <button type="button" class="icon-btn" wire:click="removeDepartment({{ $i }})" aria-label="{{ __('directory.remove') }}">{!! icon_svg('bx-trash', 'size-4') !!}</button>
                                     @endunless
                                 </div>
                             @empty

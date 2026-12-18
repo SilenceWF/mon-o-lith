@@ -27,7 +27,7 @@
                         @include('livewire.appearance-swatch', ['item' => $catalog['mine'], 'active' => $active])
                     @endif
                     <label class="swatch swatch-add cursor-pointer" wire:loading.class="opacity-60" wire:target="upload">
-                        {!! icon_svg('image-plus', 'size-6') !!}
+                        {!! icon_svg('bx-image-add', 'size-6') !!}
                         <span class="text-xs font-bold">{{ __('appearance.upload') }}</span>
                         <input type="file" wire:model="upload" accept="image/jpeg,image/png,image/webp" class="sr-only">
                     </label>
@@ -35,7 +35,7 @@
                 <p class="hint">{{ __('appearance.upload_hint', ['mb' => $maxMb]) }}</p>
                 @error('upload')<p class="mt-2 text-sm font-semibold text-bad" role="alert">{{ $message }}</p>@enderror
                 @if ($catalog['mine'])
-                    <button type="button" class="btn-ghost btn-sm mt-2 !text-bad" wire:click="removeUpload" wire:confirm="{{ __('appearance.remove_confirm') }}">{!! icon_svg('trash-2', 'size-4') !!}{{ __('appearance.remove') }}</button>
+                    <button type="button" class="btn-ghost btn-sm mt-2 !text-bad" wire:click="removeUpload" wire:confirm="{{ __('appearance.remove_confirm') }}">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('appearance.remove') }}</button>
                 @endif
             @else
                 <div class="rounded-2xl bg-soft/70 p-4">
@@ -80,7 +80,7 @@
     </div>
 
     <div class="flex items-center justify-between border-t border-line/70 px-5 py-3">
-        <button type="button" class="btn-ghost btn-sm" wire:click="resetAll">{!! icon_svg('rotate-ccw', 'size-4') !!}{{ __('appearance.reset') }}</button>
+        <button type="button" class="btn-ghost btn-sm" wire:click="resetAll">{!! icon_svg('bx-revision', 'size-4') !!}{{ __('appearance.reset') }}</button>
         <span class="text-xs text-muted" wire:loading.delay wire:target="choose,useColor,saveAdjustments,upload">{{ __('appearance.saving') }}</span>
     </div>
 </div>

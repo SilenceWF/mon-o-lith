@@ -1,13 +1,13 @@
 <x-admin.page :title="__('admin.import.title')" :lead="__('admin.import.lead')">
     <div class="mb-4">
-        <a href="{{ route('admin.users') }}" wire:navigate class="btn-ghost btn-sm">{!! icon_svg('arrow-left', 'size-4') !!}{{ __('admin.users.title') }}</a>
+        <a href="{{ route('admin.users') }}" wire:navigate class="btn-ghost btn-sm">{!! icon_svg('bx-left-arrow-alt', 'size-4') !!}{{ __('admin.users.title') }}</a>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-5">
         <section class="card lg:col-span-3" aria-labelledby="imp-step1">
             <h2 id="imp-step1" class="text-xl">1. {{ __('admin.import.step_upload') }}</h2>
             <label for="imp-file" class="mt-4 flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-soft/50 p-6 text-center transition hover:border-brand">
-                {!! icon_svg('file-spreadsheet', 'size-8 text-muted') !!}
+                {!! icon_svg('bx-spreadsheet', 'size-8 text-muted') !!}
                 <span class="font-bold">{{ $file ? $file->getClientOriginalName() : __('directory.import.choose') }}</span>
                 <span class="text-sm text-ink/70">.xlsx · .xls · .csv</span>
                 <input id="imp-file" type="file" wire:model="file" accept=".xlsx,.xls,.csv,.txt" class="sr-only">
@@ -16,7 +16,7 @@
             <x-directory.error for="file" />
 
             <div class="mt-5">
-                <a href="{{ route('admin.users.import.template') }}" class="btn btn-sm">{!! icon_svg('download', 'size-4') !!}{{ __('admin.import.template') }}</a>
+                <a href="{{ route('admin.users.import.template') }}" class="btn btn-sm">{!! icon_svg('bx-download', 'size-4') !!}{{ __('admin.import.template') }}</a>
             </div>
 
             <h3 class="mt-6 text-base">{{ __('admin.import.column') }}</h3>
@@ -55,7 +55,7 @@
                             </details>
                         @endif
                     @endforeach
-                    <button type="button" class="btn-primary mt-5 w-full" wire:click="apply" wire:loading.attr="disabled" wire:target="apply">{!! icon_svg('check', 'size-5') !!}{{ __('admin.import.apply') }}</button>
+                    <button type="button" class="btn-primary mt-5 w-full" wire:click="apply" wire:loading.attr="disabled" wire:target="apply">{!! icon_svg('bx-check', 'size-5') !!}{{ __('admin.import.apply') }}</button>
                     <p class="mt-2 text-sm text-ink/70">{{ __('admin.import.apply_hint') }}</p>
                 @endif
             @endif

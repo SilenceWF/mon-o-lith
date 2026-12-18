@@ -188,7 +188,7 @@ MICROSOFT_TENANT_ID=<Directory (tenant) ID>
 
 ## Τεχνολογίες
 
-Laravel 13, PHP 8.3, Livewire 4 με Alpine.js, Tailwind CSS 4 μέσω Vite, εικονίδια Lucide, Laravel Socialite. Όλα συμπεριλαμβάνονται στο πακέτο· τίποτα δεν φορτώνεται από CDN.
+Laravel 13, PHP 8.3, Livewire 4 με Alpine.js, Tailwind CSS 4 μέσω Vite, εικονίδια Boxicons, Laravel Socialite. Όλα συμπεριλαμβάνονται στο πακέτο· τίποτα δεν φορτώνεται από CDN.
 
 ## Άδεια
 

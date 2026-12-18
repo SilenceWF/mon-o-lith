@@ -10,7 +10,7 @@ class NavItem
     /**
      * @param  string  $route  route name
      * @param  string  $label  translation key
-     * @param  string  $icon  Lucide icon name
+     * @param  string  $icon  Boxicons name, e.g. bx-calendar (see boxicons.com)
      * @param  string[]  $active  route-name patterns that mark the entry as current (e.g. ['rooms.*'])
      * @param  string[]|null  $anyOf  shown to people who hold at least one of these permissions (null: to everyone,
      *                                visitors included)

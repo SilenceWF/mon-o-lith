@@ -11,6 +11,7 @@ use App\Modules\ModuleRegistry;
 use App\Services\Audit;
 use App\Services\Roles;
 use App\Services\Roster;
+use App\Support\Icons;
 use App\Support\Logo;
 use App\Support\Settings;
 use Illuminate\Support\Facades\DB;
@@ -250,7 +251,7 @@ class PackLoader
                 'kind' => $a['kind'] ?? 'link',
                 'name' => $this->tr($a['name']),
                 'description' => isset($a['description']) ? $this->tr($a['description']) : null,
-                'icon' => $a['icon'] ?? 'layout-grid',
+                'icon' => Icons::canonical($a['icon'] ?? null) ?? Icons::DEFAULT_TILE,
                 'color' => isset($a['color']) ? strtoupper($a['color']) : null,
                 'url' => $a['url'] ?? null,
                 'open_in' => $a['open_in'] ?? 'blank',
@@ -523,6 +524,9 @@ class PackLoader
             }
             if ($kind === 'link' && ! preg_match('~^(https?://|/)~i', (string) ($a['url'] ?? ''))) {
                 $this->errors[] = "$where: a link needs a 'url' starting with http://, https:// or /.";
+            }
+            if (! empty($a['icon']) && ! Icons::exists((string) $a['icon'])) {
+                $this->errors[] = "$where: icon '{$a['icon']}' is not a Boxicons icon (names like bx-calendar or bxs-truck, see boxicons.com).";
             }
             if ($kind === 'native' && ! $this->modules->find($a['key'])) {
                 $this->errors[] = "$where: there is no module '{$a['key']}' for this native tile.";

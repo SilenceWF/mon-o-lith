@@ -21,7 +21,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="truncate text-lg">{{ $b->title }}</h2>
                         @if ($b->type)<span class="inline-block size-3 rounded-full" style="background: {{ $b->type->color }}" title="{{ $b->type->label() }}"></span>@endif
-                        @if ($b->isRecurring())<span title="{{ __('rooms.sheet.repeating') }}">{!! icon_svg('repeat', 'size-4 text-ink/60') !!}</span>@endif
+                        @if ($b->isRecurring())<span title="{{ __('rooms.sheet.repeating') }}">{!! icon_svg('bx-repeat', 'size-4 text-ink/60') !!}</span>@endif
                         @if ($b->status !== 'confirmed')<span @class(['tag', '!bg-warn/15 !text-warn' => $b->isTentative(), '!bg-bad/15 !text-bad' => in_array($b->status, ['cancelled', 'rejected'])])>{{ __('rooms.status.'.$b->status) }}</span>@endif
                     </div>
                     <p class="text-sm text-ink/75">{{ $s->locale(app()->getLocale())->isoFormat('dddd') }} · {{ $s->format('H:i') }} – {{ $b->localEnd()->format('H:i') }} · {{ $b->room->label() }}@if ($b->room->area) · {{ $b->room->area->label() }}@endif</p>

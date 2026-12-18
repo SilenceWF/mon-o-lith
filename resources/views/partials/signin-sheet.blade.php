@@ -3,8 +3,8 @@
     x-show="open" class="fixed inset-0 z-[60] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="{{ __('ui.auth.title') }}">
     <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="open = false" x-transition.opacity></div>
     <div class="glass-strong relative w-full max-w-md !rounded-3xl p-6 sm:p-8" x-show="open" x-transition.scale.origin.bottom.opacity>
-        <button type="button" class="icon-btn absolute end-3 top-3" @click="open = false" aria-label="{{ __('ui.close') }}">{!! icon_svg('x', 'size-5') !!}</button>
-        <span class="avatar !size-12">{!! icon_svg('lock-keyhole', 'size-6') !!}</span>
+        <button type="button" class="icon-btn absolute end-3 top-3" @click="open = false" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
+        <span class="avatar !size-12">{!! icon_svg('bx-lock-alt', 'size-6') !!}</span>
         <h2 class="mt-4 text-2xl">{{ __('ui.auth.title') }}</h2>
         <p class="mt-1 text-muted">{{ __('ui.auth.needed') }}</p>
 

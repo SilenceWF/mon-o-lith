@@ -16,7 +16,7 @@
 
     {{-- ── Rooms, grouped by area: like "Rooms in HQ" of the old system ───────────────── --}}
     @if ($tab === 'rooms')
-        <div class="mt-4 flex justify-end"><button type="button" class="btn-primary" wire:click="newRoom">{!! icon_svg('plus', 'size-4') !!}{{ __('rooms.manage.new_room') }}</button></div>
+        <div class="mt-4 flex justify-end"><button type="button" class="btn-primary" wire:click="newRoom">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('rooms.manage.new_room') }}</button></div>
         @forelse ($areas as $area)
             <section class="mt-5" wire:key="area-{{ $area->id }}">
                 <h2 class="mb-2 text-xl">{{ __('rooms.manage.rooms_in', ['area' => $area->label()]) }}</h2>
@@ -42,9 +42,9 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex justify-end gap-1">
-                                            <button type="button" class="icon-btn" wire:click="moveRoom({{ $room->id }}, -1)" aria-label="{{ __('rooms.manage.up') }}">{!! icon_svg('chevron-up', 'size-4') !!}</button>
-                                            <button type="button" class="icon-btn" wire:click="moveRoom({{ $room->id }}, 1)" aria-label="{{ __('rooms.manage.down') }}">{!! icon_svg('chevron-down', 'size-4') !!}</button>
-                                            <button type="button" class="btn btn-sm" wire:click="editRoom({{ $room->id }})">{!! icon_svg('pencil', 'size-4') !!}{{ __('rooms.sheet.edit') }}</button>
+                                            <button type="button" class="icon-btn" wire:click="moveRoom({{ $room->id }}, -1)" aria-label="{{ __('rooms.manage.up') }}">{!! icon_svg('bx-chevron-up', 'size-4') !!}</button>
+                                            <button type="button" class="icon-btn" wire:click="moveRoom({{ $room->id }}, 1)" aria-label="{{ __('rooms.manage.down') }}">{!! icon_svg('bx-chevron-down', 'size-4') !!}</button>
+                                            <button type="button" class="btn btn-sm" wire:click="editRoom({{ $room->id }})">{!! icon_svg('bx-pencil', 'size-4') !!}{{ __('rooms.sheet.edit') }}</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -61,7 +61,7 @@
 
     {{-- ── Areas ──────────────────────────────────────────────────────────────────────── --}}
     @elseif ($tab === 'areas')
-        <div class="mt-4 flex justify-end"><button type="button" class="btn-primary" wire:click="newArea">{!! icon_svg('plus', 'size-4') !!}{{ __('rooms.manage.new_area') }}</button></div>
+        <div class="mt-4 flex justify-end"><button type="button" class="btn-primary" wire:click="newArea">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('rooms.manage.new_area') }}</button></div>
         <div class="mt-4 space-y-2">
             @foreach ($areas as $area)
                 <div class="glass flex flex-wrap items-center gap-3 !rounded-2xl px-5 py-3" wire:key="areas-{{ $area->id }}">
@@ -76,7 +76,7 @@
 
     {{-- ── Booking types ──────────────────────────────────────────────────────────────── --}}
     @else
-        <div class="mt-4 flex justify-end"><button type="button" class="btn-primary" wire:click="newType">{!! icon_svg('plus', 'size-4') !!}{{ __('rooms.manage.new_type') }}</button></div>
+        <div class="mt-4 flex justify-end"><button type="button" class="btn-primary" wire:click="newType">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('rooms.manage.new_type') }}</button></div>
         <div class="mt-4 space-y-2">
             @foreach ($types as $type)
                 <div class="glass flex flex-wrap items-center gap-3 !rounded-2xl px-5 py-3" wire:key="type-{{ $type->id }}">
@@ -100,7 +100,7 @@
             <div class="glass-strong sheet-in relative flex h-dvh w-full flex-col overflow-hidden !rounded-none md:w-[34rem] md:!rounded-s-3xl" x-data x-init="$nextTick(() => $el.querySelector('[data-autofocus]')?.focus())">
                 <div class="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-4">
                     <h2 class="text-2xl">{{ $editId ? __('rooms.manage.edit_'.$editing) : __('rooms.manage.new_'.$editing) }}</h2>
-                    <button type="button" class="icon-btn" wire:click="cancel" aria-label="{{ __('ui.close') }}">{!! icon_svg('x', 'size-5') !!}</button>
+                    <button type="button" class="icon-btn" wire:click="cancel" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
                 </div>
 
                 <form class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4" id="manage-form" wire:submit="save{{ ucfirst($editing) }}">
@@ -163,7 +163,7 @@
                                     <button type="button" class="btn btn-sm" @click="navigator.clipboard?.writeText(@js($editedRoom->displayUrl())); copied = true; setTimeout(() => copied = false, 1800)"><span x-show="!copied">{{ __('rooms.manage.copy') }}</span><span x-show="copied" x-cloak>{{ __('rooms.manage.copied') }}</span></button>
                                 </div>
                                 <p class="hint">{{ __('rooms.manage.display_hint') }}</p>
-                                <button type="button" class="btn-ghost btn-sm mt-1" wire:click="regenerateLink({{ $editedRoom->id }})" wire:confirm="{{ __('rooms.manage.confirm_regenerate') }}">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('rooms.manage.regenerate') }}</button>
+                                <button type="button" class="btn-ghost btn-sm mt-1" wire:click="regenerateLink({{ $editedRoom->id }})" wire:confirm="{{ __('rooms.manage.confirm_regenerate') }}">{!! icon_svg('bx-refresh', 'size-4') !!}{{ __('rooms.manage.regenerate') }}</button>
                             </div>
                         @endif
                     @elseif ($editing === 'type')
@@ -175,9 +175,9 @@
                 </form>
 
                 <div class="flex flex-wrap items-center gap-2 border-t border-line/70 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                    <button type="submit" form="manage-form" class="btn-primary">{!! icon_svg('check', 'size-4') !!}{{ __('rooms.sheet.save') }}</button>
+                    <button type="submit" form="manage-form" class="btn-primary">{!! icon_svg('bx-check', 'size-4') !!}{{ __('rooms.sheet.save') }}</button>
                     <button type="button" class="btn-ghost" wire:click="cancel">{{ __('rooms.sheet.back') }}</button>
-                    @if ($editing === 'room' && $editId)<button type="button" class="btn-danger ms-auto" wire:click="deleteRoom({{ $editId }})" wire:confirm="{{ __('rooms.manage.confirm_delete') }}">{!! icon_svg('trash-2', 'size-4') !!}{{ __('rooms.manage.delete') }}</button>@endif
+                    @if ($editing === 'room' && $editId)<button type="button" class="btn-danger ms-auto" wire:click="deleteRoom({{ $editId }})" wire:confirm="{{ __('rooms.manage.confirm_delete') }}">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('rooms.manage.delete') }}</button>@endif
                 </div>
             </div>
         </div>

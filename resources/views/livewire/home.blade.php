@@ -35,7 +35,7 @@
                         <div class="flex items-start justify-between">
                             <span class="flex size-12 items-center justify-center rounded-2xl shadow-md" style="background: {{ $color }}; color: {{ contrast_color($color) }}">{!! icon_svg($tile->icon, 'size-6') !!}</span>
                             @unless ($tile->isInternal() || $tile->open_in === 'self')
-                                <span class="text-ink/50 transition group-hover:text-ink">{!! icon_svg('arrow-up-right', 'size-5') !!}</span>
+                                <span class="text-ink/50 transition group-hover:text-ink">{!! icon_svg('bx-link-external', 'size-5') !!}</span>
                             @endunless
                         </div>
                         <div>

@@ -3,5 +3,5 @@
     style="--sw-bg: {{ $item['bg'] }}; --sw-img: {{ $item['img'] }}; --sw-bg-dark: {{ $item['bgDark'] }}; --sw-img-dark: {{ $item['imgDark'] }}"
     @class(['swatch', 'swatch-on' => $active === $item['id']]) aria-pressed="{{ $active === $item['id'] ? 'true' : 'false' }}" aria-label="{{ $item['label'] }}">
     <span class="swatch-label">{{ $item['label'] }}</span>
-    @if ($active === $item['id'])<span class="swatch-check">{!! icon_svg('check', 'size-4') !!}</span>@endif
+    @if ($active === $item['id'])<span class="swatch-check">{!! icon_svg('bx-check', 'size-4') !!}</span>@endif
 </button>

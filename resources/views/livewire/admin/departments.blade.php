@@ -1,12 +1,12 @@
 <x-admin.page :title="__('admin.departments.title')" :lead="__('admin.departments.lead')">
     <div class="mb-4 flex justify-end">
-        <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('plus', 'size-4') !!}{{ __('admin.departments.new') }}</button>
+        <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('admin.departments.new') }}</button>
     </div>
 
     <ul class="space-y-2" wire:sort="reorder">
         @forelse ($departments as $department)
             <li wire:key="dept-{{ $department->id }}" wire:sort:item="{{ $department->id }}" class="glass flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-2xl px-4 py-3">
-                <span wire:sort:handle class="cursor-grab text-muted" title="{{ __('directory.drag') }}">{!! icon_svg('grip-vertical', 'size-5') !!}</span>
+                <span wire:sort:handle class="cursor-grab text-muted" title="{{ __('directory.drag') }}">{!! icon_svg('bx-dots-vertical-rounded', 'size-5') !!}</span>
                 <span class="size-3.5 shrink-0 rounded-full" style="background: {{ $department->color }}"></span>
                 <button type="button" class="min-w-0 flex-1 basis-48 text-start" wire:click="edit({{ $department->id }})">
                     <span class="block truncate font-extrabold">{{ $department->label() }}</span>
@@ -14,8 +14,8 @@
                 </button>
                 <span class="tag">{{ trans_choice('admin.departments.people_count', $department->users_count, ['count' => $department->users_count]) }}</span>
                 <div class="flex items-center" wire:sort:ignore>
-                    <button type="button" class="icon-btn" wire:click="move({{ $department->id }}, 'up')" @disabled($loop->first) aria-label="{{ __('directory.move_up') }}">{!! icon_svg('chevron-up', 'size-4') !!}</button>
-                    <button type="button" class="icon-btn" wire:click="move({{ $department->id }}, 'down')" @disabled($loop->last) aria-label="{{ __('directory.move_down') }}">{!! icon_svg('chevron-down', 'size-4') !!}</button>
+                    <button type="button" class="icon-btn" wire:click="move({{ $department->id }}, 'up')" @disabled($loop->first) aria-label="{{ __('directory.move_up') }}">{!! icon_svg('bx-chevron-up', 'size-4') !!}</button>
+                    <button type="button" class="icon-btn" wire:click="move({{ $department->id }}, 'down')" @disabled($loop->last) aria-label="{{ __('directory.move_down') }}">{!! icon_svg('bx-chevron-down', 'size-4') !!}</button>
                     <button type="button" class="btn-ghost btn-sm" wire:click="edit({{ $department->id }})">{{ __('directory.edit') }}</button>
                 </div>
             </li>
@@ -70,7 +70,7 @@
                                     <span class="avatar !size-8 !text-xs">{{ $member->initials() }}</span>
                                     <span class="min-w-0 flex-1"><span class="block truncate font-bold">{{ $member->name }}</span><span class="block truncate text-xs text-ink/70">{{ $member->email }}</span></span>
                                     <x-directory.chip :on="(bool) $member->pivot->is_lead" wire:click="toggleLead({{ $member->id }})" aria-pressed="{{ $member->pivot->is_lead ? 'true' : 'false' }}">★ {{ __('admin.users.lead_of') }}</x-directory.chip>
-                                    <button type="button" class="icon-btn" wire:click="removeMember({{ $member->id }})" aria-label="{{ __('directory.remove') }}">{!! icon_svg('user-minus', 'size-4') !!}</button>
+                                    <button type="button" class="icon-btn" wire:click="removeMember({{ $member->id }})" aria-label="{{ __('directory.remove') }}">{!! icon_svg('bx-user-minus', 'size-4') !!}</button>
                                 </li>
                             @empty
                                 <li class="py-2 text-sm text-ink/60">{{ __('directory.departments.no_members') }}</li>
@@ -82,7 +82,7 @@
                                     <option value="">{{ __('directory.departments.add_member') }}…</option>
                                     @foreach ($candidates as $candidate)<option value="{{ $candidate->id }}">{{ $candidate->name }} · {{ $candidate->email }}</option>@endforeach
                                 </select>
-                                <button type="button" class="btn" wire:click="addMember" @disabled($memberToAdd === '')>{!! icon_svg('user-plus', 'size-4') !!}</button>
+                                <button type="button" class="btn" wire:click="addMember" @disabled($memberToAdd === '')>{!! icon_svg('bx-user-plus', 'size-4') !!}</button>
                             </div>
                         @endif
                     </div>
@@ -94,7 +94,7 @@
                             <ul class="mt-1 list-disc space-y-0.5 ps-5 text-sm text-ink/80">@foreach ($blockers as $reason)<li>{{ $reason }}</li>@endforeach</ul>
                         @else
                             <p class="mt-1 text-sm text-ink/80">{{ __('directory.departments.can_delete') }}</p>
-                            <button type="button" class="btn-danger btn-sm mt-3" wire:click="delete" wire:confirm="{{ __('directory.departments.confirm_delete') }}">{!! icon_svg('trash-2', 'size-4') !!}{{ __('directory.delete') }}</button>
+                            <button type="button" class="btn-danger btn-sm mt-3" wire:click="delete" wire:confirm="{{ __('directory.departments.confirm_delete') }}">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('directory.delete') }}</button>
                         @endif
                         <x-directory.error for="delete" />
                     </div>

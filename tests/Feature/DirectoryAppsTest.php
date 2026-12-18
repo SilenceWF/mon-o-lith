@@ -51,7 +51,7 @@ class DirectoryAppsTest extends TestCase
         Livewire::actingAs($this->makeUser(['auditor']))->test(Apps::class)->assertForbidden();
 
         $outsider = $this->makeUser(['auditor']);
-        foreach ([['create'], ['edit', $tile->id], ['save'], ['delete'], ['toggle', $tile->id], ['reorder', $tile->id, 0], ['move', $tile->id, 'down'], ['pickIcon', 'truck']] as $call) {
+        foreach ([['create'], ['edit', $tile->id], ['save'], ['delete'], ['toggle', $tile->id], ['reorder', $tile->id, 0], ['move', $tile->id, 'down'], ['pickIcon', 'bxs-truck']] as $call) {
             $page = $this->page();
             $this->actingAs($outsider);
             $page->call(...$call)->assertForbidden();
@@ -61,12 +61,12 @@ class DirectoryAppsTest extends TestCase
 
     public function test_a_link_tile_is_created_and_appears_on_the_home_page_for_signed_in_people(): void
     {
-        $this->newLink($this->page(), 'Company Wiki')->set('icon', 'book-open')->set('descriptions.en', 'Handbooks')
+        $this->newLink($this->page(), 'Company Wiki')->set('icon', 'bx-book-open')->set('descriptions.en', 'Handbooks')
             ->call('save')->assertHasNoErrors()->assertSet('editing', false);
 
         $tile = HubApp::where('key', 'company-wiki')->first();
         $this->assertSame('link', $tile->kind);
-        $this->assertSame('book-open', $tile->icon);
+        $this->assertSame('bx-book-open', $tile->icon);
         $this->assertSame('https://wiki.example.test', $tile->url);
         $this->assertTrue(AuditLog::where('action', 'app.created')->exists());
 
@@ -118,10 +118,10 @@ class DirectoryAppsTest extends TestCase
         $page = $this->page();
 
         $this->newLink($page, 'X')->set('icon', 'not-a-real-icon')->call('save')->assertHasErrors('icon');
-        $this->newLink($page, 'X')->set('icon', 'truck')->set('visibility', 'permission')->set('permission', '')->call('save')->assertHasErrors('permission');
-        $this->newLink($page, 'X')->set('icon', 'truck')->set('visibility', 'permission')->set('permission', 'made.up')->call('save')->assertHasErrors('permission');
-        $this->newLink($page, 'X')->set('icon', 'truck')->set('visibility', 'nobody')->call('save')->assertHasErrors('visibility');
-        $this->newLink($page, 'X')->set('icon', 'truck')->set('customColor', true)->set('color', 'red')->call('save')->assertHasErrors('color');
+        $this->newLink($page, 'X')->set('icon', 'bxs-truck')->set('visibility', 'permission')->set('permission', '')->call('save')->assertHasErrors('permission');
+        $this->newLink($page, 'X')->set('icon', 'bxs-truck')->set('visibility', 'permission')->set('permission', 'made.up')->call('save')->assertHasErrors('permission');
+        $this->newLink($page, 'X')->set('icon', 'bxs-truck')->set('visibility', 'nobody')->call('save')->assertHasErrors('visibility');
+        $this->newLink($page, 'X')->set('icon', 'bxs-truck')->set('customColor', true)->set('color', 'red')->call('save')->assertHasErrors('color');
         $this->assertSame(0, HubApp::count());
     }
 
@@ -129,8 +129,8 @@ class DirectoryAppsTest extends TestCase
     {
         $page = $this->page()->call('create');
 
-        $page->set('iconQuery', 'truck')->assertSee('title="truck"', false)->call('pickIcon', 'truck')->assertSet('icon', 'truck');
-        $page->call('pickIcon', '../../etc/passwd')->assertSet('icon', 'truck');
+        $page->set('iconQuery', 'bxs-truck')->assertSee('title="bxs-truck"', false)->call('pickIcon', 'bxs-truck')->assertSet('icon', 'bxs-truck');
+        $page->call('pickIcon', '../../etc/passwd')->assertSet('icon', 'bxs-truck');
     }
 
     public function test_a_coming_soon_tile_has_no_link_and_shows_on_the_home_page(): void
@@ -206,7 +206,7 @@ class DirectoryAppsTest extends TestCase
 
     public function test_the_live_preview_matches_what_is_typed(): void
     {
-        $this->newLink($this->page(), 'Draft Name')->set('icon', 'truck')->set('customColor', true)->set('color', '#ff0000')
+        $this->newLink($this->page(), 'Draft Name')->set('icon', 'bxs-truck')->set('customColor', true)->set('color', '#ff0000')
             ->assertSee('Draft Name')->assertSee('#ff0000', false);
     }
 }

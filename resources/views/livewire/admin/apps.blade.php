@@ -1,13 +1,13 @@
 <x-admin.page :title="__('directory.apps.title')" :lead="__('directory.apps.lead')">
     <div class="mb-4 flex justify-end">
-        <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('plus', 'size-4') !!}{{ __('directory.apps.new') }}</button>
+        <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('directory.apps.new') }}</button>
     </div>
 
     <ul class="space-y-2" wire:sort="reorder">
         @forelse ($apps as $app)
             @php($color = $app->color ?: setting('branding.colors.light.primary', '#F08A24'))
             <li wire:key="app-{{ $app->id }}" wire:sort:item="{{ $app->id }}" @class(['glass flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-2xl px-4 py-3', 'border border-dashed border-ink/30' => ! $app->is_enabled])>
-                <span wire:sort:handle class="cursor-grab text-muted" title="{{ __('directory.drag') }}">{!! icon_svg('grip-vertical', 'size-5') !!}</span>
+                <span wire:sort:handle class="cursor-grab text-muted" title="{{ __('directory.drag') }}">{!! icon_svg('bx-dots-vertical-rounded', 'size-5') !!}</span>
                 <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl" style="background: {{ $color }}; color: {{ contrast_color($color) }}">{!! icon_svg($app->icon, 'size-5') !!}</span>
                 <button type="button" class="min-w-0 flex-1 basis-48 text-start" wire:click="edit({{ $app->id }})">
                     <span class="block truncate font-extrabold">{{ $app->label() }}</span>
@@ -19,8 +19,8 @@
                 </div>
                 <div class="flex items-center gap-1" wire:sort:ignore>
                     <x-directory.chip :on="$app->is_enabled" role="switch" aria-checked="{{ $app->is_enabled ? 'true' : 'false' }}" wire:click="toggle({{ $app->id }})">{{ $app->is_enabled ? __('directory.apps.on') : __('directory.apps.off') }}</x-directory.chip>
-                    <button type="button" class="icon-btn" wire:click="move({{ $app->id }}, 'up')" @disabled($loop->first) aria-label="{{ __('directory.move_up') }}">{!! icon_svg('chevron-up', 'size-4') !!}</button>
-                    <button type="button" class="icon-btn" wire:click="move({{ $app->id }}, 'down')" @disabled($loop->last) aria-label="{{ __('directory.move_down') }}">{!! icon_svg('chevron-down', 'size-4') !!}</button>
+                    <button type="button" class="icon-btn" wire:click="move({{ $app->id }}, 'up')" @disabled($loop->first) aria-label="{{ __('directory.move_up') }}">{!! icon_svg('bx-chevron-up', 'size-4') !!}</button>
+                    <button type="button" class="icon-btn" wire:click="move({{ $app->id }}, 'down')" @disabled($loop->last) aria-label="{{ __('directory.move_down') }}">{!! icon_svg('bx-chevron-down', 'size-4') !!}</button>
                     <button type="button" class="btn-ghost btn-sm" wire:click="edit({{ $app->id }})">{{ __('directory.edit') }}</button>
                 </div>
             </li>
@@ -172,7 +172,7 @@
                     <div class="rounded-2xl border border-line/70 p-4">
                         <h3 class="text-base">{{ __('directory.apps.delete_title') }}</h3>
                         <p class="mt-1 text-sm text-ink/80">{{ __('directory.apps.can_delete') }}</p>
-                        <button type="button" class="btn-danger btn-sm mt-3" wire:click="delete" wire:confirm="{{ __('directory.apps.confirm_delete') }}">{!! icon_svg('trash-2', 'size-4') !!}{{ __('directory.delete') }}</button>
+                        <button type="button" class="btn-danger btn-sm mt-3" wire:click="delete" wire:confirm="{{ __('directory.apps.confirm_delete') }}">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('directory.delete') }}</button>
                     </div>
                 @endif
             </form>

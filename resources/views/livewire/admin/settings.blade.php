@@ -146,7 +146,7 @@
                 <p class="mt-3 rounded-xl bg-soft/70 p-3 text-sm">{{ __('admin.mail.setup_hint') }}</p>
             @else
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-sm" wire:click="sendTestMail" wire:loading.attr="disabled" wire:target="sendTestMail">{!! icon_svg('send', 'size-4') !!}{{ __('admin.mail.test') }}</button>
+                    <button type="button" class="btn btn-sm" wire:click="sendTestMail" wire:loading.attr="disabled" wire:target="sendTestMail">{!! icon_svg('bx-send', 'size-4') !!}{{ __('admin.mail.test') }}</button>
                     <button type="button" class="{{ $mail->enabled() ? 'btn' : 'btn-primary' }} btn-sm" wire:click="toggleMail"
                         @if (! $mail->enabled()) wire:confirm="{{ __('admin.mail.confirm_enable') }}" @endif>{{ $mail->enabled() ? __('admin.mail.disable') : __('admin.mail.enable') }}</button>
                 </div>
@@ -161,7 +161,7 @@
             <ul class="mt-4 grid gap-x-6 gap-y-1">
                 @foreach ($system as $row)
                     <li class="flex items-start gap-2 py-1">
-                        <span @class(['mt-0.5 shrink-0', 'text-ok' => $row['ok'], 'text-warn' => ! $row['ok'] && ($row['optional'] ?? false), 'text-bad' => ! $row['ok'] && ! ($row['optional'] ?? false)])>{!! icon_svg($row['ok'] ? 'circle-check' : 'circle-alert', 'size-5') !!}</span>
+                        <span @class(['mt-0.5 shrink-0', 'text-ok' => $row['ok'], 'text-warn' => ! $row['ok'] && ($row['optional'] ?? false), 'text-bad' => ! $row['ok'] && ! ($row['optional'] ?? false)])>{!! icon_svg($row['ok'] ? 'bx-check-circle' : 'bx-error-circle', 'size-5') !!}</span>
                         <span><span class="font-semibold">{{ $row['label'] }}</span>@if ($row['detail'])<span class="block text-sm text-ink/70 [overflow-wrap:anywhere]">{{ $row['detail'] }}</span>@endif</span>
                     </li>
                 @endforeach
@@ -177,13 +177,13 @@
 
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                     <input type="file" wire:model="packFile" accept=".zip" class="field max-w-xs py-2 text-sm" aria-label="{{ __('admin.settings.pack') }}">
-                    <button type="button" class="btn btn-sm" wire:click="installPack" wire:loading.attr="disabled" wire:target="packFile,installPack">{!! icon_svg('upload', 'size-4') !!}{{ __('admin.settings.pack_install') }}</button>
+                    <button type="button" class="btn btn-sm" wire:click="installPack" wire:loading.attr="disabled" wire:target="packFile,installPack">{!! icon_svg('bx-upload', 'size-4') !!}{{ __('admin.settings.pack_install') }}</button>
                     <span class="text-sm text-muted" wire:loading wire:target="installPack">{{ __('admin.common.working') }}</span>
                 </div>
                 @error('packFile')<span class="hint !text-bad">{{ $message }}</span>@enderror
 
                 @if ($packSummary)
-                    <p class="mt-3 flex items-start gap-2 rounded-xl border border-ok/30 bg-ok/10 p-3 text-sm font-semibold text-ok" role="status">{!! icon_svg('circle-check', 'size-5 shrink-0') !!}<span>{{ $packSummary }}</span></p>
+                    <p class="mt-3 flex items-start gap-2 rounded-xl border border-ok/30 bg-ok/10 p-3 text-sm font-semibold text-ok" role="status">{!! icon_svg('bx-check-circle', 'size-5 shrink-0') !!}<span>{{ $packSummary }}</span></p>
                 @endif
                 @if ($packErrors)
                     <div class="mt-3 rounded-xl border border-bad/30 bg-bad/10 p-3 text-sm text-bad" role="alert">

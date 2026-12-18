@@ -44,7 +44,7 @@
         @if (! $valid)
             <div class="card text-ink/75">{{ __('rooms.find.invalid') }}</div>
         @elseif ($results->isEmpty())
-            <div class="card text-center"><span class="avatar mx-auto !size-12">{!! icon_svg('door-closed', 'size-6') !!}</span><p class="mt-3 text-lg font-bold">{{ __('rooms.find.none') }}</p></div>
+            <div class="card text-center"><span class="avatar mx-auto !size-12">{!! icon_svg('bx-lock-alt', 'size-6') !!}</span><p class="mt-3 text-lg font-bold">{{ __('rooms.find.none') }}</p></div>
         @else
             <h2 class="eyebrow mb-3 !text-ink/70">{{ trans_choice('rooms.find.found', $results->count(), ['count' => $results->count()]) }}</h2>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -58,8 +58,8 @@
                         @if ($room->equipment)
                             <div class="flex flex-wrap gap-1.5">@foreach ($room->equipment as $e)<span class="tag">{{ __('rooms.equipment.'.$e) === 'rooms.equipment.'.$e ? $e : __('rooms.equipment.'.$e) }}</span>@endforeach</div>
                         @endif
-                        @if ($room->requires_approval)<p class="text-sm font-semibold text-warn">{!! icon_svg('hourglass', 'inline size-4') !!} {{ __('rooms.sheet.needs_approval_short') }}</p>@endif
-                        <button type="button" class="btn-primary mt-auto" wire:click="$dispatch('booking-new', { room: {{ $room->id }}, start: '{{ $this->slot($start) }}', end: '{{ $this->slot($end) }}' })">{!! icon_svg('calendar-plus', 'size-4') !!}{{ __('rooms.calendar.book') }}</button>
+                        @if ($room->requires_approval)<p class="text-sm font-semibold text-warn">{!! icon_svg('bx-hourglass', 'inline size-4') !!} {{ __('rooms.sheet.needs_approval_short') }}</p>@endif
+                        <button type="button" class="btn-primary mt-auto" wire:click="$dispatch('booking-new', { room: {{ $room->id }}, start: '{{ $this->slot($start) }}', end: '{{ $this->slot($end) }}' })">{!! icon_svg('bx-calendar-plus', 'size-4') !!}{{ __('rooms.calendar.book') }}</button>
                     </article>
                 @endforeach
             </div>

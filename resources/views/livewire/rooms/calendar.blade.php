@@ -21,9 +21,9 @@
                     </select>
                 @endif
                 <div class="glass !rounded-xl flex items-center p-1" role="group" aria-label="{{ __('rooms.calendar.navigate') }}">
-                    <button type="button" class="icon-btn !size-9" wire:click="step(-1)" aria-label="{{ __('rooms.calendar.prev') }}">{!! icon_svg('chevron-left', 'size-5') !!}</button>
+                    <button type="button" class="icon-btn !size-9" wire:click="step(-1)" aria-label="{{ __('rooms.calendar.prev') }}">{!! icon_svg('bx-chevron-left', 'size-5') !!}</button>
                     <button type="button" class="btn-ghost btn-sm" wire:click="today">{{ __('rooms.calendar.today') }}</button>
-                    <button type="button" class="icon-btn !size-9" wire:click="step(1)" aria-label="{{ __('rooms.calendar.next') }}">{!! icon_svg('chevron-right', 'size-5') !!}</button>
+                    <button type="button" class="icon-btn !size-9" wire:click="step(1)" aria-label="{{ __('rooms.calendar.next') }}">{!! icon_svg('bx-chevron-right', 'size-5') !!}</button>
                 </div>
                 <div class="glass !rounded-xl flex items-center p-1" role="group" aria-label="{{ __('rooms.calendar.view') }}">
                     @foreach (['day', 'week', 'month'] as $v)
@@ -37,20 +37,20 @@
     {{-- Other pages of the module --}}
     @if ($me)
         <div class="mt-4 flex flex-wrap gap-2">
-            @if ($canBook)<a href="{{ route('rooms.find') }}" wire:navigate class="chip">{!! icon_svg('search', 'size-4') !!}{{ __('rooms.nav.find') }}</a>@endif
-            <a href="{{ route('rooms.mine') }}" wire:navigate class="chip">{!! icon_svg('calendar-check', 'size-4') !!}{{ __('rooms.nav.mine') }}</a>
+            @if ($canBook)<a href="{{ route('rooms.find') }}" wire:navigate class="chip">{!! icon_svg('bx-search', 'size-4') !!}{{ __('rooms.nav.find') }}</a>@endif
+            <a href="{{ route('rooms.mine') }}" wire:navigate class="chip">{!! icon_svg('bx-calendar-check', 'size-4') !!}{{ __('rooms.nav.mine') }}</a>
             @if ($me->hasPermissionAnywhere('rooms.approve'))
-                <a href="{{ route('rooms.approvals') }}" wire:navigate class="chip">{!! icon_svg('badge-check', 'size-4') !!}{{ __('rooms.nav.approvals') }}@if ($pending > 0)<span class="rounded-full bg-brand px-1.5 text-xs font-extrabold text-on-brand">{{ $pending }}</span>@endif</a>
+                <a href="{{ route('rooms.approvals') }}" wire:navigate class="chip">{!! icon_svg('bxs-badge-check', 'size-4') !!}{{ __('rooms.nav.approvals') }}@if ($pending > 0)<span class="rounded-full bg-brand px-1.5 text-xs font-extrabold text-on-brand">{{ $pending }}</span>@endif</a>
             @endif
-            @can('rooms.manage')<a href="{{ route('rooms.manage') }}" wire:navigate class="chip">{!! icon_svg('settings-2', 'size-4') !!}{{ __('rooms.nav.manage') }}</a>@endcan
-            @can('rooms.export')<a href="{{ route('rooms.export', ['from' => $monthStart->format('Y-m-d'), 'to' => $monthStart->endOfMonth()->format('Y-m-d')]) }}" class="chip">{!! icon_svg('file-spreadsheet', 'size-4') !!}{{ __('rooms.nav.export') }}</a>@endcan
+            @can('rooms.manage')<a href="{{ route('rooms.manage') }}" wire:navigate class="chip">{!! icon_svg('bx-cog', 'size-4') !!}{{ __('rooms.nav.manage') }}</a>@endcan
+            @can('rooms.export')<a href="{{ route('rooms.export', ['from' => $monthStart->format('Y-m-d'), 'to' => $monthStart->endOfMonth()->format('Y-m-d')]) }}" class="chip">{!! icon_svg('bx-spreadsheet', 'size-4') !!}{{ __('rooms.nav.export') }}</a>@endcan
         </div>
     @endif
 
     {{-- ── No rooms yet ──────────────────────────────────────────────────────────── --}}
     @if ($mode === 'empty')
         <div class="card mt-6 text-center">
-            <span class="avatar mx-auto !size-14">{!! icon_svg('door-closed', 'size-7') !!}</span>
+            <span class="avatar mx-auto !size-14">{!! icon_svg('bx-lock-alt', 'size-7') !!}</span>
             <p class="mt-3 text-lg font-bold">{{ __('rooms.calendar.no_rooms') }}</p>
             @can('rooms.manage')<a href="{{ route('rooms.manage') }}" wire:navigate class="btn-primary mt-4">{{ __('rooms.calendar.no_rooms_admin') }}</a>@endcan
         </div>
@@ -150,7 +150,7 @@
                                                 wire:key="ev-{{ $b['id'] }}" wire:click="$dispatch('booking-open', { id: {{ $b['id'] }} })" title="{{ $b['time'] }} · {{ $b['title'] }}">
                                                 <span class="rg-ev-title font-extrabold">{{ $b['title'] }}</span>
                                                 <span class="rg-ev-time shrink-0 opacity-80">{{ $b['time'] }}</span>
-                                                @if ($b['recurring'])<span class="inline-block align-middle" title="{{ __('rooms.sheet.repeating') }}">{!! icon_svg('repeat', 'size-3.5') !!}</span>@endif
+                                                @if ($b['recurring'])<span class="inline-block align-middle" title="{{ __('rooms.sheet.repeating') }}">{!! icon_svg('bx-repeat', 'size-3.5') !!}</span>@endif
                                             </button>
                                         @else
                                             <div class="rg-ev" data-busy style="{{ $style }}" @if ($b['span'] <= 1.2) data-short @endif @if ($b['tentative']) data-tentative @endif wire:key="busy-{{ $col['key'] }}-{{ $b['top'] }}">

@@ -4,7 +4,7 @@
     {{-- Integrity of the hash chain --}}
     <div @class(['glass mb-5 flex flex-wrap items-center justify-between gap-3 !rounded-2xl px-5 py-4', 'border-bad/50' => $integrity && ! $integrity['ok']]) role="status">
         <p @class(['flex items-center gap-2 font-semibold', 'text-ok' => $integrity && $integrity['ok'], 'text-bad' => $integrity && ! $integrity['ok'], 'text-ink/80' => ! $integrity])>
-            {!! icon_svg($integrity ? ($integrity['ok'] ? 'shield-check' : 'shield-alert') : 'shield-question', 'size-5 shrink-0') !!}
+            {!! icon_svg($integrity ? ($integrity['ok'] ? 'bx-check-shield' : 'bx-shield-x') : 'shield-question', 'size-5 shrink-0') !!}
             <span>
                 @if (! $integrity)
                     {{ __('admin.audit.not_verified') }}
@@ -16,7 +16,7 @@
                 @if ($integrity)<span class="block text-sm font-normal text-ink/70">{{ __('admin.audit.verified_at', ['when' => local_dt($integrity['at'], 'd/m/Y H:i')]) }}</span>@endif
             </span>
         </p>
-        <button type="button" class="btn btn-sm" wire:click="verify" wire:loading.attr="disabled" wire:target="verify">{!! icon_svg('shield-check', 'size-4') !!}{{ __('admin.audit.verify') }}</button>
+        <button type="button" class="btn btn-sm" wire:click="verify" wire:loading.attr="disabled" wire:target="verify">{!! icon_svg('bx-check-shield', 'size-4') !!}{{ __('admin.audit.verify') }}</button>
     </div>
 
     {{-- Filters --}}
@@ -48,10 +48,10 @@
             <input id="to" type="date" wire:model.live="to" class="field">
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6">
-            <button type="button" class="btn btn-sm" wire:click="export('xlsx')" wire:loading.attr="disabled" wire:target="export">{!! icon_svg('file-spreadsheet', 'size-4') !!}Excel</button>
-            <button type="button" class="btn btn-sm" wire:click="export('csv')" wire:loading.attr="disabled" wire:target="export">{!! icon_svg('file-text', 'size-4') !!}CSV</button>
+            <button type="button" class="btn btn-sm" wire:click="export('xlsx')" wire:loading.attr="disabled" wire:target="export">{!! icon_svg('bx-spreadsheet', 'size-4') !!}Excel</button>
+            <button type="button" class="btn btn-sm" wire:click="export('csv')" wire:loading.attr="disabled" wire:target="export">{!! icon_svg('bx-file', 'size-4') !!}CSV</button>
             @if ($filtered)
-                <button type="button" class="btn-ghost btn-sm" wire:click="clearFilters">{!! icon_svg('x', 'size-4') !!}{{ __('admin.audit.clear') }}</button>
+                <button type="button" class="btn-ghost btn-sm" wire:click="clearFilters">{!! icon_svg('bx-x', 'size-4') !!}{{ __('admin.audit.clear') }}</button>
             @endif
             <span class="ms-auto text-sm text-ink/70">{{ __('admin.audit.count', ['count' => number_format($logs->total(), 0, ',', '.')]) }}</span>
         </div>
@@ -80,7 +80,7 @@
                         <td class="max-w-md">
                             @if ($log->metadata)
                                 <button type="button" class="inline-flex min-h-9 items-center gap-1 text-xs font-bold text-ink/80 underline-offset-2 hover:underline" @click="open = !open" :aria-expanded="open">
-                                    <span x-show="!open">{!! icon_svg('chevron-right', 'size-4') !!}</span><span x-show="open" x-cloak>{!! icon_svg('chevron-down', 'size-4') !!}</span>
+                                    <span x-show="!open">{!! icon_svg('bx-chevron-right', 'size-4') !!}</span><span x-show="open" x-cloak>{!! icon_svg('bx-chevron-down', 'size-4') !!}</span>
                                     {{ __('admin.audit.details') }}
                                 </button>
                                 <pre x-show="open" x-cloak class="mt-1 max-h-60 overflow-auto rounded-lg bg-soft/70 p-3 text-xs break-words whitespace-pre-wrap">{{ json_encode($log->metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</pre>
@@ -96,9 +96,9 @@
 
     @if ($logs->hasPages())
         <nav class="mt-5 flex items-center justify-between gap-3" aria-label="{{ __('admin.audit.pages') }}">
-            <button type="button" class="btn btn-sm" wire:click="previous" @disabled($logs->onFirstPage())>{!! icon_svg('chevron-left', 'size-4') !!}{{ __('admin.audit.newer') }}</button>
+            <button type="button" class="btn btn-sm" wire:click="previous" @disabled($logs->onFirstPage())>{!! icon_svg('bx-chevron-left', 'size-4') !!}{{ __('admin.audit.newer') }}</button>
             <span class="text-sm text-ink/75">{{ __('admin.audit.page_of', ['page' => $logs->currentPage(), 'pages' => $logs->lastPage()]) }}</span>
-            <button type="button" class="btn btn-sm" wire:click="next" @disabled(! $logs->hasMorePages())>{{ __('admin.audit.older') }}{!! icon_svg('chevron-right', 'size-4') !!}</button>
+            <button type="button" class="btn btn-sm" wire:click="next" @disabled(! $logs->hasMorePages())>{{ __('admin.audit.older') }}{!! icon_svg('bx-chevron-right', 'size-4') !!}</button>
         </nav>
     @endif
 </x-admin.page>

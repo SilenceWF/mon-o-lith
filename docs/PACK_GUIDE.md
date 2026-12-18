@@ -170,7 +170,7 @@ The tiles on the home page, in this order.
 | `kind` | | `link` (default: opens another app, needs `url`), `soon` (a "coming soon" placeholder) or `native` (a module of the Hub). |
 | `name` | ✓ | Translatable. |
 | `description` | | Translatable one-liner under the name. |
-| `icon` | | A [Lucide](https://lucide.dev/icons) icon name. Unknown names fall back to a neutral icon. |
+| `icon` | | A [Boxicons](https://boxicons.com) name: `bx-calendar` is the outline, `bxs-truck` the solid one (both styles exist for many icons). Lucide names from earlier versions (`calendar-days`) are translated. An unknown name is reported when the pack is checked. |
 | `color` | | Tile icon colour. Defaults to the accent. |
 | `url` | for `link` | `http://`, `https://` or a path starting with `/`. |
 | `open_in` | | `blank` (new tab, default) or `self`. |

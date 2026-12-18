@@ -10,13 +10,13 @@
                     <p class="eyebrow !text-ink/70">{{ match (true) { $mode === 'cancel' => __('rooms.sheet.cancel_title'), $mode === 'decide' => __('rooms.sheet.decide_title'), $mode === 'form' && $bookingId => __('rooms.sheet.edit_title'), $mode === 'form' => __('rooms.sheet.new_title'), default => __('rooms.sheet.details_title') } }}</p>
                     @if ($mode !== 'form' && $booking)<h2 class="mt-0.5 break-words text-2xl">{{ $booking->title }}</h2>@endif
                 </div>
-                <button type="button" class="icon-btn shrink-0" wire:click="close" aria-label="{{ __('ui.close') }}">{!! icon_svg('x', 'size-5') !!}</button>
+                <button type="button" class="icon-btn shrink-0" wire:click="close" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
             </div>
 
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
                 @if ($problems)
                     <div class="mb-4 rounded-2xl border border-bad/30 bg-bad/10 px-4 py-3 text-sm font-semibold text-bad" role="alert">
-                        <ul class="space-y-1">@foreach ($problems as $p)<li class="flex items-start gap-2">{!! icon_svg('triangle-alert', 'size-4 mt-0.5 shrink-0') !!}<span>{{ $p }}</span></li>@endforeach</ul>
+                        <ul class="space-y-1">@foreach ($problems as $p)<li class="flex items-start gap-2">{!! icon_svg('bx-error', 'size-4 mt-0.5 shrink-0') !!}<span>{{ $p }}</span></li>@endforeach</ul>
                     </div>
                 @endif
 
@@ -24,7 +24,7 @@
                 @if ($mode === 'view' && $booking)
                     <dl class="space-y-3 text-[15px]">
                         @if ($booking->isTentative())
-                            <div class="flex items-center gap-2 rounded-xl border-2 border-dashed border-warn/60 bg-warn/10 px-3 py-2 font-bold text-warn">{!! icon_svg('hourglass', 'size-4') !!}{{ __('rooms.status.tentative') }}</div>
+                            <div class="flex items-center gap-2 rounded-xl border-2 border-dashed border-warn/60 bg-warn/10 px-3 py-2 font-bold text-warn">{!! icon_svg('bx-hourglass', 'size-4') !!}{{ __('rooms.status.tentative') }}</div>
                         @endif
                         @foreach ([
                             [__('rooms.fields.when'), $booking->localStart()->locale(app()->getLocale())->isoFormat('dddd D MMMM YYYY').' · '.$booking->localStart()->format('H:i').' – '.$booking->localEnd()->format('H:i')],
@@ -40,7 +40,7 @@
                         @if ($booking->description)<div class="grid grid-cols-[8rem_1fr] gap-2"><dt class="font-bold text-ink/65">{{ __('rooms.fields.description') }}</dt><dd class="whitespace-pre-line">{{ $booking->description }}</dd></div>@endif
                         <div class="grid grid-cols-[8rem_1fr] gap-2"><dt class="font-bold text-ink/65">{{ __('rooms.fields.status') }}</dt><dd class="font-semibold">{{ __('rooms.status.'.$booking->status) }}</dd></div>
                         @if ($booking->series)
-                            <div class="grid grid-cols-[8rem_1fr] gap-2"><dt class="font-bold text-ink/65">{{ __('rooms.fields.repeat') }}</dt><dd class="flex items-start gap-1.5">{!! icon_svg('repeat', 'mt-1 size-4 shrink-0') !!}<span>{{ \App\Livewire\Rooms\BookingSheet::repeatText($booking->series->rule) }}@if ($booking->series_exception) · <em class="text-ink/70">{{ __('rooms.sheet.exception') }}</em>@endif</span></dd></div>
+                            <div class="grid grid-cols-[8rem_1fr] gap-2"><dt class="font-bold text-ink/65">{{ __('rooms.fields.repeat') }}</dt><dd class="flex items-start gap-1.5">{!! icon_svg('bx-repeat', 'mt-1 size-4 shrink-0') !!}<span>{{ \App\Livewire\Rooms\BookingSheet::repeatText($booking->series->rule) }}@if ($booking->series_exception) · <em class="text-ink/70">{{ __('rooms.sheet.exception') }}</em>@endif</span></dd></div>
                         @endif
                         @if ($booking->decided_at)
                             <div class="grid grid-cols-[8rem_1fr] gap-2"><dt class="font-bold text-ink/65">{{ __('rooms.fields.decision') }}</dt><dd>{{ $booking->decider?->name }} · {{ local_dt($booking->decided_at) }}@if ($booking->decision_note)<br><span class="text-ink/75">{{ $booking->decision_note }}</span>@endif</dd></div>
@@ -84,7 +84,7 @@
                 @elseif ($mode === 'form')
                     <form wire:submit="save" id="booking-form" class="space-y-4">
                         @if ($approval ?? false)
-                            <div class="flex items-start gap-2 rounded-xl border-2 border-dashed border-warn/60 bg-warn/10 px-3 py-2 text-sm font-semibold text-warn">{!! icon_svg('hourglass', 'mt-0.5 size-4 shrink-0') !!}{{ __('rooms.sheet.needs_approval') }}</div>
+                            <div class="flex items-start gap-2 rounded-xl border-2 border-dashed border-warn/60 bg-warn/10 px-3 py-2 text-sm font-semibold text-warn">{!! icon_svg('bx-hourglass', 'mt-0.5 size-4 shrink-0') !!}{{ __('rooms.sheet.needs_approval') }}</div>
                         @endif
                         @if ($bookingId && $booking?->series_id)
                             <fieldset class="space-y-2">
@@ -194,20 +194,20 @@
             {{-- ── Actions ──────────────────────────────────────────────────────────────── --}}
             <div class="flex flex-wrap items-center gap-2 border-t border-line/70 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 @if ($mode === 'view' && $booking)
-                    @if ($can['edit'] ?? false)<button type="button" class="btn-primary" wire:click="edit">{!! icon_svg('pencil', 'size-4') !!}{{ __('rooms.sheet.edit') }}</button>@endif
-                    @if ($can['approve'] ?? false)<button type="button" class="btn-primary" wire:click="askDecide">{!! icon_svg('badge-check', 'size-4') !!}{{ __('rooms.sheet.decide') }}</button>@endif
-                    @if ($can['copy'] ?? false)<button type="button" class="btn" wire:click="copy">{!! icon_svg('copy', 'size-4') !!}{{ __('rooms.sheet.copy') }}</button>@endif
-                    <a href="{{ route('rooms.ics', $booking) }}" class="btn">{!! icon_svg('calendar-plus', 'size-4') !!}{{ __('rooms.sheet.export') }}</a>
-                    @if ($can['edit'] ?? false)<button type="button" class="btn-danger ms-auto" wire:click="askCancel">{!! icon_svg('trash-2', 'size-4') !!}{{ __('rooms.sheet.cancel') }}</button>@endif
+                    @if ($can['edit'] ?? false)<button type="button" class="btn-primary" wire:click="edit">{!! icon_svg('bx-pencil', 'size-4') !!}{{ __('rooms.sheet.edit') }}</button>@endif
+                    @if ($can['approve'] ?? false)<button type="button" class="btn-primary" wire:click="askDecide">{!! icon_svg('bxs-badge-check', 'size-4') !!}{{ __('rooms.sheet.decide') }}</button>@endif
+                    @if ($can['copy'] ?? false)<button type="button" class="btn" wire:click="copy">{!! icon_svg('bx-copy', 'size-4') !!}{{ __('rooms.sheet.copy') }}</button>@endif
+                    <a href="{{ route('rooms.ics', $booking) }}" class="btn">{!! icon_svg('bx-calendar-plus', 'size-4') !!}{{ __('rooms.sheet.export') }}</a>
+                    @if ($can['edit'] ?? false)<button type="button" class="btn-danger ms-auto" wire:click="askCancel">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('rooms.sheet.cancel') }}</button>@endif
                 @elseif ($mode === 'cancel')
-                    <button type="button" class="btn-danger" wire:click="confirmCancel" wire:loading.attr="disabled">{!! icon_svg('trash-2', 'size-4') !!}{{ __('rooms.sheet.cancel_confirm') }}</button>
+                    <button type="button" class="btn-danger" wire:click="confirmCancel" wire:loading.attr="disabled">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('rooms.sheet.cancel_confirm') }}</button>
                     <button type="button" class="btn" wire:click="back">{{ __('rooms.sheet.keep') }}</button>
                 @elseif ($mode === 'decide')
-                    <button type="button" class="btn-primary" wire:click="approve" wire:loading.attr="disabled">{!! icon_svg('check', 'size-4') !!}{{ __('rooms.sheet.approve') }}</button>
-                    <button type="button" class="btn-danger" wire:click="reject" wire:loading.attr="disabled">{!! icon_svg('x', 'size-4') !!}{{ __('rooms.sheet.reject') }}</button>
+                    <button type="button" class="btn-primary" wire:click="approve" wire:loading.attr="disabled">{!! icon_svg('bx-check', 'size-4') !!}{{ __('rooms.sheet.approve') }}</button>
+                    <button type="button" class="btn-danger" wire:click="reject" wire:loading.attr="disabled">{!! icon_svg('bx-x', 'size-4') !!}{{ __('rooms.sheet.reject') }}</button>
                     <button type="button" class="btn-ghost ms-auto" wire:click="back">{{ __('rooms.sheet.back') }}</button>
                 @elseif ($mode === 'form')
-                    <button type="submit" form="booking-form" class="btn-primary" wire:loading.attr="disabled" wire:target="save">{!! icon_svg('check', 'size-4') !!}{{ ($approval ?? false) ? __('rooms.sheet.request') : __('rooms.sheet.save') }}</button>
+                    <button type="submit" form="booking-form" class="btn-primary" wire:loading.attr="disabled" wire:target="save">{!! icon_svg('bx-check', 'size-4') !!}{{ ($approval ?? false) ? __('rooms.sheet.request') : __('rooms.sheet.save') }}</button>
                     <button type="button" class="btn-ghost" wire:click="{{ $bookingId ? 'back' : 'close' }}">{{ __('rooms.sheet.back') }}</button>
                 @endif
             </div>

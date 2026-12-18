@@ -1,6 +1,6 @@
 <x-admin.page :title="__('directory.roles.title')" :lead="__('directory.roles.lead')">
     <div class="mb-4 flex justify-end">
-        <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('plus', 'size-4') !!}{{ __('directory.roles.new') }}</button>
+        <button type="button" class="btn-primary btn-sm" wire:click="create">{!! icon_svg('bx-plus', 'size-4') !!}{{ __('directory.roles.new') }}</button>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -120,7 +120,7 @@
                             <ul class="mt-1 list-disc space-y-0.5 ps-5 text-sm text-ink/80">@foreach ($blockers as $reason)<li>{{ $reason }}</li>@endforeach</ul>
                         @else
                             <p class="mt-1 text-sm text-ink/80">{{ __('directory.roles.can_delete') }}</p>
-                            <button type="button" class="btn-danger btn-sm mt-3" wire:click="delete" wire:confirm="{{ __('directory.roles.confirm_delete') }}">{!! icon_svg('trash-2', 'size-4') !!}{{ __('directory.delete') }}</button>
+                            <button type="button" class="btn-danger btn-sm mt-3" wire:click="delete" wire:confirm="{{ __('directory.roles.confirm_delete') }}">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('directory.delete') }}</button>
                         @endif
                         <x-directory.error for="delete" />
                     </div>

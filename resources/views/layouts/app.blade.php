@@ -22,12 +22,12 @@
 
             {{-- ⌘K / Ctrl+K --}}
             <button type="button" class="chip ms-auto hidden min-w-56 justify-between !rounded-xl !text-muted md:inline-flex" @click="$dispatch('hub:palette')">
-                <span class="flex items-center gap-2">{!! icon_svg('search', 'size-4') !!}{{ __('ui.palette.placeholder') }}</span>
+                <span class="flex items-center gap-2">{!! icon_svg('bx-search', 'size-4') !!}{{ __('ui.palette.placeholder') }}</span>
                 <kbd class="rounded bg-soft px-1.5 py-0.5 text-xs font-bold" x-data x-text="navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K'">Ctrl K</kbd>
             </button>
 
             <div class="ms-auto flex items-center gap-1 md:ms-0">
-                <button type="button" class="icon-btn md:hidden" @click="$dispatch('hub:palette')" aria-label="{{ __('ui.palette.open') }}">{!! icon_svg('search', 'size-[18px]') !!}</button>
+                <button type="button" class="icon-btn md:hidden" @click="$dispatch('hub:palette')" aria-label="{{ __('ui.palette.open') }}">{!! icon_svg('bx-search', 'size-[18px]') !!}</button>
                 @includeIf('partials.appearance-button')
                 @include('partials.theme-toggle')
                 <span class="hidden sm:block">@include('partials.locale')</span>

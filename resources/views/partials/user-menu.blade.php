@@ -18,7 +18,7 @@
         <div class="flex items-center gap-2 border-y border-line/70 px-3 py-2 sm:hidden">@include('partials.locale')</div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start font-semibold hover:bg-soft/80">{!! icon_svg('log-out', 'size-4') !!}{{ __('ui.nav.logout') }}</button>
+            <button class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start font-semibold hover:bg-soft/80">{!! icon_svg('bx-log-out', 'size-4') !!}{{ __('ui.nav.logout') }}</button>
         </form>
     </div>
 </div>

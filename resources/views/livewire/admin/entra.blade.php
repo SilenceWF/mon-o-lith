@@ -8,7 +8,7 @@
             <nav class="mb-4 flex gap-2" aria-label="{{ __('admin.entra.pending_title') }}">
                 @foreach (['pending', 'ignored'] as $t)
                     <button type="button" wire:click="$set('tab', '{{ $t }}')" @class([$tab === $t ? 'chip-on' : 'chip']) @if ($tab === $t) aria-current="true" @endif>
-                        {{ __('admin.entra.tab_'.$t) }} <span class="opacity-70">({{ $counts[$t] ?? 0 }})</span>
+                        {{ __('admin.entra.tab_'.$t) }} <span class="font-medium">({{ $counts[$t] ?? 0 }})</span>
                     </button>
                 @endforeach
             </nav>
@@ -44,9 +44,9 @@
                         @error('selected')<p class="text-sm font-semibold text-bad sm:col-span-2" role="alert">{{ $message }}</p>@enderror
                         <div class="flex flex-wrap gap-2 sm:col-span-2">
                             @if ($canManage)
-                                <button type="button" class="btn-primary" wire:click="approve" wire:loading.attr="disabled" wire:target="approve">{!! icon_svg('user-plus', 'size-5') !!}{{ __('admin.entra.add_selected') }}</button>
+                                <button type="button" class="btn-primary" wire:click="approve" wire:loading.attr="disabled" wire:target="approve">{!! icon_svg('bx-user-plus', 'size-5') !!}{{ __('admin.entra.add_selected') }}</button>
                             @endif
-                            <button type="button" class="btn-ghost" wire:click="ignoreSelected" wire:loading.attr="disabled" wire:target="ignoreSelected">{!! icon_svg('eye-off', 'size-5') !!}{{ __('admin.entra.ignore_selected') }}</button>
+                            <button type="button" class="btn-ghost" wire:click="ignoreSelected" wire:loading.attr="disabled" wire:target="ignoreSelected">{!! icon_svg('bx-hide', 'size-5') !!}{{ __('admin.entra.ignore_selected') }}</button>
                         </div>
                     </div>
                 @endif
@@ -110,7 +110,7 @@
                                     <td><span class="font-bold">{{ $c->name }}</span><br><span class="text-xs break-all text-muted">{{ $c->address() }}</span></td>
                                     <td class="text-ink/75">{{ $c->job_title ?? '—' }}</td>
                                     <td class="whitespace-nowrap text-ink/75">{{ local_dt($c->decided_at, 'd/m/Y') }}</td>
-                                    <td class="text-end"><button type="button" class="btn-ghost btn-sm" wire:click="restore({{ $c->id }})">{!! icon_svg('undo-2', 'size-4') !!}{{ __('admin.entra.restore') }}</button></td>
+                                    <td class="text-end"><button type="button" class="btn-ghost btn-sm" wire:click="restore({{ $c->id }})">{!! icon_svg('bx-undo', 'size-4') !!}{{ __('admin.entra.restore') }}</button></td>
                                 </tr>
                             @empty
                                 <tr><td colspan="4" class="!py-10 text-center text-ink/70">{{ __('admin.entra.empty_ignored') }}</td></tr>
@@ -123,7 +123,7 @@
 
         {{-- Rules: Microsoft 365 department / group → role and department --}}
         <section class="card" id="mappings" aria-labelledby="map-title">
-            <h2 id="map-title" class="flex items-center gap-2 text-xl">{!! icon_svg('route', 'size-5') !!}{{ __('admin.entra.mappings') }}</h2>
+            <h2 id="map-title" class="flex items-center gap-2 text-xl">{!! icon_svg('bx-trip', 'size-5') !!}{{ __('admin.entra.mappings') }}</h2>
             <p class="mt-1 max-w-3xl text-ink/75">{{ __('admin.entra.mappings_lead') }}</p>
 
             <ul class="mt-4 divide-y divide-line/60">
@@ -131,11 +131,11 @@
                     <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5" wire:key="mapping-{{ $m->id }}">
                         <span class="tag">{{ __('admin.entra.source_'.$m->source) }}</span>
                         <span class="font-bold">{{ $m->match }}</span>
-                        <span class="text-muted">{!! icon_svg('arrow-right', 'size-4') !!}</span>
+                        <span class="text-muted">{!! icon_svg('bx-right-arrow-alt', 'size-4') !!}</span>
                         @if ($m->role)<span class="tag">{{ $m->role->label() }}</span>@endif
                         @if ($m->department)<span class="tag" style="background: {{ $m->department->color }}; color: {{ $m->department->textColor() }}">{{ $m->department->label() }}</span>@endif
                         @if ($canManage)
-                            <button type="button" class="icon-btn ms-auto" wire:click="removeMapping({{ $m->id }})" wire:confirm="{{ __('admin.entra.mapping_confirm_remove') }}" aria-label="{{ __('admin.entra.mapping_remove') }}">{!! icon_svg('trash-2', 'size-4') !!}</button>
+                            <button type="button" class="icon-btn ms-auto" wire:click="removeMapping({{ $m->id }})" wire:confirm="{{ __('admin.entra.mapping_confirm_remove') }}" aria-label="{{ __('admin.entra.mapping_remove') }}">{!! icon_svg('bx-trash', 'size-4') !!}</button>
                         @endif
                     </li>
                 @empty
@@ -172,7 +172,7 @@
                             @foreach ($departments as $d)<option value="{{ $d->id }}">{{ $d->label() }}</option>@endforeach
                         </select>
                     </div>
-                    <button class="btn-dark">{!! icon_svg('plus', 'size-5') !!}{{ __('admin.entra.mapping_add') }}</button>
+                    <button class="btn-dark">{!! icon_svg('bx-plus', 'size-5') !!}{{ __('admin.entra.mapping_add') }}</button>
                 </form>
                 <p class="hint">{{ __('admin.entra.mapping_hint') }}</p>
             @endif
@@ -180,7 +180,7 @@
 
         {{-- The sync: status, settings, run --}}
         <section class="card" id="sync" aria-labelledby="sync-title">
-            <h2 id="sync-title" class="flex items-center gap-2 text-xl">{!! icon_svg('refresh-cw', 'size-5') !!}{{ __('admin.entra.title') }}</h2>
+            <h2 id="sync-title" class="flex items-center gap-2 text-xl">{!! icon_svg('bx-refresh', 'size-5') !!}{{ __('admin.entra.title') }}</h2>
             <p class="mt-1 text-ink/75">{{ __('admin.entra.lead') }}</p>
 
             @if ($missing)
@@ -249,9 +249,9 @@
 
             @unless ($missing)
                 <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-4">
-                    <button type="button" class="btn btn-sm" wire:click="runSync(true)" wire:loading.attr="disabled" wire:target="runSync">{!! icon_svg('flask-conical', 'size-4') !!}{{ __('admin.entra.dry_run') }}</button>
+                    <button type="button" class="btn btn-sm" wire:click="runSync(true)" wire:loading.attr="disabled" wire:target="runSync">{!! icon_svg('bx-vial', 'size-4') !!}{{ __('admin.entra.dry_run') }}</button>
                     @if ($syncOn)
-                        <button type="button" class="btn-dark btn-sm" wire:click="runSync(false)" wire:loading.attr="disabled" wire:target="runSync">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('admin.entra.run_now') }}</button>
+                        <button type="button" class="btn-dark btn-sm" wire:click="runSync(false)" wire:loading.attr="disabled" wire:target="runSync">{!! icon_svg('bx-refresh', 'size-4') !!}{{ __('admin.entra.run_now') }}</button>
                     @endif
                     <span class="text-sm text-muted" wire:loading wire:target="runSync">{{ __('admin.common.working') }}</span>
                 </div>

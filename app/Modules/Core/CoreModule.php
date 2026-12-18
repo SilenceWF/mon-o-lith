@@ -49,9 +49,9 @@ class CoreModule implements Module
     public function navigation(): array
     {
         return [
-            new NavItem('home', 'ui.nav.home', 'house', ['home'], order: 10),
+            new NavItem('home', 'ui.nav.home', 'bx-home', ['home'], order: 10),
             // Anyone who can do something in the administration gets the entry; each page checks its own permission.
-            new NavItem('admin.home', 'ui.nav.admin', 'settings', ['admin.*'], order: 90, anyOf: [
+            new NavItem('admin.home', 'ui.nav.admin', 'bx-cog', ['admin.*'], order: 90, anyOf: [
                 'users.view', 'users.manage', 'roles.manage', 'departments.manage', 'apps.manage', 'settings.manage', 'audit.view', 'directory.sync',
             ]),
         ];
