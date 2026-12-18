@@ -3,6 +3,7 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { send } from './http';
 import './appearance.js';
+import { rememberTheme } from './theme.js';
 
 // Pushed updates are optional (HUB_LIVE=reverb); the code is only fetched when the server asks for it.
 const live = document.querySelector('meta[name="hub-live"]');
@@ -34,6 +35,7 @@ Alpine.data('themeToggle', (url, signedIn) => ({
         const dark = this.pref === 'dark' || (this.pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.documentElement.dataset.themePref = this.pref;
+        rememberTheme();
         window.dispatchEvent(new CustomEvent('themechange'));
     },
     cycle() {
