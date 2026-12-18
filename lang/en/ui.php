@@ -36,6 +36,12 @@ return [
         'dark' => 'Dark',
     ],
     'close' => 'Close',
+    'notifications' => [
+        'title' => 'Notifications',
+        'none' => 'No notifications yet.',
+        'mark_all' => 'Mark all read',
+        'unread' => '{1} :count unread|[2,*] :count unread',
+    ],
     'palette' => [
         'open' => 'Search',
         'placeholder' => 'Search pages and apps…',

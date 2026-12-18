@@ -14,6 +14,13 @@
   description: { en: "See which rooms are free and book one" }
   icon: bx-calendar
   visibility: public       # visitors see only whether a room is free or busy
+- key: planner
+  kind: native             # the Hub's own personal to-dos and reminders
+  name: { en: "My planner" }
+  description: { en: "To-dos and reminders, just for you" }
+  icon: bx-check-square
+  visibility: auth
+
 - key: intranet
   kind: link
   name: { en: "Intranet" }

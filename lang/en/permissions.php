@@ -17,5 +17,6 @@ return [
         'manage' => 'Manage rooms, areas and booking types',
         'export' => 'Export bookings to Excel',
     ],
-    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms'],
+    'planner' => ['use' => 'Use the personal planner (to-dos and reminders)'],
+    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner'],
 ];

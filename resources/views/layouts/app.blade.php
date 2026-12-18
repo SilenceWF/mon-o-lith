@@ -28,6 +28,7 @@
 
             <div class="ms-auto flex items-center gap-1 md:ms-0">
                 <button type="button" class="icon-btn md:hidden" @click="$dispatch('hub:palette')" aria-label="{{ __('ui.palette.open') }}">{!! icon_svg('bx-search', 'size-[18px]') !!}</button>
+                @if ($me)<livewire:notifications />@endif
                 @includeIf('partials.appearance-button')
                 @include('partials.theme-toggle')
                 <span class="hidden sm:block">@include('partials.locale')</span>

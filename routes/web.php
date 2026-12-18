@@ -40,3 +40,6 @@ require __DIR__.'/appearance.php';
 
 // Meeting rooms module.
 require __DIR__.'/rooms.php';
+
+// Personal planner (to-dos, reminders).
+require __DIR__.'/planner.php';

@@ -6,6 +6,13 @@
   icon: bx-calendar
   color: "#0F766E"
   visibility: public
+- key: planner
+  kind: native
+  name: { el: "Η ατζέντα μου", en: "My planner" }
+  description: { el: "Εργασίες και υπενθυμίσεις, μόνο για εσάς", en: "To-dos and reminders, just for you" }
+  icon: bx-check-square
+  visibility: auth
+
 - key: training
   kind: link
   name: { el: "Εκπαίδευση", en: "Training" }
