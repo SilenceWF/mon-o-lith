@@ -11,7 +11,8 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * The appearance panel: pick a background, soften/blur it, move it or not, upload your own picture.
+ * The appearance panel: pick a background, soften/blur it, move it or not, upload your own picture, and set how
+ * strongly the glass blurs what is behind it.
  * Every change is applied to the open page at once (a browser event, see resources/js/appearance.js) and kept:
  * on the account for signed-in people, in the session for visitors. Visitors cannot upload.
  */
@@ -27,6 +28,9 @@ class Appearance extends Component
     public int $dim = 0;
 
     public int $blur = 0;
+
+    /** The glass blur in px (the company's, unless the person chose their own). */
+    public int $glass = Backgrounds::DEFAULT_GLASS;
 
     public bool $drift = true;
 
@@ -55,6 +59,7 @@ class Appearance extends Component
         $r = $this->bg()->resolve($this->user());
         $this->dim = $r['dim'];
         $this->blur = $r['blur'];
+        $this->glass = $r['glass_effective'];
         $this->drift = $r['drift'];
         if ($r['color']) {
             $this->color = $r['color'];
@@ -82,7 +87,8 @@ class Appearance extends Component
     {
         $this->dim = max(0, min(Backgrounds::MAX_DIM, $this->dim));
         $this->blur = max(0, min(Backgrounds::MAX_BLUR, $this->blur));
-        $this->bg()->adjust($this->user(), $this->dim, $this->blur, $this->drift);
+        $this->glass = max(0, min(Backgrounds::MAX_GLASS, $this->glass));
+        $this->bg()->adjust($this->user(), $this->dim, $this->blur, $this->drift, $this->glass);
         $this->applied();
     }
 
@@ -150,7 +156,7 @@ class Appearance extends Component
     {
         $this->load();
         $r = $this->bg()->resolve($this->user());
-        $this->dispatch('stage-changed', vars: $r['vars'], drift: $r['drift'], base: $r['base']);
+        $this->dispatch('stage-changed', vars: $r['vars'], drift: $r['drift'], base: $r['base'], glass: $r['glass_effective']);
     }
 
     public function render(Backgrounds $backgrounds)

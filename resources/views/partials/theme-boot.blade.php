@@ -7,8 +7,6 @@
     var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     d.dataset.theme = dark ? 'dark' : 'light';
     d.dataset.themePref = pref;
-    // Lens refraction of glass edges only where the browser accepts SVG filters in backdrop-filter (Chromium).
-    try { if (/Chrome\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#lg-lens)')) d.dataset.glass = 'refract'; } catch (e) {}
     d.dataset.font = @json(setting('branding.font', 'commissioner'));
 })();
 </script>

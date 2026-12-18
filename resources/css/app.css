@@ -213,16 +213,29 @@
  * One material, three thicknesses. Everything translucent in the Hub is made from the tokens above and below; nothing
  * sets its own blur, fill or edge.
  *
- *   glass         frosted: panels and cards. Blur + saturation, a diagonal sheen, a bright specular rim and an inner glow
- *                 that gives the pane thickness.
- *   glass-strong  thick: whatever floats above other glass (header, menus, sheets, tab bar). More opaque; on Chromium it
- *                 also refracts the edge of what lies behind it (the SVG filters in partials/glass-defs).
+ *   glass         frosted: panels and cards. Backdrop blur + saturation, a diagonal sheen, a specular rim and an inner
+ *                 glow that gives the pane thickness.
+ *   glass-strong  thick: whatever floats above other glass (header, menus, sheets, tab bar). More opaque. On Chromium it
+ *                 also gets a physically based lens at its edge (resources/js/lens.js, built on @avenra/liquid-glass).
  *   glass-thin    controls (buttons, chips): the same rim, sheen and fill tokens but no blur of their own, because they
  *                 sit on glass that is already blurred (and stacked blurs are slow).
  *
- * How much of the surface colour is kept (--glass-opacity) and how blurred (--glass-blur) is tuned by the pack and, per
+ * How blurred (--glass-blur) and how much of the surface colour is kept (--glass-opacity) is tuned by the pack and, per
  * person, in Appearance. Text contrast is measured against the result (see App\Support\Backgrounds).
+ *
+ * Why the pane is a layer INSIDE the element (::before) and not the element's own backdrop-filter: an element with a
+ * backdrop-filter becomes the "backdrop root" of everything inside it, so a menu that drops out of the header could only
+ * ever blur the header's own contents and the page behind it stayed sharp. The same goes for opacity, filter, mask and
+ * mix-blend-mode on an ancestor: never put them on something that contains glass (fade panels with transform only).
+ *
+ * The filter order matters too: blur and saturate first, the lens last. With the lens first, Chromium hardly blurs.
  */
+
+@property --glint {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
 
 @utility glass {
     --lg-fill: color-mix(in srgb, var(--surface) var(--glass-opacity), transparent);
@@ -230,19 +243,31 @@
     position: relative;
     isolation: isolate;
     border-radius: 1.5rem;
-    border: 1px solid var(--glass-edge);
-    background-color: var(--lg-fill);
-    /* Light bends across the pane: brighter toward the top-left corner, a faint return at the bottom-right. */
-    background-image: linear-gradient(135deg, var(--lg-sheen-a) 0%, transparent 34%, transparent 66%, var(--lg-sheen-b) 100%);
-    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
-    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
-    box-shadow:
-        inset 0 1px 0 var(--glass-rim),
-        inset 0 -1px 0 var(--lg-rim-low),
-        inset 0 0 22px -8px var(--lg-glow),
-        var(--glass-shadow);
-    /* The specular rim: bright arcs on the top-left and bottom-right edges that fade away along the sides. */
+    box-shadow: var(--glass-shadow);
+
+    /* The pane: blur, fill, sheen, and the light on its edge. */
     &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background-color: var(--lg-fill);
+        background-image:
+            radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / var(--glint)), transparent 62%),
+            linear-gradient(135deg, var(--lg-sheen-a) 0%, transparent 34%, transparent 66%, var(--lg-sheen-b) 100%);
+        -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright)) var(--lens, );
+        backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright)) var(--lens, );
+        box-shadow:
+            inset 0 0 0 1px var(--glass-edge),
+            inset 0 1px 0 var(--glass-rim),
+            inset 0 -1px 0 var(--lg-rim-low),
+            inset 0 0 22px -8px var(--lg-glow);
+    }
+
+    /* The specular rim: bright arcs on the top-left and bottom-right edges that fade away along the sides. */
+    &::after {
         content: '';
         position: absolute;
         inset: 0;
@@ -279,34 +304,12 @@
     box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--lg-rim-low);
 }
 
-/*
- * Real refraction (Chromium): the edge of the pane bends what is behind it, like the bevel of a lens. The filters are
- * in partials/glass-defs; app.js sets data-glass="refract" on <html> only where backdrop-filter accepts them. Elsewhere
- * (and for people who asked for less transparency) glass is simply frosted.
- */
-@media not (prefers-reduced-transparency: reduce) {
-    :root[data-glass='refract'] .glass-strong {
-        backdrop-filter: url(#lg-lens) blur(calc(var(--lg-blur) * 0.5)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
-    }
-    :root[data-glass='refract'] .glass-strong[data-lens='bar'],
-    :root[data-glass='refract'] .tabbar {
-        backdrop-filter: url(#lg-lens-bar) blur(calc(var(--lg-blur) * 0.5)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
-    }
-}
-
 /* A soft light that follows the pointer across a tile. Set --mx/--my with the x-glint directive. */
-[data-glint]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s;
-    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.28), transparent 62%);
+[data-glint] {
+    transition: --glint 0.25s;
 }
-[data-glint]:hover::after {
-    opacity: 1;
+[data-glint]:hover {
+    --glint: 0.28;
 }
 
 /* Without backdrop-filter, or when the person asks for less transparency: solid surfaces. */
@@ -321,7 +324,7 @@
 }
 @media (prefers-contrast: more) {
     :root { --glass-opacity: 94%; }
-    .glass, .glass-strong, .glass-tint { border-color: var(--ink); }
+    :root { --glass-edge: var(--ink); }
 }
 
 /* ── Components (same vocabulary as the sibling apps, now glass-aware) ────────────────────── */
@@ -428,7 +431,9 @@
 }
 
 @utility tile-soon {
-    @apply tile cursor-default opacity-70 hover:translate-y-0 hover:border-(--glass-edge);
+    @apply tile cursor-default hover:translate-y-0;
+    --lg-fill: color-mix(in srgb, var(--surface) calc(var(--glass-opacity) * 0.7), transparent);
+    color: color-mix(in srgb, var(--ink) 78%, transparent);
 }
 
 /* The left dock on desktop. */
@@ -838,14 +843,14 @@
     animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes sheet-in {
-    from { opacity: 0; transform: translateX(2rem); }
-    to { opacity: 1; transform: none; }
+    from { transform: translateX(2rem); }
+    to { transform: none; }
 }
 @media (max-width: 767px) {
     .sheet-in { animation-name: sheet-up; }
     @keyframes sheet-up {
-        from { opacity: 0; transform: translateY(2rem); }
-        to { opacity: 1; transform: none; }
+        from { transform: translateY(2rem); }
+        to { transform: none; }
     }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -30,6 +30,12 @@
         $glassLight .= $blur;
         $glassDark .= $blur;
     }
+    // A person's own glass blur (Appearance) replaces the company's.
+    $own = app(\App\Support\Backgrounds::class)->resolve(auth()->user())['glass'];
+    if ($own !== null) {
+        $glassLight = preg_replace('/--glass-blur:[^;]*;/', '', $glassLight).'--glass-blur:'.$own.'px;';
+        $glassDark = preg_replace('/--glass-blur:[^;]*;/', '', $glassDark).'--glass-blur:'.$own.'px;';
+    }
     if (isset($glass['opacity']) && is_numeric($glass['opacity'])) {
         $floor = \App\Support\Backgrounds::MIN_GLASS_OPACITY;
         $glassLight .= '--glass-opacity:'.max($floor, min(95, (int) $glass['opacity'])).'%;';

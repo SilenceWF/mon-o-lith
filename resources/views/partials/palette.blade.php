@@ -11,7 +11,7 @@
 <div x-data="palette(@js($entries))" x-cloak x-show="open" @hub:palette.window="show()" @keydown.window.meta.k.prevent="show()" @keydown.window.ctrl.k.prevent="show()" @keydown.escape.window="open = false"
     class="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="{{ __('ui.palette.open') }}">
     <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="open = false" x-transition.opacity></div>
-    <div class="glass-strong relative w-full max-w-xl overflow-hidden !rounded-3xl" x-show="open" x-transition.scale.origin.top.opacity>
+    <div class="glass-strong relative w-full max-w-xl overflow-hidden !rounded-3xl" x-show="open" x-transition.scale.origin.top>
         <div class="flex items-center gap-3 border-b border-line/70 px-4">
             {!! icon_svg('bx-search', 'size-5 text-muted') !!}
             <input x-ref="q" x-model="q" type="text" class="h-14 w-full bg-transparent text-lg outline-none placeholder:text-muted" placeholder="{{ __('ui.palette.placeholder') }}"

@@ -3,6 +3,7 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { send } from './http';
 import './appearance.js';
+import './lens.js';
 import { rememberTheme } from './theme.js';
 
 // Pushed updates are optional (HUB_LIVE=reverb); the code is only fetched when the server asks for it.

@@ -73,7 +73,7 @@
     @include('partials.palette', ['nav' => $nav])
     @includeIf('partials.appearance-panel')
 
-    <div x-data="toast" x-show="open" x-cloak x-transition.opacity @toast.window="show($event.detail.text ?? $event.detail)" role="status" aria-live="polite"
+    <div x-data="toast" x-show="open" x-cloak x-transition.scale.95.origin.bottom.duration.200ms @toast.window="show($event.detail.text ?? $event.detail)" role="status" aria-live="polite"
         class="glass-strong fixed bottom-24 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 !rounded-xl px-4 py-3 text-[15px] md:bottom-6" x-text="text"></div>
     @livewireScriptConfig
 </body>

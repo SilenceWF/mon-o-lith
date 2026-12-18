@@ -4,7 +4,7 @@
         {!! icon_svg($unread ? 'bxs-bell-ring' : 'bx-bell', 'size-[18px]') !!}
         @if ($unread)<span class="absolute -end-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-bad px-1 text-[10px] font-extrabold leading-4 text-white" aria-hidden="true">{{ $unread > 9 ? '9+' : $unread }}</span>@endif
     </button>
-    <div x-show="open" x-cloak x-transition.opacity class="glass-strong absolute end-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] !rounded-2xl p-2">
+    <div x-show="open" x-cloak x-transition.scale.95.origin.top.right.duration.150ms class="glass-strong absolute end-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] !rounded-2xl p-2">
         <div class="flex items-center justify-between px-3 py-2">
             <h2 class="text-sm font-extrabold">{{ __('ui.notifications.title') }}</h2>
             @if ($unread)<button type="button" class="text-sm font-bold underline" wire:click="markAllRead">{{ __('ui.notifications.mark_all') }}</button>@endif

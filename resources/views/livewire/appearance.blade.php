@@ -68,6 +68,12 @@
                 <span class="hint">{{ __('appearance.soften_hint') }}</span>
             </div>
             <div>
+                <label for="bg-glass" class="label flex justify-between"><span>{{ __('appearance.glass_blur') }}</span><span class="font-normal text-muted" x-text="$wire.glass + ' px'"></span></label>
+                <input id="bg-glass" type="range" min="0" max="{{ \App\Support\Backgrounds::MAX_GLASS }}" step="1" wire:model="glass" class="range"
+                    @input="window.hubStage?.glass(+$event.target.value)" @change="$wire.saveAdjustments()">
+                <span class="hint">{{ __('appearance.glass_blur_hint') }}</span>
+            </div>
+            <div>
                 <label for="bg-blur" class="label flex justify-between"><span>{{ __('appearance.blur') }}</span><span class="font-normal text-muted" x-text="$wire.blur + ' px'"></span></label>
                 <input id="bg-blur" type="range" min="0" max="{{ \App\Support\Backgrounds::MAX_BLUR }}" step="1" wire:model="blur" class="range"
                     @input="window.hubStage?.adjust({ blur: +$event.target.value })" @change="$wire.saveAdjustments()">

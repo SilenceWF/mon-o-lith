@@ -4,7 +4,7 @@
         <span class="avatar !size-8 !text-xs" aria-hidden="true">{{ $me->initials() }}</span>
         <span class="sr-only max-w-40 truncate text-sm font-bold lg:not-sr-only lg:inline">{{ $me->name }}</span>
     </button>
-    <div x-show="open" x-cloak x-transition.opacity class="glass-strong absolute end-0 z-50 mt-2 w-72 !rounded-2xl p-2">
+    <div x-show="open" x-cloak x-transition.scale.95.origin.top.right.duration.150ms class="glass-strong absolute end-0 z-50 mt-2 w-72 !rounded-2xl p-2">
         <div class="px-3 py-2">
             <div class="truncate font-bold">{{ $me->name }}</div>
             <div class="truncate text-sm text-muted">{{ $me->email }}</div>

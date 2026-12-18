@@ -8,7 +8,8 @@ const fade = (base, dim) => 1 - (1 - base) * (1 - dim / 100);
 
 const stage = () => document.getElementById('stage');
 
-function apply({ vars = {}, drift = true, base = {} } = {}) {
+function apply({ vars = {}, drift = true, base = {}, glass } = {}) {
+    if (glass !== undefined) window.hubStage?.glass(glass);
     const el = stage();
     if (!el) return;
     VARS.forEach((name) => el.style.removeProperty(name));
@@ -30,6 +31,10 @@ window.hubStage = {
             el.style.setProperty('--stage-fade-dark', String(Math.max(0.12, fade(parseFloat(el.dataset.fadeDark || '0'), dim))));
         }
         if (blur !== undefined) el.style.setProperty('--stage-blur', `${blur}px`);
+    },
+    /** Preview the glass blur (px). It lives on <html>, not on the stage, because every glass pane reads it. */
+    glass(px) {
+        document.documentElement.style.setProperty('--glass-blur', `${px}px`);
     },
     drift(on) {
         const el = stage();

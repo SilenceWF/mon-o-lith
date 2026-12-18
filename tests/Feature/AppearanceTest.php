@@ -136,6 +136,96 @@ class AppearanceTest extends TestCase
         $this->assertTrue($r['drift'], 'but meshes start moving again');
     }
 
+    // ── The glass blur ──────────────────────────────────────────────────────────────────────────
+
+    public function test_the_glass_blur_starts_at_the_companys_value(): void
+    {
+        $this->installDemo(); // the demo pack sets branding.glass.blur: 26
+
+        $r = $this->bg()->resolve($this->makeUser());
+
+        $this->assertNull($r['glass'], 'no personal choice');
+        $this->assertSame(26, $r['glass_effective']);
+        $this->assertSame(26, $this->bg()->companyGlassBlur());
+    }
+
+    public function test_a_person_can_set_their_own_glass_blur_within_limits(): void
+    {
+        $this->installDemo();
+        $user = $this->makeUser();
+
+        $this->bg()->adjust($user, glass: 8);
+        $this->assertSame([8, 8], [$this->bg()->resolve($user->fresh())['glass'], $this->bg()->resolve($user->fresh())['glass_effective']]);
+
+        $this->bg()->adjust($user->fresh(), glass: 999);
+        $this->assertSame(Backgrounds::MAX_GLASS, $this->bg()->resolve($user->fresh())['glass_effective']);
+
+        $this->bg()->adjust($user->fresh(), glass: -4);
+        $this->assertSame(0, $this->bg()->resolve($user->fresh())['glass_effective'], '0 is allowed: see right through');
+    }
+
+    public function test_choosing_the_companys_own_value_means_following_the_company(): void
+    {
+        $this->installDemo();
+        $user = $this->makeUser();
+        $this->bg()->adjust($user, glass: 10);
+
+        $this->bg()->adjust($user->fresh(), glass: 26);
+
+        $this->assertNull($this->bg()->resolve($user->fresh())['glass']);
+        $this->assertNull($user->fresh()->pref('background.glass'));
+    }
+
+    public function test_the_glass_blur_survives_a_new_background_and_goes_with_a_reset(): void
+    {
+        $this->installDemo();
+        $user = $this->makeUser();
+        $this->bg()->adjust($user, glass: 12);
+
+        $this->bg()->select($user->fresh(), 'gradient', 'olive');
+        $this->assertSame(12, $this->bg()->resolve($user->fresh())['glass']);
+
+        $this->bg()->reset($user->fresh());
+        $this->assertSame(26, $this->bg()->resolve($user->fresh())['glass_effective']);
+    }
+
+    public function test_visitors_keep_their_glass_blur_in_the_session(): void
+    {
+        $this->installDemo();
+
+        $this->bg()->adjust(null, glass: 5);
+
+        $this->assertSame(5, $this->bg()->resolve(null)['glass_effective']);
+    }
+
+    public function test_the_panel_has_a_glass_blur_slider_that_is_saved_and_applied_to_the_open_page(): void
+    {
+        $this->installDemo();
+        $user = $this->makeUser();
+
+        $page = Livewire::actingAs($user)->test(Appearance::class)->assertSet('glass', 26)->assertSee('Glass blur')->assertSee('Background blur');
+        $page->set('glass', 14)->call('saveAdjustments')->assertDispatched('stage-changed', glass: 14);
+
+        $this->assertSame(14, $user->fresh()->pref('background.glass'));
+        $page->set('glass', 500)->call('saveAdjustments')->assertSet('glass', Backgrounds::MAX_GLASS);
+        $page->call('resetAll')->assertSet('glass', 26)->assertDispatched('stage-changed', glass: 26);
+    }
+
+    public function test_the_page_carries_the_persons_glass_blur_in_light_and_dark(): void
+    {
+        $this->installDemo();
+        $user = $this->makeUser();
+
+        $default = $this->actingAs($user)->get('/')->getContent();
+        $this->assertStringContainsString('--glass-blur:26px', $default);
+
+        $this->bg()->adjust($user->fresh(), glass: 9);
+        $html = $this->actingAs($user->fresh())->get('/')->getContent();
+
+        $this->assertSame(2, substr_count($html, '--glass-blur:9px'), 'once for the light theme, once for the dark one');
+        $this->assertStringNotContainsString('--glass-blur:26px', $html);
+    }
+
     public function test_the_company_default_can_be_changed_to_something_that_exists(): void
     {
         $this->installDemo();

@@ -119,6 +119,12 @@ like the Hub and follows the person's Appearance settings, the pack's glass tuni
 | `glass-strong` | Anything floating above other glass: menus, sheets, bars. Thicker, and on Chromium it refracts its edge. |
 | `glass-thin` (`btn`, `chip`, `field`) | Controls on a panel: same rim and fill tokens, no blur of their own. |
 
+Two rules keep the glass blurring: never put `backdrop-filter`, `opacity`, `filter` or `mix-blend-mode` on an element
+that *contains* glass (a menu inside a panel would then only see the panel's insides, and the page behind it stays
+sharp), and fade or slide panels with `transform` only. The pane itself is a layer inside the element, so nested glass
+works; `tests/Feature/GlassCssTest.php` guards this. How blurred glass is (and how much of the background shows through) is
+the company's setting (`branding.glass`) and, per person, **Appearance → Glass blur**.
+
 Icons are Boxicons: `icon_svg('bx-calendar', 'size-5')` (outline) or `bxs-…` (solid). Keep text on glass at 4.5:1; the
 accessibility check in the browser (axe) is part of how the Hub is verified.
 

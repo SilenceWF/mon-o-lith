@@ -42,6 +42,12 @@ class Backgrounds
 
     public const MAX_BLUR = 20;
 
+    /** How blurred a person may make the glass itself (px). The company's own value (branding.glass.blur) may go to 60. */
+    public const MAX_GLASS = 48;
+
+    /** The glass blur when neither the pack nor the person says anything (see --glass-blur in app.css). */
+    public const DEFAULT_GLASS = 24;
+
     /** Lowest luminance allowed under dark ink (WCAG: ink ≈ 0.01 → 4.5:1 needs ≈ 0.22; we keep a margin). */
     public const LIGHT_MIN_LUM = 0.26;
 
@@ -202,7 +208,7 @@ class Backgrounds
      */
     public function select(?User $user, string $type, ?string $key = null, ?string $color = null): bool
     {
-        $keep = array_intersect_key($this->stored($user), array_flip(['dim', 'blur', 'drift']));
+        $keep = array_intersect_key($this->stored($user), array_flip(['dim', 'blur', 'drift', 'glass']));
         $choice = match ($type) {
             'brand' => ['type' => 'brand', 'key' => self::DEFAULT_KEY],
             'gradient', 'image' => $this->selectKey($type, (string) $key),
@@ -227,8 +233,16 @@ class Backgrounds
         return $d && $d['type'] === $type ? ['type' => $type, 'key' => $key] : null;
     }
 
-    /** Soften (0-70), blur (0-20) and motion. Null leaves a value as it is. */
-    public function adjust(?User $user, ?int $dim = null, ?int $blur = null, ?bool $drift = null): void
+    /** The glass blur the company chose (pack: branding.glass.blur), in px. */
+    public function companyGlassBlur(): int
+    {
+        $blur = ((array) setting('branding.glass', []))['blur'] ?? null;
+
+        return is_numeric($blur) ? max(0, min(60, (int) $blur)) : self::DEFAULT_GLASS;
+    }
+
+    /** Soften (0-70), background blur (0-20), motion and glass blur (0-48 px). Null leaves a value as it is. */
+    public function adjust(?User $user, ?int $dim = null, ?int $blur = null, ?bool $drift = null, ?int $glass = null): void
     {
         $choice = $this->stored($user);
         if ($dim !== null) {
@@ -239,6 +253,11 @@ class Backgrounds
         }
         if ($drift !== null) {
             $choice['drift'] = $drift;
+        }
+        if ($glass !== null) {
+            // The company's own value is not a personal choice: it keeps following the company if that changes.
+            $glass = max(0, min(self::MAX_GLASS, $glass));
+            $glass === $this->companyGlassBlur() ? $choice = array_diff_key($choice, ['glass' => 1]) : $choice['glass'] = $glass;
         }
         $this->store($user, $choice);
     }
@@ -257,16 +276,18 @@ class Backgrounds
     /**
      * What to draw for this person.
      *
-     * @return array{type: string, key: ?string, color: ?string, dim: int, blur: int, drift: bool, vars: array<string, string>, style: string, base: array{light: float, dark: float}}
+     * @return array{type: string, key: ?string, color: ?string, dim: int, blur: int, drift: bool, glass: ?int, glass_effective: int, vars: array<string, string>, style: string, base: array{light: float, dark: float}}
      */
     public function resolve(?User $user): array
     {
         $stored = $this->stored($user);
         $choice = $this->validChoice($stored, $user) ?? $this->defaultChoice();
 
+        $glass = isset($stored['glass']) ? max(0, min(self::MAX_GLASS, (int) $stored['glass'])) : null;
+
         return $this->render($choice + [
             'dim' => $stored['dim'] ?? 0, 'blur' => $stored['blur'] ?? 0, 'drift' => $stored['drift'] ?? null,
-        ]);
+        ]) + ['glass' => $glass, 'glass_effective' => $glass ?? $this->companyGlassBlur()];
     }
 
     /** A stored choice, if it still points at something that exists. */
