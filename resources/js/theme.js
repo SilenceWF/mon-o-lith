@@ -5,8 +5,8 @@
 // this browser), and re-runs head scripts only when their text changed. So the choice is remembered here and put back
 // the moment something removes or overwrites it: a MutationObserver runs before the browser paints, so nothing flashes.
 const root = document.documentElement;
-const KEYS = ['theme', 'themePref', 'font'];
-const ATTRS = ['data-theme', 'data-theme-pref', 'data-font'];
+const KEYS = ['theme', 'themePref', 'font', 'glass'];
+const ATTRS = ['data-theme', 'data-theme-pref', 'data-font', 'data-glass'];
 
 let kept = {};
 

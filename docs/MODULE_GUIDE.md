@@ -107,6 +107,21 @@ net when pushing), put a `data-live` attribute on the component's root element, 
 The page then refreshes through the normal component render, so permissions apply as usual. Keep polled queries
 cheap and bounded.
 
+### Look and feel: one glass, three thicknesses
+
+Build screens from the shared classes and never set your own blur, fill or border on a panel, so every module looks
+like the Hub and follows the person's Appearance settings, the pack's glass tuning and the accessibility media queries
+(reduced transparency, increased contrast):
+
+| Class | Use it for |
+| --- | --- |
+| `glass` (and `card`, `tile`) | Panels and cards: frosted glass with a lit rim. |
+| `glass-strong` | Anything floating above other glass: menus, sheets, bars. Thicker, and on Chromium it refracts its edge. |
+| `glass-thin` (`btn`, `chip`, `field`) | Controls on a panel: same rim and fill tokens, no blur of their own. |
+
+Icons are Boxicons: `icon_svg('bx-calendar', 'size-5')` (outline) or `bxs-…` (solid). Keep text on glass at 4.5:1; the
+accessibility check in the browser (axe) is part of how the Hub is verified.
+
 ## 4. A pack file
 
 Implement `App\Packs\PackSection`:

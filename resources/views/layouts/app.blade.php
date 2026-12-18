@@ -12,7 +12,7 @@
     @endphp
 
     <header x-data class="sticky top-0 z-30 mx-auto max-w-[1400px] px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
-        <div class="glass-strong flex items-center gap-2 !rounded-2xl px-3 py-2 sm:gap-3 sm:px-4">
+        <div class="glass-strong flex items-center gap-2 !rounded-2xl px-3 py-2 sm:gap-3 sm:px-4" data-lens="bar">
             <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
                 @include('partials.logo', ['size' => 'h-8 sm:h-9'])
                 @if ($hubName && app(\App\Support\Logo::class)->url())
