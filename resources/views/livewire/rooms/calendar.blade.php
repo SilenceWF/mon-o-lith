@@ -130,7 +130,7 @@
                         </div>
 
                         <div class="rg-body" @if ($mode === 'week') data-week @endif style="--cols: {{ count($columns) }}; @if ($mode === 'week') --col-min: 6.25rem; @endif"
-                            @pointerdown="down($event)" @pointermove.window="move($event)" @pointerup.window="up($event)" @click="click($event)" @keydown="key($event)">
+                            @pointerdown="down($event)" @pointermove.window="move($event)" @pointerup.window="up($event)" @pointercancel.window="stopDrag()" @keydown.escape.window="stopDrag()" @click="click($event)" @keydown="key($event)">
                             <div class="rg-times" aria-hidden="true">
                                 @for ($m = $grid['start']; $m < $grid['end']; $m += $grid['res'])
                                     <div @class(['rg-time', 'rg-time-half' => $m % 60 !== 0])>{{ \App\Services\Rooms\Zone::hhmm($m) }}</div>
@@ -147,10 +147,12 @@
                                         @php($style = 'top: calc(var(--row-h) * '.$b['top'].'); height: calc(var(--row-h) * '.$b['span'].' - 2px);'.($b['color'] ? ' background: '.$b['color'].'; color: '.$b['ink'].';' : ''))
                                         @if ($b['id'])
                                             <button type="button" class="rg-ev" style="{{ $style }}" @if ($b['span'] <= 1.2) data-short @endif @if ($b['tentative']) data-tentative @endif @if ($b['mine']) data-mine @endif
+                                                @if ($b['movable']) data-movable data-id="{{ $b['id'] }}" data-room="{{ $b['room'] }}" data-start="{{ $b['start'] }}" data-minutes="{{ $b['minutes'] }}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @endif
                                                 wire:key="ev-{{ $b['id'] }}" wire:click="$dispatch('booking-open', { id: {{ $b['id'] }} })" title="{{ $b['time'] }} · {{ $b['title'] }}">
                                                 <span class="rg-ev-title font-extrabold">{{ $b['title'] }}</span>
                                                 <span class="rg-ev-time shrink-0 opacity-80">{{ $b['time'] }}</span>
                                                 @if ($b['recurring'])<span class="inline-block align-middle" title="{{ __('rooms.sheet.repeating') }}">{!! icon_svg('bx-repeat', 'size-3.5') !!}</span>@endif
+                                                @if ($b['movable'])<span class="rg-ev-grip" data-grip aria-hidden="true"></span>@endif
                                             </button>
                                         @else
                                             <div class="rg-ev" data-busy style="{{ $style }}" @if ($b['span'] <= 1.2) data-short @endif @if ($b['tentative']) data-tentative @endif wire:key="busy-{{ $col['key'] }}-{{ $b['top'] }}">
@@ -165,7 +167,7 @@
                         </div>
                     </div>
                 </div>
-                @if ($canBook)<p class="mt-2 text-sm text-ink/65">{{ __('rooms.calendar.hint') }}</p>@endif
+                @if ($canBook)<p class="mt-2 text-sm text-ink/65">{{ __('rooms.calendar.hint') }} {{ __('rooms.calendar.move_hint') }}</p>@endif
             </div>
 
             @include('livewire.rooms.partials.sidebar')

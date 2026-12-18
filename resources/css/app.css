@@ -690,6 +690,62 @@
     border-radius: 999px;
     background: var(--bad);
 }
+/* Dragging a booking: the booking fades, a dashed ghost shows where it would land (red when that is not possible). */
+.rg-ev[data-movable] {
+    cursor: grab;
+    touch-action: manipulation;
+}
+.rg-ev[data-dragging] {
+    opacity: 0.35;
+    cursor: grabbing;
+}
+.rg-dragging,
+.rg-dragging * {
+    user-select: none;
+    cursor: grabbing !important;
+}
+.rg-dragging .rg-ev[data-dragging] {
+    pointer-events: none;
+}
+.rg-ev-grip {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 0.55rem;
+    cursor: ns-resize;
+}
+.rg-ev-grip::after {
+    content: '';
+    position: absolute;
+    inset-inline: 38%;
+    bottom: 0.15rem;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.rg-ev:hover .rg-ev-grip::after,
+.rg-ev:focus-visible .rg-ev-grip::after {
+    opacity: 0.45;
+}
+.rg-ghost {
+    position: absolute;
+    inset-inline: 3px;
+    padding: 0.2rem 0.45rem;
+    border: 2px dashed var(--brand);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+.rg-ghost[data-invalid] {
+    border-color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 18%, transparent);
+}
 .rg-sel-layer {
     position: absolute;
     inset: 0;

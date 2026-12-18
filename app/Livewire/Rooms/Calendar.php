@@ -7,9 +7,11 @@ use App\Models\BookingType;
 use App\Models\Room;
 use App\Models\RoomArea;
 use App\Services\Rooms\Availability;
+use App\Services\Rooms\BookingException;
 use App\Services\Rooms\Bookings;
 use App\Services\Rooms\Zone;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -112,6 +114,44 @@ class Calendar extends Component
     #[On('booking-saved')]
     public function refresh(): void {}
 
+    /**
+     * Drag and drop (or Alt + arrow keys): move this one booking to another time or room, or change its length.
+     * Only time and room change. Everything is checked again by Bookings::update(): who may edit, opening hours,
+     * notice, clashes, approval. A repeating booking's occurrence moves on its own.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function moveBooking(int $id, int $roomId, string $date, string $start, string $end): array
+    {
+        $me = auth()->user();
+        if (! $me) {
+            $this->dispatch('hub:signin');
+
+            return ['ok' => false, 'message' => __('rooms.errors.not_allowed')];
+        }
+        $bookings = app(Bookings::class);
+        $booking = Booking::with('room')->find($id);
+        if (! $booking || ! $bookings->canView($me, $booking) || ! $bookings->canMove($me, $booking)) {
+            return ['ok' => false, 'message' => __('rooms.errors.not_allowed')];
+        }
+
+        try {
+            $bookings->update($me, $booking, [
+                'room_id' => $roomId, 'title' => $booking->title, 'description' => $booking->description, 'type_id' => $booking->type_id,
+                'attendees' => $booking->attendees, 'date' => $date, 'start' => $start, 'end' => $end,
+            ], 'this');
+        } catch (BookingException $e) {
+            return ['ok' => false, 'message' => implode(' ', $e->messages)];
+        } catch (AuthorizationException) {
+            return ['ok' => false, 'message' => __('rooms.errors.not_allowed')];
+        }
+
+        $moved = $booking->fresh();
+        $this->dispatch('booking-saved');
+
+        return ['ok' => true, 'message' => $moved->isTentative() ? __('rooms.calendar.moved_pending') : __('rooms.calendar.moved', ['time' => $moved->localStart()->format('d/m H:i').'–'.$moved->localEnd()->format('H:i')])];
+    }
+
     // ── Data ───────────────────────────────────────────────────────────────────────────
 
     public function render(Availability $availability, Bookings $bookings)
@@ -203,7 +243,7 @@ class Calendar extends Component
     }
 
     /** A booking as the grid draws it. Rooms the person may not see into only show "busy". */
-    private function block(Booking $b, array $grid, bool $detail, ?int $meId): ?array
+    private function block(Booking $b, array $grid, bool $detail, ?int $meId, bool $movable = false): ?array
     {
         $s = $b->localStart();
         $e = $b->localEnd();
@@ -222,6 +262,8 @@ class Calendar extends Component
         return $base + [
             'id' => $b->id, 'title' => $b->title, 'color' => $b->type?->color ?? '#96CC66', 'ink' => $b->type?->textColor() ?? '#17121A',
             'recurring' => $b->isRecurring(), 'mine' => $meId !== null && ($b->user_id === $meId),
+            // What the browser needs to move it: where it is now and how long it is (the server checks everything again).
+            'movable' => $movable, 'room' => $b->room_id, 'start' => $s->format('Y-m-d\TH:i'), 'minutes' => (int) $s->diffInMinutes($e),
         ];
     }
 
@@ -247,7 +289,8 @@ class Calendar extends Component
         foreach ($rooms as $room) {
             $blocks = [];
             foreach ($details[$room->id] ?? [] as $b) {
-                $blocks[] = $this->block($b, $grid, true, $me?->id);
+                $b->setRelation('room', $room);
+                $blocks[] = $this->block($b, $grid, true, $me?->id, $bookings->canMove($me, $b));
             }
             foreach ($busy[$room->id] ?? [] as $b) {
                 $blocks[] = $this->busyBlock($b, $grid);
@@ -276,7 +319,8 @@ class Calendar extends Component
             $blocks = [];
             foreach ($details[$room->id] ?? [] as $b) {
                 if ($b->localStart()->format('Y-m-d') === $date) {
-                    $blocks[] = $this->block($b, $grid, true, $me?->id);
+                    $b->setRelation('room', $room);
+                    $blocks[] = $this->block($b, $grid, true, $me?->id, $bookings->canMove($me, $b));
                 }
             }
             foreach ($busy[$room->id] ?? [] as $b) {

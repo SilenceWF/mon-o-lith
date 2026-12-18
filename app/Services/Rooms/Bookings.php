@@ -61,6 +61,16 @@ class Bookings
         return $this->isOwner($user, $booking) && $user->can('rooms.book', $booking->room);
     }
 
+    /** May this person move (or change the length of) the booking from the calendar? Past bookings are locked except for room managers. */
+    public function canMove(?User $user, Booking $booking): bool
+    {
+        if (! $this->canEdit($user, $booking) || ! in_array($booking->status, Booking::HOLDING, true)) {
+            return false;
+        }
+
+        return ! $booking->hasEnded() || $user->can('rooms.manage', $booking->room);
+    }
+
     public function canApprove(?User $user, Booking $booking): bool
     {
         return $user !== null && $user->is_active && $user->can('rooms.approve', $booking->room);

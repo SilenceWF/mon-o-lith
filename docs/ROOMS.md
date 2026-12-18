@@ -57,6 +57,17 @@ page source. Any attempt to book opens the "Sign in with Microsoft" sheet.
 | `blocked_types` | Booking types the room refuses ("invalid types" in MRBS). |
 | `requires_approval` | Requests are tentative until someone with `rooms.approve` for the room decides. People who can approve book without asking. |
 
+### Moving a booking in the calendar
+
+In the day and week views, drag a booking to another time or room, or drag its bottom edge to change its length. A
+dashed outline shows where it would land and turns red when that is not possible. With the keyboard, focus a booking
+and press Alt + arrow keys (Up/Down: one row earlier or later; Left/Right: the next room or day), or Alt + Shift + Up/Down
+to change its length. Touch screens keep scrolling: use the booking sheet there.
+
+Only people who may edit the booking see the handles, and the server checks everything again exactly as for the booking
+sheet (opening hours, notice, clashes, approval). Only time and room change. One occurrence of a repeating booking moves
+on its own. Past bookings are locked except for room managers.
+
 ## Repeating bookings
 
 The rule: every *n* days / weeks / months / years; for weeks, on chosen weekdays; for months, on the same day number
