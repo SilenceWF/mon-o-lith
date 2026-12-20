@@ -9,12 +9,12 @@
 
         <div class="dock-scroll">
             @foreach ($groups['groups'] as $key => $items)
-                <section class="dock-group" aria-labelledby="dg-{{ $key }}">
+                <div class="dock-group" role="group" aria-labelledby="dg-{{ $key }}">
                     <h2 id="dg-{{ $key }}" class="dock-group-title">{{ \Illuminate\Support\Facades\Lang::has('ui.nav.groups.'.$key) ? __('ui.nav.groups.'.$key) : ucfirst($key) }}</h2>
                     @foreach ($items as $item)
                         @include('partials.dock-link', ['item' => $item])
                     @endforeach
-                </section>
+                </div>
             @endforeach
         </div>
 

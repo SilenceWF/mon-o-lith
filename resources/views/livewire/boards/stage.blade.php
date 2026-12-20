@@ -31,14 +31,14 @@
     <p class="sr-only" role="status" aria-live="polite" x-text="announce"></p>
 
     {{-- Tools --}}
-    <div class="board-tools glass" role="toolbar" aria-orientation="vertical" aria-label="{{ __('boards.canvas.tools') }}">
+    <div class="board-tools glass-clear" role="toolbar" aria-orientation="vertical" aria-label="{{ __('boards.canvas.tools') }}">
         @foreach ([['select', 'bx-pointer', 'V', false], ['hand', 'bx-move', 'H', false], ['sticky', 'bx-note', 'S', true], ['text', 'bx-text', 'T', true], ['shape', 'bx-shape-square', 'R', true], ['arrow', 'bx-right-arrow-alt', 'A', true], ['line', 'bx-vector', 'L', true], ['pen', 'bx-pencil', 'P', true], ['frame', 'bx-selection', 'F', true], ['image', 'bx-image-add', 'I', true]] as [$tool, $icon, $key, $edit])
             <button type="button" class="tool" @if ($edit) x-show="canEdit" @endif :class="{ 'is-on': tool === '{{ $tool }}' }" :aria-pressed="tool === '{{ $tool }}' ? 'true' : 'false'"
                 aria-keyshortcuts="{{ $key }}" aria-label="{{ __('boards.tools.'.$tool) }}" title="{{ __('boards.tools.'.$tool) }} ({{ $key }})" @click="setTool('{{ $tool }}')">
                 {!! icon_svg($icon, 'size-5') !!}
             </button>
         @endforeach
-        <div class="tool-pop glass" x-show="shapesOpen" x-cloak @click.outside="shapesOpen = false" role="group" aria-label="{{ __('boards.canvas.shapes') }}">
+        <div class="tool-pop glass-clear" x-show="shapesOpen" x-cloak @click.outside="shapesOpen = false" role="group" aria-label="{{ __('boards.canvas.shapes') }}">
             @foreach (['rect' => 'bx-square', 'round' => 'bx-square-rounded', 'ellipse' => 'bx-circle', 'diamond' => 'bx-diamond', 'triangle' => 'bx-shape-triangle'] as $kind => $icon)
                 <button type="button" class="tool" :class="{ 'is-on': shapeKind === '{{ $kind }}' }" aria-label="{{ __('boards.shapes.'.$kind) }}" title="{{ __('boards.shapes.'.$kind) }}" @click="pickShape('{{ $kind }}')">{!! icon_svg($icon, 'size-5') !!}</button>
             @endforeach
@@ -69,7 +69,7 @@
     </div>
 
     {{-- What is selected --}}
-    <div class="board-context glass" x-show="canEdit && sel" x-cloak role="toolbar" aria-label="{{ __('boards.canvas.selection') }}">
+    <div class="board-context glass-clear" x-show="canEdit && sel" x-cloak role="toolbar" aria-label="{{ __('boards.canvas.selection') }}">
         <template x-if="sel && sel.hasColor">
             <div class="ctx-group" role="group" aria-label="{{ __('boards.canvas.color') }}">
                 @foreach ($colors as $c)
@@ -133,11 +133,11 @@
 
     {{-- View --}}
     <div class="board-view">
-        <div class="board-bar glass" role="group" aria-label="{{ __('boards.canvas.history') }}" x-show="canEdit">
+        <div class="board-bar glass-clear" role="group" aria-label="{{ __('boards.canvas.history') }}" x-show="canEdit">
             <button type="button" class="tool" :disabled="!canUndo" aria-label="{{ __('boards.canvas.undo') }}" title="{{ __('boards.canvas.undo') }} (Ctrl+Z)" @click="undo()">{!! icon_svg('bx-undo', 'size-5') !!}</button>
             <button type="button" class="tool" :disabled="!canRedo" aria-label="{{ __('boards.canvas.redo') }}" title="{{ __('boards.canvas.redo') }} (Ctrl+Shift+Z)" @click="redo()">{!! icon_svg('bx-redo', 'size-5') !!}</button>
         </div>
-        <div class="board-bar glass" role="group" aria-label="{{ __('boards.canvas.zoom') }}">
+        <div class="board-bar glass-clear" role="group" aria-label="{{ __('boards.canvas.zoom') }}">
             <button type="button" class="tool" aria-label="{{ __('boards.canvas.zoom_out') }}" title="{{ __('boards.canvas.zoom_out') }} (-)" @click="zoomBy(1 / 1.25)">{!! icon_svg('bx-zoom-out', 'size-5') !!}</button>
             <button type="button" class="tool ctx-pct" :aria-label="zoomPct + '%. ' + i18n.zoom_100" title="{{ __('boards.canvas.zoom_100') }} (Shift+0)" @click="zoom100()" x-text="zoomPct + '%'"></button>
             <button type="button" class="tool" aria-label="{{ __('boards.canvas.zoom_in') }}" title="{{ __('boards.canvas.zoom_in') }} (+)" @click="zoomBy(1.25)">{!! icon_svg('bx-zoom-in', 'size-5') !!}</button>

@@ -39,7 +39,21 @@ class GlassCssTest extends TestCase
         preg_match('/^\s+backdrop-filter: (.+);$/m', $this->utility('glass'), $m);
 
         $this->assertNotEmpty($m);
-        $this->assertMatchesRegularExpression('/^blur\(var\(--lg-blur\)\).*var\(--lens, \)$/', $m[1], 'lens first would hardly blur in Chromium');
+        $this->assertMatchesRegularExpression('/^blur\(var\(--lg-blur\)\) var\(--lg-filter, \) saturate\(/', $m[1], 'lens first would hardly blur in Chromium');
+    }
+
+    public function test_the_lit_edge_is_painted_by_the_engine_with_a_soft_stand_in_before_it(): void
+    {
+        $glass = $this->utility('glass');
+
+        $this->assertStringContainsString('var(--lg-rim, none)', $glass, 'the engine paints the rim into --lg-rim');
+        $this->assertStringContainsString('&:not([data-rim])::after', $glass, 'a soft stand-in until the rim is painted');
+        // The stand-in ring and the tokens behind it must stay soft: this was once too bright ("the border is too intense").
+        $css = $this->css();
+        preg_match('/--lg-rim-shine: ([0-9.]+);/', $css, $shine);
+        $this->assertLessThanOrEqual(0.2, (float) $shine[1]);
+        preg_match('/--lg-arc: ([0-9.]+);/', $css, $arc);
+        $this->assertLessThanOrEqual(0.3, (float) $arc[1]);
     }
 
     public function test_no_other_rule_gives_a_glass_element_its_own_backdrop_filter(): void

@@ -12,7 +12,7 @@
 
 /* ── Shared by the opaque styles: clean, minimal, cartoon ───────────────────────────────────── */
 
-html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) {
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']):root {
     --glass-opacity: 100%;
     --lg-sat: 100%;
     --lg-bright: 1;
@@ -25,7 +25,7 @@ html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) {
     --glass-edge: transparent;
 }
 
-html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .glass::before {
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) :is(.glass, .glass-strong, .glass-clear, .glass-tint, .tile, .tile-soon, .card, .card-click, .dock-panel, .tabbar)::before {
     /* a plain pane: no blur, no lens, no sheen, no lit edge */
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -33,7 +33,7 @@ html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .g
     box-shadow: none;
 }
 
-html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .glass::after {
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) :is(.glass, .glass-strong, .glass-clear, .glass-tint, .tile, .tile-soon, .card, .card-click, .dock-panel, .tabbar)::after {
     display: none;
 }
 
@@ -42,7 +42,7 @@ html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .g
     box-shadow: none;
 }
 
-html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) :is(.glass, .glass-strong, .glass-tint) {
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) :is(.glass, .glass-strong, .glass-clear, .glass-tint) {
     border-radius: var(--r-glass);
 }
 
@@ -60,9 +60,15 @@ html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) #s
     filter: none;
 }
 
+/* ── Glass and Pastel: a gentle press, like a real pane being pushed ────────────────────────── */
+
+html:is([data-style='glass'], [data-style='pastel']) :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger, .chip, .tile, .card-click, .dock-link, .tab, .tool):active:not(:disabled) {
+    scale: 0.965;
+}
+
 /* ── Modern clean ────────────────────────────────────────────────────────────────────────── */
 
-html[data-style='clean'] {
+html[data-style='clean']:root {
     --canvas: #f3f4f7;
     --surface: #ffffff;
     --soft: #eceef2;
@@ -77,7 +83,7 @@ html[data-style='clean'] {
     --radius-3xl: 1.1rem;
 }
 
-html[data-theme='dark'][data-style='clean'] {
+html[data-theme='dark'][data-style='clean']:root {
     --canvas: #0c0f15;
     --surface: #151922;
     --soft: #1c212c;
@@ -104,7 +110,7 @@ html[data-style='clean'] .card-click:hover {
 
 /* ── Minimal ─────────────────────────────────────────────────────────────────────────────── */
 
-html[data-style='minimal'] {
+html[data-style='minimal']:root {
     --canvas: #ffffff;
     --surface: #ffffff;
     --soft: #f4f4f6;
@@ -119,7 +125,7 @@ html[data-style='minimal'] {
     --radius-3xl: 0.6rem;
 }
 
-html[data-theme='dark'][data-style='minimal'] {
+html[data-theme='dark'][data-style='minimal']:root {
     --canvas: #0a0a0c;
     --surface: #0f0f12;
     --soft: #18181c;
@@ -161,7 +167,7 @@ html[data-style='minimal'] .dock-link[aria-pressed='true'] {
    shadow, italic headlines, hot-pink focus. Controls squash and overshoot on a spring and drawn impact bursts pop
    when you press the big ones (resources/js/sakuga.js; switched off by "reduce motion" and by the person). */
 
-html[data-style='cartoon'] {
+html[data-style='cartoon']:root {
     --app-font: 'Inter Variable', 'Commissioner Variable';
     --display-font: 'Nunito Variable', 'Inter Variable', 'Commissioner Variable';
     --canvas: #faf9ff;
@@ -182,7 +188,7 @@ html[data-style='cartoon'] {
     --radius-3xl: 1.4rem;
 }
 
-html[data-theme='dark'][data-style='cartoon'] {
+html[data-theme='dark'][data-style='cartoon']:root {
     --canvas: #14112c;
     --surface: #1e1a46;
     --soft: #2a255b;
@@ -190,7 +196,7 @@ html[data-theme='dark'][data-style='cartoon'] {
     --muted: #bdb7ea;
     --line: #3b3680;
     --toon-line: #d8d4ff;
-    --toon-shadow: #07051a;
+    --toon-shadow: #5a4be0;
     --sk-pink: #ff7fba;
 }
 
@@ -314,7 +320,7 @@ html[data-style='cartoon'] .icon-btn:hover {
 }
 
 /* The floating things (top bar, menus, sheets, the rail, the phone tab bar) are drawn like the demo controls. */
-html[data-style='cartoon'] :is(.glass-strong, .dock-panel, .tabbar) {
+html[data-style='cartoon'] :is(.glass-strong, .glass-clear, .dock-panel, .tabbar) {
     box-shadow: 0 0 0 var(--toon-w) var(--toon-line), 6px 7px 0 var(--toon-w) var(--toon-shadow);
 }
 
@@ -394,7 +400,7 @@ html[data-style='cartoon'] .board-stage {
    Cream and blush with a calm serif for headlines, translucent warm panels with layered, very soft shadows and a touch of
    grain; in the dark theme a plum dusk. Tiles are tinted in quiet colours. The company's accent stays on buttons. */
 
-html[data-style='pastel'] {
+html[data-style='pastel']:root {
     --app-font: 'Inter Variable', 'Commissioner Variable';
     --display-font: 'Instrument Serif', 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
     --canvas: #f8ece7;
@@ -426,7 +432,7 @@ html[data-style='pastel'] {
     --tint-4: #f7e5d3;
 }
 
-html[data-theme='dark'][data-style='pastel'] {
+html[data-theme='dark'][data-style='pastel']:root {
     --canvas: #150c1e;
     --surface: #22152f;
     --soft: #2d1f3d;
@@ -477,12 +483,7 @@ html[data-theme='dark'][data-style='pastel'] #stage::after {
     filter: invert(1);
 }
 
-html[data-style='pastel'] .glass::before {
-    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
-    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
-}
-
-html[data-style='pastel'] :is(.glass, .glass-strong, .glass-tint) {
+html[data-style='pastel'] :is(.glass, .glass-strong, .glass-clear, .glass-tint) {
     border-radius: var(--r-glass);
 }
 

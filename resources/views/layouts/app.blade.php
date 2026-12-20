@@ -4,6 +4,7 @@
     @include('partials.head')
 </head>
 <body class="min-h-dvh">
+<div id="hub-root" class="contents">{{-- the glass engine looks for the stage inside this --}}
     @include('partials.stage')
     @php
         $me = auth()->user();
@@ -16,7 +17,7 @@
 
     <div class="shell">
     <header x-data class="sticky top-0 z-30 mx-auto max-w-[1400px] px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
-        <div class="glass-strong flex items-center gap-2 !rounded-2xl px-3 py-2 sm:gap-3 sm:px-4" data-lens="bar">
+        <div class="glass-clear flex items-center gap-2 !rounded-2xl px-3 py-2 sm:gap-3 sm:px-4">
             <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
                 @include('partials.logo', ['size' => 'h-8 sm:h-9'])
                 @if ($hubName && app(\App\Support\Logo::class)->url())
@@ -65,6 +66,7 @@
 
     <div x-data="toast" x-show="open" x-cloak x-transition.scale.95.origin.bottom.duration.200ms @toast.window="show($event.detail.text ?? $event.detail)" role="status" aria-live="polite"
         class="glass-strong fixed bottom-24 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 !rounded-xl px-4 py-3 text-[15px] md:bottom-6" x-text="text"></div>
+</div>
     @livewireScriptConfig
 </body>
 </html>

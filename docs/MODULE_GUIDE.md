@@ -113,7 +113,7 @@ net when pushing), put a `data-live` attribute on the component's root element, 
 The page then refreshes through the normal component render, so permissions apply as usual. Keep polled queries
 cheap and bounded.
 
-### Look and feel: one glass, three thicknesses
+### Look and feel: one glass, four thicknesses
 
 Build screens from the shared classes and never set your own blur, fill or border on a panel, so every module looks
 like the Hub and follows the person's Appearance settings, the pack's glass tuning and the accessibility media queries
@@ -121,14 +121,18 @@ like the Hub and follows the person's Appearance settings, the pack's glass tuni
 
 | Class | Use it for |
 | --- | --- |
-| `glass` (and `card`, `tile`) | Panels and cards: frosted glass with a lit rim. |
-| `glass-strong` | Anything floating above other glass: menus, sheets, bars. Thicker, and on Chromium it refracts its edge. |
+| `glass` (and `card`, `tile`) | Panels and cards: regular glass, frost behind a calm fill, with a soft painted rim. |
+| `glass-strong` | Menus, sheets and other floating panels that hold text over whatever is behind them. Thicker, and the edge is refracted. |
+| `glass-clear` | Floating chrome (top bar, rail, tab bar, tools): Apple's "clear" Liquid Glass. Mostly see-through, thin blur, strong lens at the edge. |
 | `glass-thin` (`btn`, `chip`, `field`) | Controls on a panel: same rim and fill tokens, no blur of their own. |
 
 Two rules keep the glass blurring: never put `backdrop-filter`, `opacity`, `filter` or `mix-blend-mode` on an element
 that *contains* glass (a menu inside a panel would then only see the panel's insides, and the page behind it stays
 sharp), and fade or slide panels with `transform` only. The pane itself is a layer inside the element, so nested glass
-works; `tests/Feature/GlassCssTest.php` guards this. How blurred glass is (and how much of the background shows through) is
+works; `tests/Feature/GlassCssTest.php` guards this. The lit edge and the lens are drawn by `resources/js/glass.js`
+(built on [TrueGlass](https://github.com/kicode01/trueglass), MIT): an SVG displacement filter on Chromium, a shared
+WebGL2 stage on Safari, Firefox and phones, and plain CSS frost where neither is available or when the device asks for
+less transparency. How blurred glass is (and how much of the background shows through) is
 the company's setting (`branding.glass`) and, per person, **Appearance → Glass blur**.
 
 Icons are Boxicons: `icon_svg('bx-calendar', 'size-5')` (outline) or `bxs-…` (solid). Keep text on glass at 4.5:1; the
