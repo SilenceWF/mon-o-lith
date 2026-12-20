@@ -37,10 +37,12 @@ class When
     }
 
     /**
+     * @param  bool  $loose  also read bare hours like "10-11" or "2 to 3" as a time range (for sentences about meetings, where a number
+     *                       range is not likely to be anything else)
      * @return array{text: string, date: ?string, time: ?string, until: ?string, relative: bool}
      *                                                                                           date is "Y-m-d", time and until "H:i" (local time); relative is true for "in 2h", where date and time are both set
      */
-    public static function parse(string $input, CarbonImmutable $now): array
+    public static function parse(string $input, CarbonImmutable $now, bool $loose = false): array
     {
         $text = ' '.preg_replace('/\s+/u', ' ', trim(self::fold($input))).' ';
         $original = ' '.preg_replace('/\s+/u', ' ', trim($input)).' ';
@@ -73,6 +75,7 @@ class When
         if (! $relative) {
             $range = '/'.$edge.'(?:at|στισ|στις|τισ|τις|@)?\s*(\d{1,2})[:.](\d{2})\s*(am|pm|πμ|μμ)?\s*(?:-|–|to|εως|ως|μεχρι)\s*(\d{1,2})[:.](\d{2})\s*(am|pm|πμ|μμ)?'.$end.'/u';
             $clock = '/'.$edge.'(?:(?:at|στισ|στις|τισ|τις|@)\s*)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|πμ|μμ)'.$end.'/u';
+            $hours = '/'.$edge.'(?:(?:at|from|στισ|στις|τισ|τις|απο|@)\s*)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|πμ|μμ)?\s*(?:-|–|to|εωσ|εως|μεχρι)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|πμ|μμ)?'.$end.'/u';
             $plain = '/'.$edge.'(?:at|στισ|στις|τισ|τις|@)\s*(\d{1,2})(?:[:.](\d{2}))?'.$end.'/u';
             $bare = '/'.$edge.'(\d{1,2}):(\d{2})'.$end.'/u';
 
@@ -80,6 +83,15 @@ class When
                 $a = self::hhmm((int) $m[1][0], (int) $m[2][0], $m[3][0] ?? '');
                 $b = self::hhmm((int) $m[4][0], (int) $m[5][0], $m[6][0] ?? ($m[3][0] ?? ''));
                 if ($a && $b) {
+                    [$time, $until] = [$a, $b];
+                    $cut[] = [$m[0][1], strlen($m[0][0])];
+                }
+            }
+            if ($loose && $time === null && preg_match($hours, $text, $m, PREG_OFFSET_CAPTURE)) {
+                $meridiem = $m[3][0] ?? '';
+                $a = self::hhmm((int) $m[1][0], (int) (($m[2][0] ?? '') !== '' ? $m[2][0] : 0), $meridiem !== '' ? $meridiem : ($m[6][0] ?? ''), true);
+                $b = self::hhmm((int) $m[4][0], (int) (($m[5][0] ?? '') !== '' ? $m[5][0] : 0), ($m[6][0] ?? '') !== '' ? $m[6][0] : $meridiem, true);
+                if ($a && $b && $b > $a) {
                     [$time, $until] = [$a, $b];
                     $cut[] = [$m[0][1], strlen($m[0][0])];
                 }

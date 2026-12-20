@@ -4,14 +4,21 @@ namespace App\Services\QuickActions;
 
 use App\Models\Board;
 use App\Models\Reminder;
+use App\Models\Room;
 use App\Models\Todo;
 use App\Models\User;
 use App\Services\Boards\BoardAccess;
 use App\Services\Boards\Boards;
+use App\Services\Rooms\Availability;
+use App\Services\Rooms\BookingException;
+use App\Services\Rooms\Bookings;
 use App\Services\Rooms\Zone;
+use App\Services\Visitors\Visitors;
 use App\Support\Styles;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 /**
@@ -34,6 +41,8 @@ class QuickActions
     private const PHRASES = [
         'todo' => ['to-do', 'todo', 'task', 'να κανω', 'εργασια'],
         'remind' => ['remind me to', 'remind me', 'reminder', 'remind', 'θυμισε μου να', 'θυμισε μου', 'υπενθυμισε μου να', 'υπενθυμισε μου', 'υπενθυμιση', 'υπενθυμισε', 'θυμισε'],
+        'book' => ['book a room', 'book room', 'reserve', 'book', 'κλεισε αιθουσα', 'κλεισε', 'κανε κρατηση', 'κρατηση'],
+        'visitor' => ['expect visitor', 'expect a visitor', 'visitor', 'guest', 'περιμενω επισκεπτη', 'επισκεπτησ', 'επισκεπτη'],
         'room' => ['find a room', 'find room', 'free room', 'rooms', 'room', 'βρεσ αιθουσα', 'βρες αιθουσα', 'ελευθερη αιθουσα', 'αιθουσα'],
         'board' => ['new board', 'create board', 'board', 'νεοσ πινακασ', 'νεος πινακας', 'πινακασ', 'πινακας'],
         'take' => ['take', 'borrow', 'check out', 'παρε', 'δανεισμοσ', 'δανειστε'],
@@ -46,7 +55,7 @@ class QuickActions
         'locale' => ['english' => 'en', 'αγγλικα' => 'en', 'ελληνικα' => 'el', 'greek' => 'el', 'language english' => 'en', 'language greek' => 'el', 'γλωσσα ελληνικα' => 'el', 'γλωσσα αγγλικα' => 'en'],
     ];
 
-    public function __construct(private Boards $boards, private BoardAccess $access, private Styles $styles) {}
+    public function __construct(private Boards $boards, private BoardAccess $access, private Styles $styles, private Bookings $bookings, private Availability $availability, private Visitors $visitors) {}
 
     /**
      * What the browser needs to decide whether a typed line is worth asking about (so ordinary searching costs no request).
@@ -127,7 +136,7 @@ class QuickActions
                 if ($folded !== $phrase && str_starts_with($folded, $phrase.' ')) {
                     $rest = trim(mb_substr($line, mb_strlen($phrase)));
                     if ($rest !== '' && ($action = $this->{'read'.ucfirst($kind)}($user, $rest, $now))) {
-                        $out[] = $action;
+                        array_is_list($action) ? array_push($out, ...$action) : $out[] = $action;
                     }
                     break 2; // the longest phrase of the first kind that matches
                 }
@@ -220,7 +229,7 @@ class QuickActions
 
     private function readRoom(User $user, string $rest, CarbonImmutable $now): ?array
     {
-        $w = When::parse($rest, $now);
+        $w = When::parse($rest, $now, true);
         if ($w['date'] === null && $w['time'] === null) {
             return null; // "room 12" is a search, not a question about when
         }
@@ -287,6 +296,162 @@ class QuickActions
             'id' => $kind, 'icon' => $kind === 'take' ? 'bx-log-out' : 'bx-log-in', 'run' => true, 'url' => $url,
             'label' => __("ui.quick.$kind", ['name' => $term]), 'hint' => __('ui.quick.equipment_hint'),
             'do' => fn () => ['message' => '', 'url' => $url, 'reload' => false],
+        ];
+    }
+
+    // ── Booking a room, expecting a visitor ───────────────────────────────────────────────────
+
+    /**
+     * "book 0A tomorrow 10-11 budget review": the room is found by what is typed (any word of its name, key or area), the rest
+     * of the words are the title. With no room that fits it offers the free-room search for that time instead.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    private function readBook(User $user, string $rest, CarbonImmutable $now): ?array
+    {
+        $w = When::parse($rest, $now, true);
+        $rooms = Room::active()->with('area:id,name')->orderBy('area_id')->orderBy('sort_order')->get()->filter(fn (Room $r) => $this->bookings->canBook($user, $r))->values();
+        if ($rooms->isEmpty()) {
+            return null;
+        }
+        [$picked, $title] = $this->pickRooms($rooms, $w['text']);
+        $find = fn () => $this->readRoom($user, $rest, $now);
+        if ($picked === []) {
+            return ($fallback = $find()) ? [$fallback] : null;
+        }
+
+        $window = $this->bookingWindow($w, $now);
+        $out = [];
+        foreach (array_slice($picked, 0, 3) as $room) {
+            $name = $title !== '' ? $title : __('ui.quick.meeting');
+            $base = ['id' => "book:{$room->id}", 'icon' => 'bx-calendar-plus', 'url' => null, 'label' => __('ui.quick.book', ['room' => $room->label(), 'title' => $name])];
+            if (! $window) {
+                $out[] = $base + ['run' => false, 'hint' => __('ui.quick.book_needs_when'), 'do' => fn () => []];
+
+                continue;
+            }
+            [$date, $start, $end] = $window;
+            $when = $this->day($date, $now).' · '.$start.'–'.$end;
+            $startUtc = Zone::utc($date, $start);
+            $free = $this->availability->free($startUtc, Zone::utc($date, $end), null, [], null, $user)->contains('id', $room->id);
+            if (! $free) {
+                $out[] = $base + ['run' => false, 'hint' => $when.' · '.__('ui.quick.book_taken'), 'do' => fn () => []];
+
+                continue;
+            }
+            $needsApproval = $room->requires_approval && ! $user->can('rooms.approve', $room);
+            $out[] = $base + [
+                'run' => true, 'hint' => $when.($needsApproval ? ' · '.__('ui.quick.book_approval') : ''),
+                'do' => function () use ($user, $room, $name, $date, $start, $end, $needsApproval, $when) {
+                    try {
+                        $this->bookings->create($user, ['room_id' => $room->id, 'title' => $name, 'date' => $date, 'start' => $start, 'end' => $end]);
+                    } catch (BookingException $e) {
+                        throw new InvalidArgumentException(implode(' ', $e->messages));
+                    } catch (AuthorizationException $e) {
+                        throw new InvalidArgumentException($e->getMessage());
+                    }
+
+                    return ['message' => __($needsApproval ? 'ui.quick.book_requested' : 'ui.quick.book_done', ['room' => $room->label(), 'when' => $when]), 'url' => null, 'reload' => false];
+                },
+            ];
+        }
+        if (count($out) === 1 && ! $out[0]['run'] && $window && ($fallback = $find())) {
+            $out[] = $fallback; // that room is taken then: here is how to find one that is not
+        }
+
+        return $out;
+    }
+
+    /** @return array{0: string, 1: string, 2: string}|null date, start, end: a time in the future is needed */
+    private function bookingWindow(array $w, CarbonImmutable $now): ?array
+    {
+        if ($w['time'] === null) {
+            return null;
+        }
+        $date = $w['date'];
+        if ($date === null) {
+            $date = $now->format('Y-m-d');
+            if (CarbonImmutable::createFromFormat('Y-m-d H:i', "$date {$w['time']}", Zone::tz())->lte($now)) {
+                $date = $now->addDay()->format('Y-m-d');
+            }
+        }
+        if (CarbonImmutable::createFromFormat('Y-m-d H:i', "$date {$w['time']}", Zone::tz())->lte($now)) {
+            return null;
+        }
+        $end = $w['until'] ?? Zone::hhmm(min(1439, Zone::minutes($w['time']) + 60));
+
+        return $end > $w['time'] ? [$date, $w['time'], $end] : null;
+    }
+
+    /**
+     * Which room was meant. A typed word matches a room when it is, or starts, a word of its name, key or area; words that fit
+     * nearly every room ("room") say nothing. The words that did not name a room are the title.
+     *
+     * @return array{0: Room[], 1: string} the rooms that fit best (more than one when it cannot be told), and the title
+     */
+    private function pickRooms($rooms, string $text): array
+    {
+        $tokens = preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $words = $rooms->mapWithKeys(fn (Room $r) => [$r->id => array_values(array_filter(preg_split('/[^\p{L}\p{N}]+/u', When::fold($r->label().' '.$r->key.' '.$r->area?->label())) ?: []))]);
+        $fits = fn (string $t, array $roomWords) => collect($roomWords)->contains(fn ($word) => $word === $t || (mb_strlen($t) >= 3 && str_starts_with($word, $t)));
+
+        $useful = [];
+        foreach ($tokens as $i => $token) {
+            $t = When::fold($token);
+            $matching = $words->filter(fn ($rw) => $fits($t, $rw))->count();
+            if ($matching > 0 && ! ($rooms->count() > 2 && $matching / $rooms->count() >= 0.6)) {
+                $useful[$i] = $t;
+            }
+        }
+        if ($useful === []) {
+            return [[], trim($text)];
+        }
+        $scores = $rooms->mapWithKeys(fn (Room $r) => [$r->id => collect($useful)->filter(fn ($t) => $fits($t, $words[$r->id]))->sum(fn ($t) => mb_strlen($t))]);
+        $best = $scores->max();
+        $winners = $rooms->filter(fn (Room $r) => $scores[$r->id] === $best)->values()->all();
+        $used = collect($useful)->filter(fn ($t) => collect($winners)->contains(fn (Room $r) => $fits($t, $words[$r->id])))->keys()->all();
+        $title = collect($tokens)->reject(fn ($t, $i) => in_array($i, $used, true))->implode(' ');
+
+        return [$winners, trim($title)];
+    }
+
+    /** "visitor Maria Papadopoulou from ACME tomorrow 10:00": the person, their company (after "from", "@" or a comma), when. */
+    private function readVisitor(User $user, string $rest, CarbonImmutable $now): ?array
+    {
+        if (! $this->visitors->canUse($user)) {
+            return null;
+        }
+        $w = When::parse($rest, $now, true);
+        $parts = preg_split('/\s+(?:from|@|από|απο)\s+|\s*,\s*|\s+-\s+/iu', $w['text'], 2) ?: [];
+        $name = trim($parts[0] ?? '');
+        $company = trim($parts[1] ?? '');
+        if ($company === '') {
+            $words = preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            if (count($words) >= 3) { // "Maria Papadopoulou ACME Ltd": two words are the person, the rest the company
+                $name = implode(' ', array_slice($words, 0, 2));
+                $company = implode(' ', array_slice($words, 2));
+            }
+        }
+        $name = Str::limit($name, 160, '');
+        if ($name === '') {
+            return null;
+        }
+        $date = $w['date'] ?? $now->format('Y-m-d');
+        $time = $w['time'];
+
+        return [
+            'id' => 'visitor', 'icon' => 'bx-id-card', 'run' => true, 'url' => null,
+            'label' => __('ui.quick.visitor', ['name' => $name.($company !== '' ? ' · '.Str::limit($company, 60, '') : '')]),
+            'hint' => $this->day($date, $now).($time ? ' · '.$time : ''),
+            'do' => function () use ($user, $name, $company, $date, $time) {
+                try {
+                    $this->visitors->register($user, ['name' => $name, 'company' => $company !== '' ? $company : null, 'expected_on' => $date, 'expected_time' => $time]);
+                } catch (ValidationException $e) {
+                    throw new InvalidArgumentException((string) collect($e->errors())->flatten()->first());
+                }
+
+                return ['message' => __('ui.quick.visitor_done', ['name' => $name]), 'url' => null, 'reload' => false];
+            },
         ];
     }
 

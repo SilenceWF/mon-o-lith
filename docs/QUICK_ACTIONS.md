@@ -29,10 +29,25 @@ would do; **Enter** does it. Words can be English or Greek, in any case and with
 |---|---|
 | `todo call Maria tomorrow` · `εργασία να πάρω γάλα Παρασκευή` | adds a to-do, with the day if you wrote one |
 | `remind me to send the report friday 15:00` · `θύμισέ μου να τηλεφωνήσω σε 2 ώρες` | sets a reminder (a moment is needed: a day, a time or "in 2h") |
+| `book 0A tomorrow 10-11 budget review` · `κλείσε αίθουσα 0A αύριο 10-11 σύσκεψη` | **books the room**: the room is found by any word of its name, key or area, the other words are the title |
+| `visitor Maria Papadopoulou from ACME tomorrow 10:00` · `επισκέπτης Μαρία Νικολάου από Dryfo αύριο 11:30` | announces a visitor to the front desk, with you as the host |
 | `room tomorrow 14:00-15:30` · `αίθουσα αύριο 10:00` | opens *Find a room* already filled in |
 | `new board Q1 planning` · `νέος πίνακας Προγραμματισμός` | creates a personal board and opens it |
 | `take laptop` · `return laptop` · `παρε προβολέας` | opens Equipment with the search filled in |
 | `dark` · `light` · `pastel` · `style cartoon` · `language el` · `ελληνικά` | switches theme, style or language |
+
+## Booking and visitors, in detail
+
+* **Which room:** a word you type fits a room when it is, or starts, a word of its name, key or area (`0A`, `board`, `entrance`).
+  Words that fit nearly every room ("room") are ignored. If several rooms fit (`entrance` is 0A and 0B) each is offered; if none
+  fits, you are offered *Find a free room* for that time instead.
+* **When:** a time is required. `10-11`, `10:00-11:30`, `9-5`, `2 to 3`; one to six without am/pm means the afternoon. With only a
+  start the booking lasts an hour. A time that has passed today means tomorrow.
+* **What you see before you press Enter:** the room, the title, the day and time, whether it is free (a taken slot is shown as
+  "already booked then" and cannot be chosen), and whether the room needs approval (then it is a request, as in the calendar).
+  The room's other rules (opening hours, longest booking) are checked when you press Enter and the message says what is wrong.
+* **Visitors:** the person and their company are told apart by `from`, `@`, a comma or a dash (`Maria, ACME 10:00`); without one,
+  the first two words are the person and the rest the company. The preview shows how it was read. The day is today unless you say.
 
 ## What it understands
 
