@@ -159,7 +159,7 @@ ones (`projector`, `video-conference`, `whiteboard`, `screen`, `phone`, `speaker
 | Confirmation status (tentative) | Approval flow with decisions and notes |
 | "Export entry" | Add to calendar (`.ics`) |
 
-An importer for MRBS data is not part of this release.
+Rooms start clean: old MRBS bookings are not imported, by decision. Set up the rooms in `rooms.yaml` (or under Rooms → Manage) and book from today.
 
 ## Tables
 

@@ -22,7 +22,7 @@ colours, backgrounds, departments, roles, app tiles, rooms and people through a 
 - **Microsoft 365:** sign-in, mail through Graph, and a nightly directory sync (new people wait for approval; leavers are deactivated, with a safety brake; administrators are never touched).
 - **Security:** server-side permission checks on every action, append-only hash-chained audit log (database triggers), encrypted sessions, no external CDNs. See [docs/SECURITY_NOTES.md](docs/SECURITY_NOTES.md).
 
-**Not yet:** a redesign of GLPI; importing existing MRBS bookings.
+**Not yet:** a redesign of GLPI. (Meeting rooms start clean: old MRBS bookings are not imported.)
 
 ## A look
 
