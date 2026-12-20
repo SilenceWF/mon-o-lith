@@ -116,6 +116,7 @@ class Push
             'body' => isset($message['body']) ? Str::limit((string) $message['body'], 240) : null,
             'url' => $this->localUrl($message['url'] ?? null),
             'tag' => $message['tag'] ?? null,
+            'actions' => $this->actions((array) ($message['actions'] ?? [])),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
@@ -136,6 +137,24 @@ class Push
         }
 
         return $ok->count();
+    }
+
+    /**
+     * The buttons on a notification: at most two, each with a short name and a link on this Hub (a path, never another site).
+     *
+     * @return array<int, array{action: string, title: string, url: string}>
+     */
+    private function actions(array $actions): array
+    {
+        $clean = [];
+        foreach (array_slice($actions, 0, 2) as $a) {
+            $url = (string) ($a['url'] ?? '');
+            if (preg_match('/^[a-z]{2,12}$/', (string) ($a['action'] ?? '')) && str_starts_with($url, '/') && ! str_starts_with($url, '//') && ! str_contains($url, '\\')) {
+                $clean[] = ['action' => $a['action'], 'title' => Str::limit((string) ($a['title'] ?? $a['action']), 30, ''), 'url' => $url];
+            }
+        }
+
+        return $clean;
     }
 
     /** Notifications may only open pages of this Hub. */

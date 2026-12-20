@@ -18,6 +18,18 @@ Open the menu under your name (top right). In **This device** you will see what 
 What arrives is exactly what lands in the bell: reminders that came due, overdue equipment and so on. Tapping it opens
 the right page. Turn it off in the same place, per device. "Send a test" proves the whole way works.
 
+### Buttons on a reminder
+
+A reminder's notification has two buttons, **Snooze 1 h** and **Done**, that work without opening the Hub: Snooze moves the reminder
+an hour on (it will notify again), Done removes it. A small confirmation ("Snoozed until 11:30.") shows for a moment. Repeating
+reminders have no buttons. Android and desktop browsers (Chrome, Edge) show the buttons; **iPhone and iPad do not** (Safari
+ignores notification buttons): tapping the notification opens the Hub as before.
+
+How it stays safe: each button carries its own signed, single-use link inside the encrypted push message, so only the device that
+got the message has it. The link names one person and one reminder, expires after 36 hours, and does nothing else; changing any
+part of it makes it invalid, and pressing it twice does nothing the second time. It needs no sign-in (a notification button has
+no session to use).
+
 ## For administrators
 
 Notifications need two things:
@@ -56,3 +68,5 @@ Each person keeps at most 10 devices.
 Anything sent with Laravel's `database` notification channel is pushed automatically when it has a `title` (plus optional
 `body` and `url`, which must be a page of the Hub). Nothing else to do; see `app/Listeners/PushNotification.php`.
 To push directly: `app(\App\Services\Push\Push::class)->send($user, ['title' => '…', 'body' => '…', 'url' => '/rooms'])`.
+A notification can ask for up to two buttons with a `toPush()` method returning `['actions' => [['action' => 'snooze', 'title' => '…', 'url' => '<signed relative link>']]]`
+(see `App\Notifications\ReminderDue` and `PushController::act`). Links must be paths on this Hub.

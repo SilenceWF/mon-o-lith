@@ -20,9 +20,10 @@ class PushNotification
         if (empty($data['title'])) {
             return;
         }
+        $extra = method_exists($event->notification, 'toPush') ? (array) $event->notification->toPush($event->notifiable) : [];
         $this->push->send($event->notifiable, [
             'title' => (string) $data['title'], 'body' => $data['body'] ?? null, 'url' => $data['url'] ?? null,
-            'tag' => ($data['kind'] ?? 'hub').'-'.($event->response->id ?? uniqid()),
+            'tag' => ($data['kind'] ?? 'hub').'-'.($event->response->id ?? uniqid()), 'actions' => $extra['actions'] ?? [],
         ]);
     }
 }

@@ -75,11 +75,7 @@ class Reminders extends Component
     /** Remind me again: in an hour, or tomorrow at nine. Only for a reminder that has been delivered and does not repeat. */
     public function snooze(int $id, string $when): void
     {
-        $reminder = Reminder::of($this->me())->whereNull('repeat')->findOrFail($id);
-        abort_unless($reminder->remind_at->lte(now()), 422);
-
-        $at = $when === 'tomorrow' ? Zone::utc(Zone::now()->addDay()->format('Y-m-d'), '09:00') : now()->addHour();
-        $reminder->update(['remind_at' => $at]);
+        app(\App\Services\Planner\Reminders::class)->snooze(Reminder::of($this->me())->whereNull('repeat')->findOrFail($id), $when);
     }
 
     public function render()

@@ -5,6 +5,14 @@ return [
     'tile' => 'To-dos and reminders, just for you',
     'save' => 'Save',
     'cancel' => 'Cancel',
+    'push' => [
+        'snooze' => 'Snooze 1 h',
+        'done' => 'Done',
+        'snoozed' => 'Snoozed until :time.',
+        'done_message' => 'Done. The reminder is removed.',
+        'already' => 'Already done.',
+        'gone' => 'That reminder is no longer there.',
+    ],
     'nav' => ['todos' => 'To-dos', 'reminders' => 'Reminders'],
     'todos' => [
         'add' => 'Add a to-do',

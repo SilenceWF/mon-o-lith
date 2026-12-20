@@ -31,13 +31,31 @@ self.addEventListener('push', (event) => {
             tag: data.tag || undefined,
             icon: '/pwa/icon-192.png',
             badge: '/pwa/badge-96.png',
-            data: { url: data.url || '/' },
+            // Buttons (Snooze, Done): the browser shows what it can; each press posts to the signed link that came with the message.
+            actions: (data.actions || []).map((a) => ({ action: a.action, title: a.title })),
+            data: { url: data.url || '/', act: Object.fromEntries((data.actions || []).map((a) => [a.action, a.url])) },
         }),
     );
 });
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
+    const button = event.action && event.notification.data?.act?.[event.action];
+    if (button) {
+        // Only a link on this Hub is ever called, and the answer is shown for a moment so you know it worked.
+        const link = new URL(button, self.location.origin);
+        if (link.origin !== self.location.origin) return;
+        event.waitUntil(
+            fetch(link.href, { method: 'POST', headers: { Accept: 'application/json' }, credentials: 'omit' })
+                .then((res) => res.json().then((json) => json.message || ''))
+                .catch(() => '')
+                .then((message) => (message ? self.registration.showNotification(message, { tag: 'hub-action', silent: true, icon: '/pwa/icon-192.png', badge: '/pwa/badge-96.png' }) : null))
+                .then(() => new Promise((done) => setTimeout(done, 3500)))
+                .then(() => self.registration.getNotifications({ tag: 'hub-action' }))
+                .then((list) => list.forEach((n) => n.close())),
+        );
+        return;
+    }
     const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {

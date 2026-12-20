@@ -58,6 +58,20 @@ class Reminders
     }
 
     /**
+     * Remind me again: in an hour, or tomorrow at nine. Only for a reminder that has been delivered and does not repeat.
+     *
+     * @return CarbonImmutable the new time (UTC)
+     */
+    public function snooze(Reminder $reminder, string $when = 'hour'): CarbonImmutable
+    {
+        abort_unless($reminder->repeat === null && $reminder->remind_at->lte(now()), 422);
+        $at = $when === 'tomorrow' ? Zone::utc(Zone::now()->addDay()->format('Y-m-d'), '09:00') : CarbonImmutable::now()->addHour();
+        $reminder->update(['remind_at' => $at]);
+
+        return $at;
+    }
+
+    /**
      * The first occurrence after $after (default: after $from itself), in local wall-clock time so a 09:00 reminder
      * stays at 09:00 across the change to or from summer time.
      */

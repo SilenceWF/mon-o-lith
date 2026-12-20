@@ -10,6 +10,9 @@ Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('p
 Route::get('/pwa/{name}-{size}.png', [PwaController::class, 'icon'])->where('name', 'icon|icon-maskable|apple-touch-icon|badge')->whereNumber('size')->name('pwa.icon');
 Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 
+// A button on a notification: the signed link is the whole authorisation (no session, no CSRF token: a service worker has neither).
+Route::post('/push/act', [PushController::class, 'act'])->middleware(['signed:relative', 'throttle:30,1'])->name('push.act');
+
 Route::middleware(['auth', 'throttle:30,1'])->prefix('push')->name('push.')->group(function () {
     Route::post('/subscribe', [PushController::class, 'subscribe'])->name('subscribe');
     Route::post('/unsubscribe', [PushController::class, 'unsubscribe'])->name('unsubscribe');

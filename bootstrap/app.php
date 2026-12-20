@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(ForceHttps::class);
         $middleware->web(append: [SecurityHeaders::class, LogoutInactive::class, SetLocale::class, EnsureInstalled::class]);
         // The Hub is open: visitors see the launcher. Pages that need an account send them to the sign-in page.
+        // The buttons on a push notification are authorised by their signed link (a service worker has no CSRF token).
+        $middleware->validateCsrfTokens(except: ['push/act']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         if ($proxies = env('TRUSTED_PROXIES')) {
             $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
