@@ -52,6 +52,7 @@ class CoreModule implements Module
     {
         return [
             new NavItem('home', 'ui.nav.home', 'bx-home', ['home'], order: 10, group: 'top'),
+            new NavItem('myday', 'myday.title', 'bx-calendar-star', ['myday'], requireSignIn: true, order: 15, group: 'workspace'),
             new NavItem('people.index', 'people.title', 'bx-group', ['people.*'], anyOf: ['directory.browse'], requireSignIn: true, order: 60, group: 'company'),
             // Anyone who can do something in the administration gets the entry; each page checks its own permission.
             new NavItem('admin.home', 'ui.nav.admin', 'bx-cog', ['admin.*'], order: 90, group: 'bottom', anyOf: [

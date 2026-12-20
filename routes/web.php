@@ -64,3 +64,6 @@ require __DIR__.'/visitors.php';
 
 // Colleagues.
 require __DIR__.'/people.php';
+
+// My day.
+require __DIR__.'/myday.php';
