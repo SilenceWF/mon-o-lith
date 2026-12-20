@@ -10,3 +10,6 @@ Schedule::command('rooms:extend-series')->dailyAt('02:45')->withoutOverlapping()
 
 // Personal reminders: deliver the ones that have come due.
 Schedule::command('reminders:dispatch')->everyMinute()->withoutOverlapping(5);
+
+// Equipment and vehicles: remind the people who still have something that was due back.
+Schedule::command('assets:remind-overdue')->everyFifteenMinutes()->withoutOverlapping(10);

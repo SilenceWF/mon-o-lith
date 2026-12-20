@@ -63,7 +63,7 @@ class PackTest extends TestCase
         $this->installDemo();
 
         $this->assertSame(4, Department::count());
-        $this->assertSame(7, HubApp::count());
+        $this->assertSame(8, HubApp::count());
         $this->assertSame(5, User::count());
         $this->assertTrue(Role::where('key', 'people_viewer')->exists());
         $this->assertSame('Helios Foods', setting('company.name'));
@@ -89,7 +89,7 @@ class PackTest extends TestCase
         $this->installDemo();
 
         $this->assertSame(4, Department::count());
-        $this->assertSame(7, HubApp::count());
+        $this->assertSame(8, HubApp::count());
         $this->assertSame(5, User::count());
         $this->assertSame(2, User::where('email', 'manager@helios-foods.example')->first()->roles()->count());
     }

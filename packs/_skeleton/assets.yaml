@@ -1,0 +1,23 @@
+---
+# Equipment and vehicles (optional). Matched by key when the pack is installed again; nothing is ever deleted
+# (items keep their history). People take an item and give it back; the overview shows what is free and who has what.
+#
+# categories   kind: equipment (default) or vehicle. Vehicles also ask for a destination and the fuel level.
+#              icon is a Boxicons name (https://boxicons.com), e.g. bx-laptop or bxs-truck.
+# items        key (short id), name, category (a key above), and optionally
+#                tag         inventory tag or number plate, unique
+#                department  a key from departments.yaml: its department-scoped managers can record
+#                            taking and returning for other people
+#                notes, active (false retires an item)
+categories:
+  - key: laptops
+    name: { en: "Laptops" }
+    icon: bx-laptop
+  - key: cars
+    name: { en: "Company cars" }
+    icon: bxs-car
+    kind: vehicle
+
+items:
+  - { key: lt-001, name: "Laptop 1", tag: "LT-001", category: laptops, department: it }
+  - { key: car-01, name: "Company car", tag: "ABC-1234", category: cars }

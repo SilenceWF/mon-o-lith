@@ -43,3 +43,6 @@ require __DIR__.'/rooms.php';
 
 // Personal planner (to-dos, reminders).
 require __DIR__.'/planner.php';
+
+// Equipment and vehicles.
+require __DIR__.'/assets.php';

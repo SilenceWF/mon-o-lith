@@ -33,3 +33,10 @@
   name: { en: "Expense requests" }
   description: { en: "Coming soon" }
   icon: bx-receipt
+
+- key: assets
+  kind: native             # the Hub's own equipment and vehicles module (defined in assets.yaml)
+  name: { en: "Equipment and vehicles" }
+  description: { en: "Who has the laptop or the company car, and what is free" }
+  icon: bx-laptop
+  visibility: auth

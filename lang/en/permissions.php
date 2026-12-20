@@ -18,5 +18,12 @@ return [
         'export' => 'Export bookings to Excel',
     ],
     'planner' => ['use' => 'Use the personal planner (to-dos and reminders)'],
-    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner'],
+    'assets' => [
+        'view' => 'See equipment and vehicles and who has them',
+        'use' => 'Take and return equipment and vehicles',
+        'record_for_others' => 'Record taking and returning for other people',
+        'history' => 'Read the history of who took what',
+        'manage' => 'Manage the equipment and vehicles catalogue',
+    ],
+    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles'],
 ];

@@ -16,6 +16,7 @@ colours, backgrounds, departments, roles, app tiles, rooms and people through a 
 - **Roles and permissions that you control:** four built-in roles (administrator, manager, auditor, employee) plus your own, each a set of permissions chosen in a matrix. A role can be held company-wide or for **one department** ("approve rooms for Logistics"). Roles and departments are managed in the Hub; people and departments come from Microsoft 365.
 - **Meeting rooms:** day, week and month calendar with a column per room, click or drag to book, drag a booking to move or resize it, recurring bookings (daily to yearly, edit this / this and following / all), conflict-free by construction, internal/external types, optional approval per room, "find a room" by time, capacity and equipment, my bookings, approvals, `.ics` and Excel export, confirmations by email, a wall display for a tablet at the door.
 - **Planner:** personal to-dos and reminders (once, daily, weekdays, weekly, monthly) that arrive in a notification bell in the top bar and, if wanted, by email. Private to each person. [docs/PLANNER.md](docs/PLANNER.md)
+- **Equipment and vehicles:** who has the laptop or the company car and what is free right now, with a take-and-return log (not a booking), the fuel level for cars, overdue reminders and a history. [docs/EQUIPMENT.md](docs/EQUIPMENT.md)
 - **Glass design:** translucent panels over a background of your choice: built-in gradients, the company's own (colours or pictures), a plain colour, or a personal upload, with dimming and drift. Light and dark theme, Greek and English. Phones get a tab bar.
 - **Administration:** people (search, roles, departments, Excel import/export), departments, roles matrix, app tiles, Microsoft 365 approval queue with default mappings, settings (company, logos, e-mail, system check, pack upload), audit trail with an integrity check.
 - **Microsoft 365:** sign-in, mail through Graph, and a nightly directory sync (new people wait for approval; leavers are deactivated, with a safety brake; administrators are never touched).
@@ -150,9 +151,9 @@ The other company apps use the same tenant, so moving from the Hub to one of the
 
 Needs the Graph **application** permission `User.Read.All` (admin consent) on the same Entra app and the real `MICROSOFT_TENANT_ID`. In **Admin → Microsoft 365** run a test, then switch it on. It runs nightly at 02:15 through the scheduler. New accounts wait in the approval queue, where you pick roles and departments (pre-selected from the Microsoft 365 department and your mappings). Mapping by **security group** is optional and needs the extra Graph permission `GroupMember.Read.All`.
 
-## Scheduler (directory sync, recurring bookings)
+## Scheduler (directory sync, recurring bookings, reminders)
 
-The nightly sync and the extension of recurring bookings need Laravel's scheduler running every minute:
+The nightly sync, the extension of recurring bookings, delivery of reminders and the overdue reminders for equipment need Laravel's scheduler running every minute:
 
 - Linux: cron `* * * * * cd /path/to/app && php artisan schedule:run`. Docker: the `scheduler` service does it.
 - Windows (e.g. Laragon): Task Scheduler → run every 1 minute → program `C:\laragon\bin\php\<version>\php.exe`, arguments `artisan schedule:run`, start in the application folder.

@@ -1,0 +1,25 @@
+---
+# Equipment and vehicles of the fictional demo company.
+categories:
+  - key: laptops
+    name: { el: "Φορητοί υπολογιστές", en: "Laptops" }
+    icon: bx-laptop
+    kind: equipment
+  - key: projectors
+    name: { el: "Προβολείς", en: "Projectors" }
+    icon: bx-slideshow
+    kind: equipment
+  - key: cars
+    name: { el: "Εταιρικά αυτοκίνητα", en: "Company cars" }
+    icon: bxs-car
+    kind: vehicle
+
+items:
+  - { key: lt-001, name: "Laptop Orion 14", tag: "LT-001", category: laptops, department: it }
+  - { key: lt-002, name: "Laptop Orion 14", tag: "LT-002", category: laptops, department: it }
+  - { key: lt-003, name: "Laptop Orion 14", tag: "LT-003", category: laptops, department: it }
+  - { key: lt-004, name: "Laptop Vega 16", tag: "LT-004", category: laptops, department: it, notes: "Larger screen, for presentations" }
+  - { key: lt-005, name: "Laptop Vega 16", tag: "LT-005", category: laptops, department: it }
+  - { key: pj-001, name: "Projector Lumen", tag: "PJ-001", category: projectors, department: it }
+  - { key: car-01, name: "Fiat Panda", tag: "DMO-1001", category: cars }
+  - { key: car-02, name: "Toyota Yaris", tag: "DMO-1002", category: cars }

@@ -1,0 +1,16 @@
+<?php
+
+// Equipment and vehicles. Loaded at the end of routes/web.php (inside the "web" group).
+
+use App\Livewire\Assets\History;
+use App\Livewire\Assets\Manage;
+use App\Livewire\Assets\Mine;
+use App\Livewire\Assets\Overview;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('equipment')->name('assets.')->middleware(['auth', 'can:assets.view'])->group(function () {
+    Route::livewire('/', Overview::class)->name('index');
+    Route::livewire('/mine', Mine::class)->name('mine');
+    Route::livewire('/history', History::class)->middleware('can:assets.history')->name('history');
+    Route::livewire('/manage', Manage::class)->middleware('can:assets.manage')->name('manage');
+});

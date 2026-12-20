@@ -13,6 +13,7 @@ packs/my-company/
 ├── apps.yaml          optional: the tiles on the home page
 ├── people.csv         roster; at least one company-wide administrator unless the Hub already has one
 ├── rooms.yaml         optional: meeting rooms (see docs/ROOMS.md)
+├── assets.yaml        optional: equipment and vehicles (see docs/EQUIPMENT.md)
 └── branding/
     ├── logo.svg            optional
     ├── logo-dark.svg       optional: the logo for the dark theme

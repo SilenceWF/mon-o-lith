@@ -13,6 +13,12 @@
   icon: bx-check-square
   visibility: auth
 
+- key: assets
+  kind: native
+  name: { el: "Εξοπλισμός και οχήματα", en: "Equipment and vehicles" }
+  description: { el: "Ποιος έχει το laptop ή το εταιρικό αυτοκίνητο και τι είναι ελεύθερο", en: "Who has the laptop or the company car, and what is free" }
+  icon: bx-laptop
+  visibility: auth
 - key: training
   kind: link
   name: { el: "Εκπαίδευση", en: "Training" }
