@@ -21,5 +21,18 @@ items:
   - { key: lt-004, name: "Laptop Vega 16", tag: "LT-004", category: laptops, department: it, notes: "Larger screen, for presentations" }
   - { key: lt-005, name: "Laptop Vega 16", tag: "LT-005", category: laptops, department: it }
   - { key: pj-001, name: "Projector Lumen", tag: "PJ-001", category: projectors, department: it }
-  - { key: car-01, name: "Fiat Panda", tag: "DMO-1001", category: cars }
-  - { key: car-02, name: "Toyota Yaris", tag: "DMO-1002", category: cars }
+  - key: car-01
+    name: "Fiat Panda"
+    tag: "DMO-1001"
+    category: cars
+    # Dates that run out. in_days counts from the day the pack is installed (handy for a demo); use due: 2027-03-01 for a real one.
+    deadlines:
+      - { kind: inspection, in_days: 12, notes: "KTEO station Peristeri" }
+      - { kind: insurance, in_days: 200 }
+  - key: car-02
+    name: "Toyota Yaris"
+    tag: "DMO-1002"
+    category: cars
+    deadlines:
+      - { kind: service, in_days: 25 }
+      - { kind: insurance, in_days: 5 }

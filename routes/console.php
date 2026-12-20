@@ -19,3 +19,6 @@ Schedule::command('boards:prune')->dailyAt('03:30')->withoutOverlapping();
 
 // Visitors: delete records older than the retention period (personal data).
 Schedule::command('visitors:purge')->dailyAt('03:45')->withoutOverlapping();
+
+// Equipment and vehicles: insurance, KTEO, services… coming up or overdue (each step is announced once).
+Schedule::command('assets:remind-deadlines')->dailyAt('07:30')->withoutOverlapping();

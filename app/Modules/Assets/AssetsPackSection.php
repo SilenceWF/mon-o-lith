@@ -4,8 +4,10 @@ namespace App\Modules\Assets;
 
 use App\Models\Asset;
 use App\Models\AssetCategory;
+use App\Models\AssetDeadline;
 use App\Models\Department;
 use App\Packs\PackSection;
+use App\Services\Rooms\Zone;
 use App\Support\Icons;
 
 /**
@@ -74,6 +76,19 @@ class AssetsPackSection implements PackSection
                 }
                 $tags[] = $tag;
             }
+            foreach (array_values((array) ($a['deadlines'] ?? [])) as $d => $deadline) {
+                $dw = "$where deadline ".($d + 1);
+                if (! in_array($deadline['kind'] ?? null, AssetDeadline::KINDS, true)) {
+                    $e[] = "$dw: kind must be one of: ".implode(', ', AssetDeadline::KINDS).'.';
+                }
+                $hasDate = isset($deadline['due']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $deadline['due']) && checkdate((int) substr((string) $deadline['due'], 5, 2), (int) substr((string) $deadline['due'], 8, 2), (int) substr((string) $deadline['due'], 0, 4));
+                if (! $hasDate && ! (isset($deadline['in_days']) && is_int($deadline['in_days']))) {
+                    $e[] = "$dw: needs 'due' (a date like 2027-03-01) or 'in_days' (a whole number, from today: handy for demos).";
+                }
+                if (($deadline['kind'] ?? null) === 'other' && blank($deadline['title'] ?? null)) {
+                    $e[] = "$dw: kind 'other' needs a 'title'.";
+                }
+            }
         }
         if (! isset($data['categories']) && ! isset($data['items'])) {
             $e[] = "$at: needs 'categories' and/or 'items'.";
@@ -84,7 +99,7 @@ class AssetsPackSection implements PackSection
 
     public function install(array $data): array
     {
-        $categories = $items = 0;
+        $categories = $items = $deadlines = 0;
         foreach (array_values((array) ($data['categories'] ?? [])) as $i => $c) {
             AssetCategory::updateOrCreate(['key' => $c['key']], [
                 'name' => $this->tr($c['name']), 'icon' => Icons::canonical($c['icon'] ?? null) ?? 'bx-laptop',
@@ -100,9 +115,19 @@ class AssetsPackSection implements PackSection
                 'department_id' => isset($a['department']) ? Department::where('key', $a['department'])->value('id') : null,
             ]);
             $items++;
+            // Dates that run out. Added once per item and kind: later installs leave a date somebody has since renewed alone.
+            $asset = Asset::where('key', $a['key'])->first();
+            foreach (array_values((array) ($a['deadlines'] ?? [])) as $deadline) {
+                $due = isset($deadline['due']) ? (string) $deadline['due'] : Zone::now()->addDays((int) $deadline['in_days'])->format('Y-m-d');
+                $match = ['asset_id' => $asset->id, 'kind' => $deadline['kind'], 'title' => $deadline['kind'] === 'other' ? trim((string) $deadline['title']) : null];
+                if (! AssetDeadline::where($match)->exists()) {
+                    AssetDeadline::create($match + ['due_on' => $due, 'notes' => isset($deadline['notes']) ? mb_substr((string) $deadline['notes'], 0, 300) : null]);
+                    $deadlines++;
+                }
+            }
         }
 
-        return ['asset_categories' => $categories, 'assets' => $items];
+        return ['asset_categories' => $categories, 'assets' => $items, 'asset_deadlines' => $deadlines];
     }
 
     private function tr(mixed $value): array

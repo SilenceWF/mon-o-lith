@@ -15,6 +15,9 @@
             @endforeach
         </ul>
     @endif
+    @if ($attention > 0)
+        <a href="{{ route('assets.deadlines', ['show' => 'soon']) }}" wire:navigate class="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-warn/15 px-3 text-sm font-extrabold text-warn">{!! icon_svg('bx-calendar-exclamation', 'size-4') !!}{{ trans_choice('assets.widget.deadlines', $attention, ['count' => $attention]) }}</a>
+    @endif
     @if ($mine->isNotEmpty())
         <p class="eyebrow mt-4">{{ __('assets.widget.you_have') }}</p>
         <ul class="mt-1 flex flex-wrap gap-2">

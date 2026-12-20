@@ -28,6 +28,22 @@ When an item with an expected return time is late, its holder gets a notificatio
 hours until it is back). It runs from the scheduler (`php artisan assets:remind-overdue`, every 15 minutes), so the
 scheduler must be running (see the README).
 
+## Deadlines: insurance, KTEO, services
+
+**Equipment → Deadlines** (for people who manage the catalogue) lists the dates that run out for each item: *Inspection
+(KTEO)*, *Insurance*, *Service*, *Road tax*, *Warranty*, *Calibration* or anything else you name ("Fire extinguisher check").
+The list shows what is overdue, what needs attention within a month and what is further away, and the home page's *Equipment
+now* shows managers how many need attention.
+
+The Hub reminds people in good time, through the notification bell and, if they switched notifications on, on their phone
+(see [PWA.md](PWA.md)): **30, 14, 7 and 1 days before, on the day, and then every week for as long as it is overdue.** Each step
+is announced once. Those told are everyone who may manage equipment (`assets.manage`) and whoever has the item right now, such
+as the driver of a company car, each in their own language. Retired items are left out.
+
+When it is done, press **Renewed**: it suggests the usual period (a year) from the old date, and the reminders start over for
+the new date. The check runs every morning at 07:30 from the scheduler (`assets:remind-deadlines`), which must be running as for
+the other reminders. Adding, changing, renewing and removing deadlines is recorded in the audit trail.
+
 ## Managing the catalogue
 
 **Equipment → Manage** (permission `assets.manage`, administrators by default): categories (name in each language,
@@ -63,6 +79,21 @@ items:
 
 Items are matched by `key`, so installing the pack again updates them and never removes anything. Tags must be unique.
 `department` (optional) is a key from `departments.yaml`. `notes` and `active: false` (retired) are optional too.
+
+An item can bring its dates with it:
+
+```yaml
+  - key: car-01
+    name: "Fiat Panda"
+    category: cars
+    deadlines:
+      - { kind: inspection, due: 2027-03-01, notes: "KTEO station Peristeri" }
+      - { kind: insurance, due: 2027-07-08 }
+      - { kind: other, title: "Fire extinguisher check", in_days: 20 }   # in_days counts from the day of installing: handy for a demo
+```
+
+`kind` is one of `inspection`, `insurance`, `service`, `road_tax`, `warranty`, `calibration`, `other` (which needs a `title`).
+A deadline is added once per item and kind: installing the pack again never puts back a date somebody has renewed since.
 
 ## Two people at the same moment
 

@@ -5,6 +5,7 @@ namespace App\Modules\Assets;
 use App\Livewire\Assets\NowWidget;
 use App\Models\Asset;
 use App\Models\AssetCategory;
+use App\Models\AssetDeadline;
 use App\Models\AssetLoan;
 use App\Modules\Module;
 use App\Modules\NavItem;
@@ -61,8 +62,11 @@ class AssetsModule implements Module
 
     public function boot(): void
     {
-        Relation::morphMap(['asset' => Asset::class, 'asset_category' => AssetCategory::class, 'asset_loan' => AssetLoan::class]);
+        Relation::morphMap(['asset' => Asset::class, 'asset_category' => AssetCategory::class, 'asset_loan' => AssetLoan::class, 'asset_deadline' => AssetDeadline::class]);
         Livewire::component('assets-now', NowWidget::class);
-        Artisan::starting(fn (Artisan $artisan) => $artisan->resolve(RemindOverdueCommand::class));
+        Artisan::starting(function (Artisan $artisan) {
+            $artisan->resolve(RemindOverdueCommand::class);
+            $artisan->resolve(RemindDeadlinesCommand::class);
+        });
     }
 }
