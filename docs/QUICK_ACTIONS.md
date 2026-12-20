@@ -1,4 +1,26 @@
-# Quick actions in the search box
+# The search box: find anything, do quick things
+
+## Finding things
+
+Press **Ctrl + K** (⌘ K on a Mac) and start typing. Besides pages and apps it finds, as you type:
+
+| Group | What is searched | Who sees it |
+|---|---|---|
+| Colleagues | name, job title, department, work email | everyone with *Find colleagues* (`directory.browse`; employees, managers and auditors by default) |
+| Meeting rooms | name and area | everyone |
+| Equipment and vehicles | name, tag, sticker code, kind; shows who has it | people who may see equipment |
+| Boards | title and description | only the boards you may open (never somebody's personal board) |
+| Visitors | name and company | a host sees their own, the front desk sees all |
+| To-dos and reminders | title | only your own |
+
+Every word you type has to be found, in any order, ignoring capitals and Greek accents: "μαρια log" finds "Μαρία Νικολάου, Logistics".
+A search starts at two letters, shows at most five results per group (best matches first) and waits a moment after you stop
+typing. Choosing a colleague opens the **Colleagues** page with their card; the page is also in the menu.
+
+The colleagues' details are name, job title, department and work email only. Remove *Find colleagues* from a role in
+**Administration → Roles** to hide the directory from that role.
+
+## Quick actions
 
 Press **Ctrl + K** (⌘ K on a Mac), or tap the search field, and type a sentence instead of a page name. The Hub shows what it
 would do; **Enter** does it. Words can be English or Greek, in any case and with or without Greek accents.

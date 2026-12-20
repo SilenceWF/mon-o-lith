@@ -18,7 +18,7 @@ class CoreModule implements Module
         return [
             'hub' => [
                 'users.view', 'users.manage', 'roles.manage', 'departments.manage',
-                'apps.manage', 'settings.manage', 'audit.view', 'directory.sync',
+                'apps.manage', 'settings.manage', 'audit.view', 'directory.sync', 'directory.browse',
             ],
         ];
     }
@@ -26,8 +26,10 @@ class CoreModule implements Module
     public function defaultGrants(): array
     {
         return [
-            'manager' => ['users.view'],
-            'auditor' => ['users.view', 'audit.view'],
+            // Finding colleagues (name, job title, department, work email) is for everyone who works here; remove it from a role to hide the directory.
+            'employee' => ['directory.browse'],
+            'manager' => ['users.view', 'directory.browse'],
+            'auditor' => ['users.view', 'audit.view', 'directory.browse'],
         ];
     }
 
@@ -50,6 +52,7 @@ class CoreModule implements Module
     {
         return [
             new NavItem('home', 'ui.nav.home', 'bx-home', ['home'], order: 10, group: 'top'),
+            new NavItem('people.index', 'people.title', 'bx-group', ['people.*'], anyOf: ['directory.browse'], requireSignIn: true, order: 60, group: 'company'),
             // Anyone who can do something in the administration gets the entry; each page checks its own permission.
             new NavItem('admin.home', 'ui.nav.admin', 'bx-cog', ['admin.*'], order: 90, group: 'bottom', anyOf: [
                 'users.view', 'users.manage', 'roles.manage', 'departments.manage', 'apps.manage', 'settings.manage', 'audit.view', 'directory.sync',

@@ -48,7 +48,7 @@ return [
     ],
     'palette' => [
         'open' => 'Search',
-        'placeholder' => 'Search pages and apps…',
+        'placeholder' => 'Search pages, apps, colleagues, rooms…',
         'page' => 'Page',
         'app' => 'App',
         'none' => 'Nothing found.',

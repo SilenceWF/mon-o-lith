@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\QuickActions\QuickActions;
+use App\Services\Search\Search;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -17,6 +18,17 @@ class PaletteController extends Controller
         $actions = array_map(fn (array $a) => $a + ['svg' => icon_svg($a['icon'], 'size-5')], $quick->suggest($request->user(), (string) ($data['q'] ?? '')));
 
         return response()->json(['actions' => $actions]);
+    }
+
+    /** Find colleagues, rooms, equipment, boards, visitors and the person's own to-dos for what was typed. */
+    public function search(Request $request, Search $search): JsonResponse
+    {
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
+        $found = $search->find($request->user(), (string) ($data['q'] ?? ''));
+
+        return response()->json(['results' => array_map(fn (array $r) => [
+            'label' => $r['label'], 'hint' => $r['hint'], 'url' => $r['url'], 'internal' => true, 'svg' => icon_svg($r['icon'], 'size-5'), 'group' => $r['group'],
+        ], $found)]);
     }
 
     public function run(Request $request, QuickActions $quick): JsonResponse

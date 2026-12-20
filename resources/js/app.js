@@ -83,16 +83,42 @@ Alpine.data('palette', (entries, quick = null) => ({
     active: 0,
     items: entries,
     remote: [],
+    found: [],
     busy: false,
     seq: 0,
     timer: null,
+    seekSeq: 0,
+    seekTimer: null,
     init() {
-        this.$watch('q', () => this.ask());
+        this.$watch('q', () => {
+            this.ask();
+            this.seek();
+        });
     },
     get results() {
         const q = plain(this.q).trim();
         const local = q ? this.items.filter((i) => plain(i.label).includes(q) || plain(i.hint).includes(q)) : this.items;
-        return [...this.remote, ...local];
+        const seen = new Set(local.map((i) => i.url));
+        return [...this.remote, ...local, ...this.found.filter((f) => !seen.has(f.url))];
+    },
+    // People, rooms, equipment, boards, visitors and my own to-dos matching what is typed (signed in only).
+    seek() {
+        clearTimeout(this.seekTimer);
+        const line = this.q.trim();
+        const n = ++this.seekSeq;
+        if (!quick || line.length < 2) {
+            this.found = [];
+            return;
+        }
+        this.seekTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`/palette/search?q=${encodeURIComponent(line)}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                if (n !== this.seekSeq || !res.ok) return;
+                this.found = (await res.json()).results;
+            } catch (e) {
+                /* offline: pages and apps still work */
+            }
+        }, 180);
     },
     // Is this line worth asking the server about?
     wanted(line) {
@@ -124,6 +150,7 @@ Alpine.data('palette', (entries, quick = null) => ({
         this.open = true;
         this.q = '';
         this.remote = [];
+        this.found = [];
         this.active = 0;
         this.$nextTick(() => this.$refs.q.focus());
     },

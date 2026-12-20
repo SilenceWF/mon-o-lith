@@ -61,3 +61,6 @@ require __DIR__.'/screens.php';
 
 // Visitors at the front desk.
 require __DIR__.'/visitors.php';
+
+// Colleagues.
+require __DIR__.'/people.php';
