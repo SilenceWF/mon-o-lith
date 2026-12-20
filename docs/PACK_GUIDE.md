@@ -58,6 +58,7 @@ name: { el: "Ποιότητα", en: "Quality" }
 | `locales` | ✓ | Interface languages offered, e.g. `[el, en]`. |
 | `default_locale` | | Defaults to the first of `locales`. |
 | `timezone` | | Defaults to `Europe/Athens`. Times are stored in UTC and shown (and recurring bookings computed) in this timezone. |
+| `location` | | `latitude` and `longitude` of the company, e.g. `{ latitude: 37.98, longitude: 23.73 }`. Used only to follow the real sunrise and sunset in the illustrated home header (Pastel and Cartoon). Defaults to the place of the timezone. |
 | `branding.logo` | | Path inside the pack (SVG preferred, or PNG). Shown on the glass header in the light theme. |
 | `branding.logo_dark` | | Logo for the dark theme. A wordmark that reads on light glass often vanishes on dark glass; without this, `logo` is used in both. |
 | `branding.favicon` | | ICO, PNG or SVG. Defaults to the logo. |

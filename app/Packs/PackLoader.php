@@ -293,6 +293,7 @@ class PackLoader
         $this->settings->set('locales', array_values($m['locales'] ?? ['el', 'en']));
         $this->settings->set('default_locale', $m['default_locale'] ?? ($m['locales'][0] ?? 'el'));
         $this->settings->set('timezone', $m['timezone'] ?? 'Europe/Athens');
+        $this->settings->set('location', isset($m['location']['latitude'], $m['location']['longitude']) ? ['latitude' => (float) $m['location']['latitude'], 'longitude' => (float) $m['location']['longitude']] : null);
         $this->settings->set('branding', array_filter($files + [
             'font' => $m['branding']['font'] ?? 'commissioner',
             'colors' => self::normaliseColors((array) ($m['branding']['colors'] ?? [])),
@@ -346,6 +347,14 @@ class PackLoader
         }
         if (isset($m['slug']) && ! preg_match('/^[a-z0-9][a-z0-9_-]*$/', (string) $m['slug'])) {
             $this->errors[] = "pack.yaml: 'slug' may contain only lowercase letters, digits, '-' and '_'.";
+        }
+        if (isset($m['location'])) {
+            $place = (array) $m['location'];
+            foreach (['latitude' => 90, 'longitude' => 180] as $axis => $limit) {
+                if (! isset($place[$axis]) || ! is_numeric($place[$axis]) || abs((float) $place[$axis]) > $limit) {
+                    $this->errors[] = "pack.yaml: location.$axis must be a number from -$limit to $limit (the illustrated home header follows the sun there).";
+                }
+            }
         }
         foreach (self::normaliseColors((array) data_get($m, 'branding.colors', [])) as $theme => $colors) {
             foreach ($colors as $name => $hex) {

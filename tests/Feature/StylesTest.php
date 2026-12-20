@@ -111,20 +111,22 @@ class StylesTest extends TestCase
         }
     }
 
-    public function test_the_home_greeting_carries_the_illustrated_header_for_pastel_to_show(): void
+    public function test_the_home_greeting_carries_the_illustrated_headers_for_pastel_and_cartoon_to_show(): void
     {
-        $this->travelTo(Carbon::parse('2026-12-14 17:30:00', 'UTC')); // 19:30 in Athens
+        $this->travelTo(Carbon::parse('2026-12-14 14:30:00', 'UTC')); // 16:30 in Athens: the sun sets at 17:20, so the picture is already evening
         $user = $this->makeUser(['employee'], ['locale' => 'en']);
 
         $html = $this->actingAs($user)->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('class="home-hero', $html);
-        $this->assertStringContainsString('data-part="evening"', $html, 'the scene starts at the hour it is');
-        $this->assertStringContainsString('class="dusk"', $html);
-        $this->assertSame(4, substr_count($html, 'aria-pressed') >= 4 ? 4 : 0, 'four buttons to look at the other hours');
-        foreach (['Morning', 'Afternoon', 'Evening', 'Night'] as $hour) {
-            $this->assertStringContainsString('aria-label="'.$hour.'"', $html);
+        $this->assertStringContainsString('data-part="evening"', $html, 'the picture follows the sun');
+        $this->assertStringContainsString('Good afternoon', $html, 'the greeting follows the clock');
+        $this->assertStringContainsString('class="dusk"', $html, 'the Pastel landscape');
+        $this->assertStringContainsString('class="skyline"', $html, 'the Cartoon skyline');
+        foreach (['Follow the sun', 'Morning', 'Afternoon', 'Evening', 'Night'] as $label) {
+            $this->assertStringContainsString('aria-label="'.$label.'"', $html);
         }
+        $this->assertSame(5, substr_count($html, 'wire:click="setScene('), 'the sun, and four hours to look at');
         $this->assertStringContainsString('aria-hidden="true"', $html);
     }
 }

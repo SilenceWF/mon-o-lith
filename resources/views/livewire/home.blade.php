@@ -1,7 +1,7 @@
 <div>
-    {{-- The greeting. In the Pastel style it sits on an illustrated landscape that follows the time of day (and can be changed). --}}
-    <section class="home-hero pb-2" data-part="{{ $part }}" x-data="{ part: '{{ $part }}' }" :data-part="part">
-        <div class="hero-art" aria-hidden="true">@include('partials.dusk-hills')</div>
+    {{-- The greeting. In Pastel and Cartoon it sits on an illustrated scene that follows the sun (or the scene the person picked, which the Hub remembers). --}}
+    <section class="home-hero pb-2" data-part="{{ $picture }}" wire:poll.visible.300s>
+        <div class="hero-art" aria-hidden="true">@include('partials.dusk-hills')@include('partials.skyline')</div>
         <div class="hero-copy">
             <p class="eyebrow">{{ now(setting('timezone', config('app.timezone')))->locale(app()->getLocale())->isoFormat('dddd D MMMM') }}</p>
             <h1 class="mt-1 text-3xl sm:text-5xl">
@@ -14,8 +14,8 @@
             <p class="lead mt-2 max-w-xl">{{ $user ? __('ui.home.lead') : __('ui.home.lead_guest') }}</p>
         </div>
         <div class="hero-scenes" role="group" aria-label="{{ __('ui.home.scene.label') }}">
-            @foreach (['morning' => 'bx-coffee', 'afternoon' => 'bxs-sun', 'evening' => 'bx-landscape', 'night' => 'bxs-moon'] as $key => $icon)
-                <button type="button" @click="part = '{{ $key }}'" :aria-pressed="part === '{{ $key }}' ? 'true' : 'false'" aria-label="{{ __('ui.home.scene.'.$key) }}" title="{{ __('ui.home.scene.'.$key) }}">{!! icon_svg($icon, 'size-[18px]') !!}</button>
+            @foreach (['auto' => 'bx-time-five', 'morning' => 'bx-coffee', 'afternoon' => 'bxs-sun', 'evening' => 'bx-landscape', 'night' => 'bxs-moon'] as $key => $icon)
+                <button type="button" wire:click="setScene('{{ $key }}')" aria-pressed="{{ $this->scene === $key ? 'true' : 'false' }}" aria-label="{{ __('ui.home.scene.'.$key) }}" title="{{ __('ui.home.scene.'.$key) }}">{!! icon_svg($icon, 'size-[18px]') !!}</button>
             @endforeach
         </div>
     </section>
