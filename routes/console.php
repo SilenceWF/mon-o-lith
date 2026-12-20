@@ -13,3 +13,6 @@ Schedule::command('reminders:dispatch')->everyMinute()->withoutOverlapping(5);
 
 // Equipment and vehicles: remind the people who still have something that was due back.
 Schedule::command('assets:remind-overdue')->everyFifteenMinutes()->withoutOverlapping(10);
+
+// Boards: forget deleted items that every browser has had time to hear about.
+Schedule::command('boards:prune')->dailyAt('03:30')->withoutOverlapping();

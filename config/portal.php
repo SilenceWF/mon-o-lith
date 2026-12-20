@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Assets\AssetsModule;
+use App\Modules\Boards\BoardsModule;
 use App\Modules\Core\CoreModule;
 use App\Modules\Planner\PlannerModule;
 use App\Modules\Rooms\RoomsModule;
@@ -12,6 +13,7 @@ return [
         RoomsModule::class,
         PlannerModule::class,
         AssetsModule::class,
+        BoardsModule::class,
     ],
 
     // Code that unlocks the first-run setup screen. Leave empty to have the Hub create one in storage/app/setup-token.

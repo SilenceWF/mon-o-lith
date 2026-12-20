@@ -25,5 +25,11 @@ return [
         'history' => 'Read the history of who took what',
         'manage' => 'Manage the equipment and vehicles catalogue',
     ],
-    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles'],
+    'boards' => [
+        'view' => 'Open boards shared with them, their departments and everyone',
+        'create' => 'Start personal and department boards',
+        'publish' => 'Start and run boards for the whole company (announcements)',
+        'manage' => "Run any department or company board, whoever started it (never somebody's personal board)",
+    ],
+    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards'],
 ];

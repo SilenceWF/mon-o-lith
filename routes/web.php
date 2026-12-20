@@ -46,3 +46,6 @@ require __DIR__.'/planner.php';
 
 // Equipment and vehicles.
 require __DIR__.'/assets.php';
+
+// Boards (whiteboards).
+require __DIR__.'/boards.php';
