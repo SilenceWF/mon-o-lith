@@ -7,6 +7,7 @@ use App\Mail\GraphTransport;
 use App\Models\Department;
 use App\Models\HubApp;
 use App\Models\Role;
+use App\Models\Screen;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Services\Push\MinishlinkTransport;
@@ -55,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
             'department' => Department::class,
             'role' => Role::class,
             'app' => HubApp::class,
+            'screen' => Screen::class,
         ]);
 
         $modules = $this->app->make(ModuleRegistry::class);

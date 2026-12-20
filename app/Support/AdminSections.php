@@ -16,6 +16,7 @@ class AdminSections
             'roles' => ['route' => 'admin.roles', 'label' => 'admin.nav.roles', 'icon' => 'bx-check-shield', 'permission' => 'roles.manage'],
             'apps' => ['route' => 'admin.apps', 'label' => 'admin.nav.apps', 'icon' => 'bx-grid-alt', 'permission' => 'apps.manage'],
             'entra' => ['route' => 'admin.entra', 'label' => 'admin.nav.entra', 'icon' => 'bx-refresh', 'permission' => 'directory.sync'],
+            'screens' => ['route' => 'admin.screens', 'label' => 'admin.nav.screens', 'icon' => 'bx-tv', 'permission' => 'settings.manage'],
             'settings' => ['route' => 'admin.settings', 'label' => 'admin.nav.settings', 'icon' => 'bx-slider-alt', 'permission' => 'settings.manage'],
             'audit' => ['route' => 'admin.audit', 'label' => 'admin.nav.audit', 'icon' => 'bx-notepad', 'permission' => 'audit.view'],
         ];

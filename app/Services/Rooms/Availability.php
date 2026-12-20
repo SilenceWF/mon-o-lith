@@ -67,6 +67,29 @@ class Availability
     }
 
     /**
+     * The rest of today as busy stretches along a room's opening hours, as percentages of the strip (never reads a title or a person).
+     *
+     * @return array{bars: array<int, array{left: float, width: float, tentative: bool}>, now: float}
+     */
+    public function dayStrip(Room $room): array
+    {
+        $dayStart = Zone::dayStartUtc(Zone::now()->format('Y-m-d'));
+        $open = $room->openMinutes();
+        $span = max(1, $room->closeMinutes() - $open);
+        $bars = collect($this->busy([$room->id], $dayStart, $dayStart->addDay())[$room->id] ?? [])->map(function ($b) use ($open, $span) {
+            $s = Zone::local($b['start']);
+            $e = Zone::local($b['end']);
+            $from = max(0, ($s->hour * 60 + $s->minute - $open) / $span * 100);
+            $to = min(100, (($e->format('H:i') === '00:00' ? 1440 : $e->hour * 60 + $e->minute) - $open) / $span * 100);
+
+            return ['left' => round($from, 2), 'width' => round(max(0, $to - $from), 2), 'tentative' => $b['tentative']];
+        })->filter(fn ($b) => $b['width'] > 0)->values()->all();
+        $now = Zone::now();
+
+        return ['bars' => $bars, 'now' => round(min(100, max(0, ((int) $now->format('G') * 60 + (int) $now->format('i') - $open) / $span * 100)), 2)];
+    }
+
+    /**
      * Free / busy / closed right now, for each room, and until when.
      *
      * @param  Collection<int, Room>  $rooms

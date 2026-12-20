@@ -50,23 +50,11 @@ class Display extends Component
         }
 
         // The rest of today as busy stretches along the opening hours: no titles unless this room allows them.
-        $dayStart = Zone::dayStartUtc(Zone::now()->format('Y-m-d'));
-        $open = $room->openMinutes();
-        $span = max(1, $room->closeMinutes() - $open);
-        $bars = collect($availability->busy([$room->id], $dayStart, $dayStart->addDay())[$room->id] ?? [])->map(function ($b) use ($open, $span) {
-            $s = Zone::local($b['start']);
-            $e = Zone::local($b['end']);
-            $from = max(0, ($s->hour * 60 + $s->minute - $open) / $span * 100);
-            $to = min(100, (($e->format('H:i') === '00:00' ? 1440 : $e->hour * 60 + $e->minute) - $open) / $span * 100);
-
-            return ['left' => round($from, 2), 'width' => round(max(0, $to - $from), 2), 'tentative' => $b['tentative']];
-        })->filter(fn ($b) => $b['width'] > 0)->values()->all();
-
-        $nowMinutes = (int) Zone::now()->format('G') * 60 + (int) Zone::now()->format('i');
+        $strip = $availability->dayStrip($room);
 
         return view('livewire.rooms.display', [
-            'room' => $room, 'status' => $status, 'titles' => $titles, 'current' => $current, 'next' => $next, 'bars' => $bars,
-            'nowPercent' => round(min(100, max(0, ($nowMinutes - $open) / $span * 100)), 2), 'tz' => Zone::tz(),
+            'room' => $room, 'status' => $status, 'titles' => $titles, 'current' => $current, 'next' => $next, 'bars' => $strip['bars'],
+            'nowPercent' => $strip['now'], 'tz' => Zone::tz(),
         ]);
     }
 }

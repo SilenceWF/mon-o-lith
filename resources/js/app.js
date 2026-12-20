@@ -6,6 +6,7 @@ import './appearance.js';
 import './glass.js';
 import { rememberTheme } from './theme.js';
 import { deviceComponent } from './pwa.js';
+import signage from './signage.js';
 
 // Pushed updates are optional (HUB_LIVE=reverb); the code is only fetched when the server asks for it.
 const live = document.querySelector('meta[name="hub-live"]');
@@ -14,6 +15,7 @@ if (live) {
 }
 
 Alpine.data('device', deviceComponent);
+Alpine.data('signage', signage);
 
 Alpine.data('toast', () => ({
     open: false,

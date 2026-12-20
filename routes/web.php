@@ -55,3 +55,6 @@ require __DIR__.'/pwa.php';
 
 // Quick actions in the ⌘K box.
 require __DIR__.'/palette.php';
+
+// Wall displays.
+require __DIR__.'/screens.php';
