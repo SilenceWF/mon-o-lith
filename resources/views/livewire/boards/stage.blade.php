@@ -12,6 +12,11 @@
         'urls' => [
             'changes' => route('boards.changes', $board, false),
             'upload' => route('boards.upload', $board, false),
+            'social' => route('boards.social', $board, false),
+            'comments' => route('boards.comments.store', $board, false),
+            'votes' => route('boards.votes.store', $board, false),
+            'voteSession' => route('boards.votes.session', $board, false),
+            'laser' => route('boards.laser', $board, false),
             'image' => route('boards.image', [$board, 'FILE'], false),
             'back' => route('boards.index', [], false),
         ],
@@ -26,13 +31,15 @@
     <div class="board-viewport" x-ref="viewport" tabindex="0" role="application" aria-label="{{ __('boards.canvas.canvas') }}" aria-describedby="board-keys">
         <div class="board-world" x-ref="world"></div>
         <div class="board-overlay" x-ref="overlay" aria-hidden="true"></div>
+        {{-- Comments pinned to the canvas, dot-vote chips and laser pointers (drawn by resources/js/board/social.js). --}}
+        <div class="board-social" x-ref="social"></div>
     </div>
     <p id="board-keys" class="sr-only">{{ __('boards.canvas.keys_short') }}</p>
     <p class="sr-only" role="status" aria-live="polite" x-text="announce"></p>
 
     {{-- Tools --}}
     <div class="board-tools glass-clear" role="toolbar" aria-orientation="vertical" aria-label="{{ __('boards.canvas.tools') }}">
-        @foreach ([['select', 'bx-pointer', 'V', false], ['hand', 'bx-move', 'H', false], ['sticky', 'bx-note', 'S', true], ['text', 'bx-text', 'T', true], ['shape', 'bx-shape-square', 'R', true], ['arrow', 'bx-right-arrow-alt', 'A', true], ['line', 'bx-vector', 'L', true], ['pen', 'bx-pencil', 'P', true], ['frame', 'bx-selection', 'F', true], ['image', 'bx-image-add', 'I', true]] as [$tool, $icon, $key, $edit])
+        @foreach ([['select', 'bx-pointer', 'V', false], ['hand', 'bx-move', 'H', false], ['comment', 'bx-comment-detail', 'C', false], ['laser', 'bx-bullseye', 'K', false], ['sticky', 'bx-note', 'S', true], ['text', 'bx-text', 'T', true], ['shape', 'bx-shape-square', 'R', true], ['arrow', 'bx-right-arrow-alt', 'A', true], ['line', 'bx-vector', 'L', true], ['pen', 'bx-pencil', 'P', true], ['frame', 'bx-selection', 'F', true], ['image', 'bx-image-add', 'I', true]] as [$tool, $icon, $key, $edit])
             <button type="button" class="tool" @if ($edit) x-show="canEdit" @endif :class="{ 'is-on': tool === '{{ $tool }}' }" :aria-pressed="tool === '{{ $tool }}' ? 'true' : 'false'"
                 aria-keyshortcuts="{{ $key }}" aria-label="{{ __('boards.tools.'.$tool) }}" title="{{ __('boards.tools.'.$tool) }} ({{ $key }})" @click="setTool('{{ $tool }}')">
                 {!! icon_svg($icon, 'size-5') !!}
@@ -53,6 +60,8 @@
             <span class="board-avatar more" x-show="people.length > 5" x-text="'+' + (people.length - 5)"></span>
             <span class="sr-only" x-text="people.map(p => p.name).join(', ')"></span>
         </div>
+        <button type="button" class="board-pill glass-thin" x-show="commentCount > 0" x-cloak @click="nextComment()" :aria-label="i18n.comments_open + ' (' + commentCount + ')'" :title="i18n.comments_open">{!! icon_svg('bx-comment-detail', 'size-4') !!}<span x-text="commentCount"></span></button>
+        <span class="board-pill glass-thin is-vote" x-show="votes.open" x-cloak role="status">{!! icon_svg('bxs-like', 'size-4') !!}<span x-text="i18n.social.votes_left.replace(':left', votes.left).replace(':per', votes.per)"></span></span>
         <span class="board-status glass-thin" :class="'is-' + status" role="status"><span class="dot" aria-hidden="true"></span><span x-text="statusText"></span></span>
         <div class="relative">
             <button type="button" class="tool glass-thin" @click="menuOpen = !menuOpen" :aria-expanded="menuOpen ? 'true' : 'false'" aria-haspopup="menu" aria-label="{{ __('boards.canvas.menu') }}" title="{{ __('boards.canvas.menu') }}">{!! icon_svg('bx-dots-horizontal-rounded', 'size-5') !!}</button>
@@ -63,6 +72,18 @@
                 <button type="button" role="menuitemcheckbox" :aria-checked="minimap ? 'true' : 'false'" @click="toggleMinimap()">{!! icon_svg('bx-map-alt', 'size-4') !!}{{ __('boards.canvas.minimap') }}<span class="ms-auto text-xs font-extrabold" x-text="minimap ? '{{ __('boards.canvas.on') }}' : '{{ __('boards.canvas.off') }}'"></span></button>
                 <button type="button" role="menuitem" @click="cycleSurface(); menuOpen = false">{!! icon_svg('bx-dots-vertical-rounded', 'size-4') !!}{{ __('boards.canvas.surface') }}: <span x-text="surfaceLabel"></span></button>
                 <button type="button" role="menuitem" @click="toggleFullscreen(); menuOpen = false">{!! icon_svg('bx-fullscreen', 'size-4') !!}{{ __('boards.canvas.fullscreen') }}</button>
+                <template x-if="canEdit">
+                    <div role="group" aria-label="{{ __('boards.canvas.vote_start') }}">
+                        <button type="button" role="menuitem" x-show="!votes.open" :aria-expanded="voteMenu ? 'true' : 'false'" @click="voteMenu = !voteMenu">{!! icon_svg('bxs-like', 'size-4') !!}{{ __('boards.canvas.vote_start') }}</button>
+                        <div class="vote-start" x-show="voteMenu && !votes.open" x-cloak>
+                            <label for="vote-per">{{ __('boards.canvas.vote_per') }}</label>
+                            <input id="vote-per" type="number" min="1" max="20" x-model="votePer" class="field">
+                            <button type="button" class="btn-primary btn-sm" @click="startVote(); menuOpen = false">{{ __('boards.canvas.vote_go') }}</button>
+                        </div>
+                        <button type="button" role="menuitem" x-show="votes.open" @click="endVote(); menuOpen = false">{!! icon_svg('bx-stop-circle', 'size-4') !!}{{ __('boards.canvas.vote_end') }}</button>
+                        <button type="button" role="menuitem" x-show="votes.open" @click="clearVotes(); menuOpen = false">{!! icon_svg('bx-eraser', 'size-4') !!}{{ __('boards.canvas.vote_clear') }}</button>
+                    </div>
+                </template>
                 <button type="button" role="menuitem" @click="helpOpen = true; menuOpen = false">{!! icon_svg('bx-help-circle', 'size-4') !!}{{ __('boards.canvas.help') }}</button>
             </div>
         </div>

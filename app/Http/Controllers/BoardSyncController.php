@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Board;
 use App\Services\Boards\BoardAccess;
+use App\Services\Boards\BoardSocial;
 use App\Services\Boards\BoardSync;
 use App\Services\Boards\ImageStore;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class BoardSyncController extends Controller
 {
-    public function __construct(private BoardAccess $access, private BoardSync $sync) {}
+    public function __construct(private BoardAccess $access, private BoardSync $sync, private BoardSocial $social) {}
 
     /** GET: what changed after `since`, who else is here, and what this person may do now. */
     public function changes(Request $request, Board $board): JsonResponse
@@ -31,7 +32,8 @@ class BoardSyncController extends Controller
         $this->sync->markRead($board, $user, $board->rev);
 
         return response()->json(
-            $this->sync->changes($board, (int) $input['since']) + $this->state($board, $level, $board->rev) + ['people' => $this->sync->others($board, $user)]
+            $this->sync->changes($board, (int) $input['since']) + $this->state($board, $level, $board->rev)
+            + ['people' => $this->sync->others($board, $user), 'social' => $this->social->hash($board), 'lasers' => $this->social->lasers($board, $user)]
         );
     }
 

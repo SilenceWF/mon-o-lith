@@ -4,7 +4,7 @@
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
-async function call(url, method, body) {
+export async function call(url, method, body) {
     const res = await fetch(url, {
         method,
         credentials: 'same-origin',

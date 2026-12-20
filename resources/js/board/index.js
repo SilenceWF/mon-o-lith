@@ -10,7 +10,7 @@ export function registerBoard(Alpine) {
             // what the buttons and menus around the canvas show
             tool: 'select', shapeKind: 'rect', shapesOpen: false, sel: null, zoomPct: 100, canUndo: false, canRedo: false, people: [],
             status: 'saved', statusText: '', canEdit: cfg.canEdit && !cfg.archived, snap: true, minimap: false, surface: cfg.surface,
-            menuOpen: false, helpOpen: false, announce: '', empty: false, lost: false, panning: false, fullscreen: false, i18n: cfg.i18n,
+            menuOpen: false, voteMenu: false, votePer: 5, votes: { open: false, left: 0, per: 5 }, commentCount: 0, helpOpen: false, announce: '', empty: false, lost: false, panning: false, fullscreen: false, i18n: cfg.i18n,
 
             get surfaceLabel() {
                 return this.i18n.surfaces?.[this.surface] ?? this.surface;
@@ -21,7 +21,7 @@ export function registerBoard(Alpine) {
                 const elements = JSON.parse(this.$refs.data.textContent || '[]');
                 board = new Board(this, cfg, elements, {
                     stage: this.$root, viewport: this.$refs.viewport, world: this.$refs.world, overlay: this.$refs.overlay,
-                    minimap: this.$refs.minimapCanvas, file: this.$refs.file,
+                    minimap: this.$refs.minimapCanvas, file: this.$refs.file, social: this.$refs.social,
                 });
                 board.start();
                 this.$root.__board = board; // for tests and debugging
@@ -57,6 +57,13 @@ export function registerBoard(Alpine) {
             toggleMinimap: call('toggleMinimap'),
             cycleSurface: call('cycleSurface'),
             toggleFullscreen: call('toggleFullscreen'),
+            nextComment: () => board?.social.next(),
+            startVote() {
+                board?.social.session('open', Number(this.votePer) || 5);
+                this.voteMenu = false;
+            },
+            endVote: () => board?.social.session('close'),
+            clearVotes: () => board?.social.session('clear'),
 
             filePicked(event) {
                 board?.filePicked(event.target.files);

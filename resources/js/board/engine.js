@@ -8,6 +8,7 @@ import {
     GRID, MAX_ZOOM, MIN_SIZE, MIN_ZOOM, SNAP, boundaryPoint, clamp, clone, contains, hits, intersects, resolveLine, simplify, snapTo, uid, union,
 } from './geometry.js';
 import { Renderer, defaultFs } from './render.js';
+import { Social } from './social.js';
 import { Sync } from './sync.js';
 import { exportJson, exportPng } from './exporter.js';
 
@@ -96,6 +97,7 @@ export class Board {
             readonly: () => this.setCanEdit(false),
             rejected: () => this.ui({ announce: this.t.limit }),
         });
+        this.social = new Social(this, cfg, refs.social);
     }
 
     make(tag, cls) {
@@ -139,10 +141,12 @@ export class Board {
         this.setStatus(this.canEdit ? 'saved' : this.cfg.archived ? 'archived' : 'readonly');
         this.bind();
         this.sync.start();
+        this.social.start();
     }
 
     destroy() {
         this.cleanups.forEach((fn) => fn());
+        this.social.destroy();
         this.sync.stop();
         this.persistView();
         cancelAnimationFrame(this.raf.mini);
@@ -165,6 +169,7 @@ export class Board {
         this.on(v, 'pointerleave', () => {
             this.inside = false;
             this.pointerWorld = null;
+            this.social.stopPointing();
         });
         this.on(v, 'wheel', (e) => this.onWheel(e), { passive: false });
         this.on(v, 'dblclick', (e) => this.onDoubleClick(e));
@@ -474,6 +479,8 @@ export class Board {
     }
 
     onPointerDown(e) {
+        // Pins, vote chips and the comment box handle their own clicks.
+        if (e.target.closest?.('.board-social .bpin, .board-social .vchip, .board-social .bpop')) return;
         if (e.pointerType === 'mouse' && e.button > 1) return;
         this.viewport.focus({ preventScroll: true });
         if (this.editing && !e.target.closest('.txt.is-editing')) this.endEdit();
@@ -495,6 +502,17 @@ export class Board {
             this.viewport.setPointerCapture(e.pointerId);
             this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, view0: { ...this.view } };
             this.ui({ panning: true });
+            return;
+        }
+        // Comments and the laser pointer are for everybody who can see the board, not only for those who may edit it.
+        if (this.tool === 'comment') {
+            e.preventDefault();
+            this.social.place(w);
+            return;
+        }
+        if (this.tool === 'laser') {
+            this.viewport.setPointerCapture(e.pointerId);
+            this.social.point(w);
             return;
         }
         this.viewport.setPointerCapture(e.pointerId);
@@ -590,6 +608,7 @@ export class Board {
         if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         const w = this.toWorld(e.clientX, e.clientY);
         if (this.inside || this.drag) this.pointerWorld = w;
+        if (this.tool === 'laser' && (this.inside || this.pointers.size)) this.social.point(w);
         const d = this.drag;
         if (!d) return;
 
@@ -639,6 +658,7 @@ export class Board {
 
     onPointerUp(e, cancelled = false) {
         this.pointers.delete(e.pointerId);
+        if (this.tool === 'laser' && e.pointerType !== 'mouse') this.social.stopPointing(); // a finger lifted: nothing to point with
         try {
             this.viewport.releasePointerCapture(e.pointerId);
         } catch (err) {
@@ -787,6 +807,8 @@ export class Board {
             this.raf.layout = 0;
             this.drawSelection();
             this.drawCursors();
+            this.social.draw();
+            this.social.placePop();
         });
     }
 
@@ -1629,9 +1651,9 @@ export class Board {
         if (key === '?' || key === '/') return this.ui({ helpOpen: true });
         if (key === '[' && this.sel.size) return this.arrange('back');
         if (key === ']' && this.sel.size) return this.arrange('front');
-        const tools = { v: 'select', h: 'hand', s: 'sticky', t: 'text', r: 'shape', o: 'shape', a: 'arrow', l: 'line', p: 'pen', f: 'frame', i: 'image' };
+        const tools = { v: 'select', h: 'hand', s: 'sticky', t: 'text', r: 'shape', o: 'shape', a: 'arrow', l: 'line', p: 'pen', f: 'frame', i: 'image', c: 'comment', k: 'laser' };
         if (tools[key] && !e.shiftKey && !e.altKey) {
-            if (!this.canEdit && !['select', 'hand'].includes(tools[key])) return;
+            if (!this.canEdit && !['select', 'hand', 'comment', 'laser'].includes(tools[key])) return;
             if (key === 'r') this.shapeKind = 'rect';
             if (key === 'o') this.shapeKind = 'ellipse';
             this.setTool(tools[key], true);
@@ -1705,7 +1727,9 @@ export class Board {
     // ── Tools and settings ──────────────────────────────────────────────────────────────────
 
     setTool(tool, fromKey = false) {
-        if (!this.canEdit && !['select', 'hand'].includes(tool)) return this.ui({ announce: this.t.no_edit });
+        if (!this.canEdit && !['select', 'hand', 'comment', 'laser'].includes(tool)) return this.ui({ announce: this.t.no_edit });
+        if (tool !== 'laser') this.social.stopPointing();
+        if (tool !== 'comment' && this.social.draft) this.social.closePop(false);
         if (tool === 'image') {
             this.pickImage();
             return undefined;
@@ -1800,7 +1824,7 @@ export class Board {
     drawCursors() {
         const seen = new Set();
         for (const p of this.people) {
-            if (p.x == null || p.y == null) continue;
+            if (p.x == null || p.y == null || this.social.lasers.has(p.id)) continue; // somebody pointing with the laser is shown by that
             seen.add(p.id);
             let node = this.cursors.get(p.id);
             if (!node) {
@@ -1832,6 +1856,7 @@ export class Board {
     }
 
     applyRemote(d) {
+        this.social.onPoll(d);
         if (d.archived !== undefined) this.cfg.archived = d.archived;
         if (d.canEdit !== undefined && d.canEdit !== this.canEdit) this.setCanEdit(d.canEdit);
         const touched = [];

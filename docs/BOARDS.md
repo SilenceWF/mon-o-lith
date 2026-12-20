@@ -40,6 +40,32 @@ Tools (left): select, move the canvas, sticky note, text, shapes (rectangle, rou
 
 Changes are saved a moment after you make them. Everyone who has the board open gets other people's changes within a couple of seconds (about 1.5 s when somebody else is there, otherwise every 3 s while the tab is visible; no extra service needed) and sees who else is there, with their pointers. If two people change the same item at the same time the last save wins for that item; everything else merges. If the connection drops the board keeps working and saves again when it is back ("Offline, will retry"). If your access is withdrawn while a board is open, it says so and stops.
 
+### Comments
+
+Anyone who can open a board can comment on it, even if they may not change it. Choose the **Comment** tool (`C`) and click where
+the comment belongs: a pin appears with a box to write in (Enter sends, Shift+Enter makes a new line). Others see the pin within
+a couple of seconds, can answer in the same thread, and anyone with the right to edit (or the author) can **Resolve** it:
+the pin goes away, and an answer to a resolved thread reopens it. The number next to the speech bubble at the top is how many
+threads are still open; pressing it jumps to the next one. The board's owner and the person who started a thread are told about
+new comments in the notification bell (and on their phone), at most once every ten minutes per board. Pins stay where they were
+put when the notes around them move. A board's limit is 500 threads and 100 replies per thread. Archived boards are read-only
+and take no new comments.
+
+### Dot voting
+
+People who may edit a board can start a vote from the **⋯** menu: *Dot voting…*, choose how many dots each person gets (1 to 20,
+default 5), **Start**. Every note, text, shape and picture gets a small **+** at its corner: press it to put a dot there (Shift+press,
+or right-click, takes one back). Each person sees how many dots they have left, and everybody sees the totals, not who voted for what.
+**End dot voting** stops it and leaves the totals on the board; **Clear all dots** empties them; starting a new vote starts from
+nothing. Anyone who can see the board can vote.
+
+### Laser pointer
+
+Choose the **Laser pointer** tool (`K`) and move the mouse (or a finger) over the canvas: everybody who has the board open sees a
+glowing dot with your name where you are pointing, a few times a second. Handy when presenting a board in a meeting. Nothing is
+saved: the dot is gone a couple of seconds after you stop, and it works for people who can only read the board too. Others notice
+that somebody started pointing within about a second and a half (the normal refresh), after which it follows smoothly.
+
 ## How it is stored
 
 `boards`, `board_elements` (one row per item, with a revision number; deleted items stay as tombstones until `boards:prune`, scheduled daily, forgets them after 14 days), `board_members`, `board_presence`, `board_reads`. Every save raises the board's revision by one and stamps the items it touched; "what changed" is `rev > N`. Everything the browser sends is checked server-side (`ElementSchema`): unknown fields dropped, numbers clamped, text limited to 4000 characters, colours restricted to the palette or `#rrggbb`. A board holds up to 3000 items and 60 pictures; a save takes at most 300 changes. Creating, renaming, sharing, moving to another audience, archiving and deleting a board go to the audit trail.
