@@ -118,7 +118,9 @@ Livewire.interceptRequest(({ onError }) => {
 
 import './rooms.js';
 import { registerBoard } from './board/index.js';
+import { initSakuga } from './sakuga.js';
 
 registerBoard(Alpine);
+initSakuga();
 
 Livewire.start();

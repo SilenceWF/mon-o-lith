@@ -1,7 +1,10 @@
 @import '@fontsource-variable/manrope/wght.css';
 @import '@fontsource-variable/commissioner/wght.css';
-@import '@fontsource-variable/fredoka/wght.css';
+@import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/nunito/wght.css';
+@import '@fontsource-variable/nunito/wght-italic.css';
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource-variable/source-serif-4/wght.css';
 @import 'tailwindcss';
 @import './board.css';
 @import './styles.css';

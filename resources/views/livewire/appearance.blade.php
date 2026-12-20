@@ -20,6 +20,13 @@
             </div>
         </section>
 
+        @if ($style === 'cartoon')
+            <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3" x-data="{ on: localStorage.getItem('hub.fx') !== '0' }">
+                <span class="font-bold">{{ __('appearance.effects') }}<span class="hint">{{ __('appearance.effects_hint') }}</span></span>
+                <input type="checkbox" class="switch" x-model="on" @change="localStorage.setItem('hub.fx', on ? '1' : '0')">
+            </label>
+        @endif
+
         @if (in_array($style, ['minimal', 'cartoon', 'pastel'], true))
             <p class="rounded-2xl bg-soft/70 p-4 text-sm text-ink/80">{{ __('appearance.own_background') }}</p>
         @else

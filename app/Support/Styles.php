@@ -11,8 +11,10 @@ use App\Models\User;
  *   glass     Liquid Glass: translucent panes over the background (the original look).
  *   clean     Modern clean: crisp white surfaces, hairlines, soft shadows.
  *   minimal   Minimal: flat and quiet, no shadows, a plain background.
- *   cartoon   Cartoonish: bold outlines, hard shadows, a playful background.
- *   pastel    Pastel: soft colours, rounded, gently frosted.
+ *   cartoon   Cartoon: anime style. Indigo outlines and hard lavender shadows on what you press, italic headlines, springy
+ *             controls and drawn impact bursts (resources/js/sakuga.js).
+ *   pastel    Pastel: cream and blush (a plum dusk in the dark theme), a calm serif for headlines, soft layered shadows,
+ *             quietly tinted tiles.
  *
  * The company chooses the default (pack: branding.style); everybody can pick their own in Appearance. The choice is
  * applied as <html data-style="…"> (see resources/css/styles.css).

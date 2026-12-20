@@ -92,8 +92,8 @@ html[data-style='clean'] #stage::after {
     background: color-mix(in srgb, var(--canvas) 90%, transparent);
 }
 
-html[data-style='clean'] .glass-thin.btn:hover,
-html[data-style='clean'] .btn:hover {
+html[data-style='clean'] .glass-thin:is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger):hover,
+html[data-style='clean'] :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger):hover {
     background-color: var(--soft);
 }
 
@@ -156,123 +156,183 @@ html[data-style='minimal'] .dock-link[aria-pressed='true'] {
     box-shadow: none;
 }
 
-/* ── Cartoon ─────────────────────────────────────────────────────────────────────────────── */
+/* ── Cartoon: anime-style ─────────────────────────────────────────────────────────────────────
+   Calm white panels with lavender hairlines; everything you can press has a bold indigo outline and a hard lavender
+   shadow, italic headlines, hot-pink focus. Controls squash and overshoot on a spring and drawn impact bursts pop
+   when you press the big ones (resources/js/sakuga.js; switched off by "reduce motion" and by the person). */
 
 html[data-style='cartoon'] {
-    --app-font: 'Fredoka Variable', 'Commissioner Variable';
-    --canvas: #ffe7a0;
-    --surface: #fffdf2;
-    --soft: #ffeeb8;
-    --ink: #1b1425;
-    --muted: #4a3f5c;
-    --line: #1b1425;
-    --toon-line: #1b1425;
-    --toon-shadow: #1b1425;
-    --toon-w: 2.5px;
-    --glass-shadow: 0 0 0 var(--toon-w) var(--toon-line), 5px 6px 0 var(--toon-w) var(--toon-shadow);
-    --r-glass: 1.4rem;
-    --radius-lg: 0.8rem;
-    --radius-xl: 1rem;
-    --radius-2xl: 1.25rem;
-    --radius-3xl: 1.6rem;
+    --app-font: 'Inter Variable', 'Commissioner Variable';
+    --display-font: 'Nunito Variable', 'Inter Variable', 'Commissioner Variable';
+    --canvas: #faf9ff;
+    --surface: #ffffff;
+    --soft: #f1f0fb;
+    --ink: #1d1a4a;
+    --muted: #5f5990;
+    --line: #dcdaf0;
+    --toon-line: #1d1a4a;
+    --toon-shadow: #c9c5f5;
+    --toon-w: 3px;
+    --sk-pink: #ff5fa8;
+    --glass-shadow: 0 0 0 1.5px var(--line);
+    --r-glass: 1.15rem;
+    --radius-lg: 0.6rem;
+    --radius-xl: 0.8rem;
+    --radius-2xl: 1.1rem;
+    --radius-3xl: 1.4rem;
 }
 
 html[data-theme='dark'][data-style='cartoon'] {
-    --canvas: #261a45;
-    --surface: #36275f;
-    --soft: #43326f;
-    --ink: #fff3d1;
-    --muted: #d6c6ee;
-    --line: #fff3d1;
-    --toon-line: #fff3d1;
-    --toon-shadow: #0c0618;
+    --canvas: #14112c;
+    --surface: #1e1a46;
+    --soft: #2a255b;
+    --ink: #f2f0ff;
+    --muted: #bdb7ea;
+    --line: #3b3680;
+    --toon-line: #d8d4ff;
+    --toon-shadow: #07051a;
+    --sk-pink: #ff7fba;
 }
 
-html[data-style='cartoon'] body {
-    font-weight: 500;
+html[data-style='cartoon'] :focus-visible {
+    outline-color: var(--sk-pink);
+    outline-offset: 3px;
 }
 
 html[data-style='cartoon'] #stage {
     background-color: var(--canvas);
-    background-image:
-        radial-gradient(circle, rgb(27 20 37 / 0.14) 2.2px, transparent 2.8px),
-        radial-gradient(46% 42% at 92% 4%, #ffc4e1 0, transparent 70%),
-        radial-gradient(48% 44% at 2% 98%, #b7ecff 0, transparent 70%);
-    background-size: 26px 26px, auto, auto;
+    background-image: radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, #8f86ff 14%, transparent), transparent 70%);
 }
 
 html[data-theme='dark'][data-style='cartoon'] #stage {
-    background-image:
-        radial-gradient(circle, rgb(255 243 209 / 0.12) 2.2px, transparent 2.8px),
-        radial-gradient(46% 42% at 92% 4%, #5b2a78 0, transparent 70%),
-        radial-gradient(48% 44% at 2% 98%, #1f4a6b 0, transparent 70%);
+    background-image: radial-gradient(60% 50% at 0% 100%, rgb(110 96 255 / 0.18), transparent 70%);
 }
 
-html[data-style='cartoon'] #stage::before,
+html[data-style='cartoon'] #stage::before {
+    /* a halftone screentone fading out from the top right corner, like a manga panel */
+    content: '';
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: min(60vw, 900px);
+    height: min(55vh, 520px);
+    background: radial-gradient(circle, rgb(120 104 255 / 0.22) 1.6px, transparent 2.2px) 0 0 / 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 70%);
+    mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 70%);
+    filter: none;
+    animation: none;
+}
+
 html[data-style='cartoon'] #stage::after {
     display: none;
 }
 
-html[data-style='cartoon'] :is(h1, h2, h3, h4) {
-    font-weight: 700;
+html[data-style='cartoon'] :is(h1, h2) {
+    font-family: var(--display-font);
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+html[data-style='cartoon'] :is(h3, h4) {
+    font-weight: 800;
     letter-spacing: -0.01em;
 }
 
-html[data-style='cartoon'] .btn,
+/* Things you press or type into: indigo outline, hard lavender shadow. */
+html[data-style='cartoon'] :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger),
 html[data-style='cartoon'] .chip,
-html[data-style='cartoon'] .tag,
-html[data-style='cartoon'] .field,
-html[data-style='cartoon'] .icon-btn.has-ring {
-    border: 2px solid var(--toon-line);
+html[data-style='cartoon'] .tag {
+    border: var(--toon-w) solid var(--toon-line);
     font-weight: 700;
 }
 
-html[data-style='cartoon'] .btn {
-    border-width: var(--toon-w);
-    box-shadow: 3px 3px 0 var(--toon-shadow);
+html[data-style='cartoon'] .chip,
+html[data-style='cartoon'] .tag {
+    border-width: 2px;
+}
+
+html[data-style='cartoon'] :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger) {
+    border-radius: 0.85rem;
+    box-shadow: 3px 4px 0 var(--toon-shadow);
     transition:
-        transform 0.12s,
-        box-shadow 0.12s,
+        translate 0.14s cubic-bezier(0.3, 1.6, 0.5, 1),
+        box-shadow 0.14s,
         background-color 0.12s;
 }
 
-html[data-style='cartoon'] .btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--toon-shadow);
+html[data-style='cartoon'] :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger):hover:not(:disabled) {
+    translate: -1px -2px;
+    box-shadow: 4px 6px 0 var(--toon-shadow);
 }
 
-html[data-style='cartoon'] .btn:active:not(:disabled) {
-    transform: translate(2px, 2px);
+html[data-style='cartoon'] :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger):active:not(:disabled) {
+    translate: 2px 3px;
     box-shadow: 0 0 0 var(--toon-shadow);
 }
 
+html[data-style='cartoon'] .btn-primary {
+    border-color: var(--toon-line);
+    box-shadow: 3px 4px 0 var(--toon-line);
+}
+
+html[data-style='cartoon'] .btn-primary:hover:not(:disabled) {
+    box-shadow: 4px 6px 0 var(--toon-line);
+}
+
+html[data-style='cartoon'] .btn-ghost {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+html[data-style='cartoon'] .btn-ghost:hover:not(:disabled) {
+    border-color: var(--toon-line);
+    box-shadow: 3px 4px 0 var(--toon-shadow);
+}
+
 html[data-style='cartoon'] .chip {
-    box-shadow: 2px 2px 0 var(--toon-shadow);
+    box-shadow: 2px 3px 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .tag {
+    background: var(--surface);
 }
 
 html[data-style='cartoon'] .field {
-    border-width: var(--toon-w);
-    box-shadow: 3px 3px 0 var(--toon-shadow);
+    border: var(--toon-w) solid var(--toon-line);
+    border-radius: 0.85rem;
+    box-shadow: 3px 4px 0 var(--toon-shadow);
+    font-weight: 600;
 }
 
 html[data-style='cartoon'] .field:focus {
-    border-color: var(--toon-line);
+    border-color: var(--sk-pink);
 }
 
-html[data-style='cartoon'] .btn-primary,
-html[data-style='cartoon'] .btn-dark {
-    border-color: var(--toon-line);
+html[data-style='cartoon'] .icon-btn:hover {
+    background: var(--soft);
+    outline: 2px solid var(--toon-line);
+}
+
+/* The floating things (top bar, menus, sheets, the rail, the phone tab bar) are drawn like the demo controls. */
+html[data-style='cartoon'] :is(.glass-strong, .dock-panel, .tabbar) {
+    box-shadow: 0 0 0 var(--toon-w) var(--toon-line), 6px 7px 0 var(--toon-w) var(--toon-shadow);
 }
 
 html[data-style='cartoon'] :is(.tile, .card-click) {
+    box-shadow: 0 0 0 2.5px var(--toon-line), 5px 6px 0 2.5px var(--toon-shadow);
     transition:
-        transform 0.15s,
-        box-shadow 0.15s;
+        translate 0.16s cubic-bezier(0.3, 1.6, 0.5, 1),
+        box-shadow 0.16s;
 }
 
 html[data-style='cartoon'] :is(.tile, .card-click):hover {
-    transform: translate(-2px, -3px) rotate(-0.6deg);
-    box-shadow: 0 0 0 var(--toon-w) var(--toon-line), 8px 9px 0 var(--toon-w) var(--toon-shadow);
+    translate: -2px -3px;
+    box-shadow: 0 0 0 2.5px var(--toon-line), 8px 10px 0 2.5px var(--toon-shadow);
+}
+
+html[data-style='cartoon'] :is(.tile, .card-click):active {
+    translate: 3px 4px;
+    box-shadow: 0 0 0 2.5px var(--toon-line), 1px 1px 0 2.5px var(--toon-shadow);
 }
 
 html[data-style='cartoon'] .avatar {
@@ -283,69 +343,141 @@ html[data-style='cartoon'] .dock-link[aria-current='page'],
 html[data-style='cartoon'] .dock-link[aria-pressed='true'],
 html[data-style='cartoon'] .tabbar .tab[aria-current='page'] {
     border: 2px solid var(--toon-line);
-    box-shadow: 2px 2px 0 var(--toon-shadow);
+    box-shadow: 2px 3px 0 var(--toon-line);
 }
 
 html[data-style='cartoon'] .bel-sticky {
-    border: 2px solid var(--toon-line);
+    border: 2.5px solid var(--toon-line);
     box-shadow: 4px 5px 0 var(--toon-shadow);
 }
 
 html[data-style='cartoon'] .board-stage {
-    border: var(--toon-w) solid var(--toon-line);
+    border: 2px solid var(--line);
 }
 
-html[data-style='cartoon'] .tool {
-    border-radius: 0.9rem;
+/* what pressing leaves behind (resources/js/sakuga.js adds these for a moment) */
+#sakuga-fx {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
 }
 
-/* ── Pastel ──────────────────────────────────────────────────────────────────────────────── */
+#sakuga-fx .burst {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    margin: -75px 0 0 -75px;
+    color: var(--toon-line);
+}
+
+#sakuga-fx .burst svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+#sakuga-fx .sfx {
+    position: absolute;
+    translate: -50% -50%;
+    font: italic 900 1.9rem/1 var(--display-font, 'Nunito Variable', sans-serif);
+    letter-spacing: 0.02em;
+    color: var(--sk-pink, #ff5fa8);
+    -webkit-text-stroke: 4px var(--toon-line, #1d1a4a);
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 var(--toon-line, #1d1a4a);
+    white-space: nowrap;
+}
+
+/* ── Pastel: soft and warm ────────────────────────────────────────────────────────────────────
+   Cream and blush with a calm serif for headlines, translucent warm panels with layered, very soft shadows and a touch of
+   grain; in the dark theme a plum dusk. Tiles are tinted in quiet colours. The company's accent stays on buttons. */
 
 html[data-style='pastel'] {
-    --app-font: 'Nunito Variable', 'Commissioner Variable';
-    --canvas: #fdf2f8;
-    --surface: #ffffff;
-    --soft: #fbe8f2;
-    --ink: #2f1d36;
-    --muted: #725c7c;
-    --line: #f0d3e3;
-    --glass-opacity: 68%;
-    --lg-sat: 135%;
-    --lg-bright: 1.02;
-    --lg-sheen-a: rgb(255 255 255 / 0.55);
-    --lg-sheen-b: rgb(255 255 255 / 0.2);
-    --lg-rim-low: rgb(255 255 255 / 0.5);
-    --lg-glow: rgb(255 255 255 / 0.7);
-    --lg-arc: 0.3;
-    --glass-rim: rgb(255 255 255 / 0.95);
-    --glass-edge: rgb(255 255 255 / 0.85);
-    --glass-shadow: 0 16px 36px -18px rgb(200 100 165 / 0.42), 0 2px 8px rgb(200 100 165 / 0.1);
-    --r-glass: 1.75rem;
+    --app-font: 'Inter Variable', 'Commissioner Variable';
+    --display-font: 'Instrument Serif', 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+    --canvas: #f8ece7;
+    --surface: #fffaf7;
+    --soft: #f6e6df;
+    --ink: #34202a;
+    --muted: #6f525e;
+    --line: #ecd5d3;
+    --glass-opacity: 78%;
+    --glass-blur: 16px;
+    --lg-sat: 120%;
+    --lg-bright: 1;
+    --lg-sheen-a: transparent;
+    --lg-sheen-b: transparent;
+    --lg-rim-low: transparent;
+    --lg-glow: transparent;
+    --lg-arc: 0;
+    --glass-rim: rgb(255 255 255 / 0.85);
+    --glass-edge: rgb(140 60 80 / 0.12);
+    --glass-shadow: 0 1px 2px rgb(120 40 60 / 0.05), 0 8px 24px -6px rgb(120 40 60 / 0.09), 0 24px 48px -24px rgb(120 40 60 / 0.12);
+    --r-glass: 1.5rem;
     --radius-lg: 0.8rem;
     --radius-xl: 1.05rem;
-    --radius-2xl: 1.45rem;
-    --radius-3xl: 1.95rem;
+    --radius-2xl: 1.35rem;
+    --radius-3xl: 1.75rem;
+    --tint-1: #e0e7f0;
+    --tint-2: #f7dede;
+    --tint-3: #dde8da;
+    --tint-4: #f7e5d3;
 }
 
 html[data-theme='dark'][data-style='pastel'] {
-    --canvas: #1d1526;
-    --surface: #2a2035;
-    --soft: #352a42;
-    --ink: #fbeaf4;
-    --muted: #d3bddd;
-    --line: #4b3a5c;
-    --glass-opacity: 62%;
-    --lg-sheen-a: rgb(255 255 255 / 0.12);
-    --lg-sheen-b: rgb(255 255 255 / 0.04);
-    --lg-rim-low: rgb(255 255 255 / 0.08);
-    --lg-glow: rgb(255 200 240 / 0.12);
-    --glass-rim: rgb(255 255 255 / 0.2);
-    --glass-edge: rgb(255 255 255 / 0.12);
-    --glass-shadow: 0 16px 36px -18px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.3);
+    --canvas: #150c1e;
+    --surface: #22152f;
+    --soft: #2d1f3d;
+    --ink: #f6edff;
+    --muted: #cdb9e0;
+    --line: #3a2c4d;
+    --glass-opacity: 52%;
+    --glass-blur: 20px;
+    --lg-sat: 135%;
+    --lg-sheen-a: rgb(255 255 255 / 0.07);
+    --lg-sheen-b: transparent;
+    --glass-rim: rgb(255 255 255 / 0.14);
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.6);
+    --tint-1: rgb(104 120 230 / 0.26);
+    --tint-2: rgb(214 100 160 / 0.22);
+    --tint-3: rgb(100 190 150 / 0.2);
+    --tint-4: rgb(230 160 110 / 0.2);
+}
+
+html[data-style='pastel'] #stage {
+    background-color: #f3e6e0;
+    background-image:
+        radial-gradient(1200px 700px at 8% -10%, #fff3ea 0%, transparent 60%),
+        radial-gradient(900px 600px at 100% 0%, #f6d6dd 0%, transparent 55%),
+        radial-gradient(900px 700px at 60% 120%, #f2dbe6 0%, transparent 60%);
+}
+
+html[data-theme='dark'][data-style='pastel'] #stage {
+    /* a plum dusk: violet high up, a warm glow on the horizon */
+    background-color: #1a1030;
+    background-image:
+        radial-gradient(900px 620px at 12% -8%, rgb(150 90 230 / 0.5) 0%, transparent 62%),
+        radial-gradient(800px 600px at 96% 6%, rgb(235 100 170 / 0.3) 0%, transparent 58%),
+        radial-gradient(1200px 520px at 55% 118%, rgb(255 150 120 / 0.32) 0%, transparent 66%),
+        linear-gradient(180deg, #2a1d52 0%, #1a1030 62%, #241236 100%);
+}
+
+html[data-style='pastel'] #stage::after {
+    /* a little grain, so large soft areas do not look flat */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.25  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-color: transparent;
+    opacity: 0.07;
+}
+
+html[data-theme='dark'][data-style='pastel'] #stage::after {
+    opacity: 0.06;
+    filter: invert(1);
 }
 
 html[data-style='pastel'] .glass::before {
-    /* soft frost: no lens (it is a Chromium-only effect and too hard-edged for this style) */
     -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
     backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
 }
@@ -354,39 +486,71 @@ html[data-style='pastel'] :is(.glass, .glass-strong, .glass-tint) {
     border-radius: var(--r-glass);
 }
 
-html[data-style='pastel'] .btn {
+html[data-style='pastel'] :is(h1, h2, h3, h4):not(.eyebrow, .dock-group-title) {
+    font-family: var(--display-font);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+}
+
+/* the serif runs small for its size: lift everything below the page title a little */
+html[data-style='pastel'] :is(h2, h3, h4):not(.eyebrow, .dock-group-title) {
+    zoom: 1.2;
+}
+
+html[data-style='pastel'] :is(.btn, .btn-primary, .btn-dark, .btn-ghost, .btn-danger) {
     border-radius: 999px;
 }
 
-html[data-style='pastel'] #stage {
-    /* its own background: soft colour fields that drift slowly */
-    background-color: #fdf2f8;
-    background-image:
-        radial-gradient(55% 50% at 8% 6%, #ffcfe5, transparent 66%),
-        radial-gradient(50% 55% at 94% 8%, #d8cbff, transparent 66%),
-        radial-gradient(60% 55% at 84% 96%, #bfeedd, transparent 66%),
-        radial-gradient(50% 52% at 4% 92%, #ffe0c4, transparent 66%);
+html[data-style='pastel'] .btn-primary {
+    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 75%, transparent);
 }
 
-html[data-theme='dark'][data-style='pastel'] #stage {
-    background-color: #1d1526;
-    background-image:
-        radial-gradient(55% 50% at 8% 6%, #5c2b5b, transparent 66%),
-        radial-gradient(50% 55% at 94% 8%, #3a3270, transparent 66%),
-        radial-gradient(60% 55% at 84% 96%, #1d5750, transparent 66%),
-        radial-gradient(50% 52% at 4% 92%, #5e3b42, transparent 66%);
+/* launcher tiles and the home page widgets: quiet pastel colours, one after another */
+html[data-style='pastel'] .tile:nth-child(4n + 1) {
+    --lg-fill: color-mix(in srgb, var(--tint-1) 90%, transparent);
 }
 
-html[data-style='pastel'] #stage::after {
-    background: transparent;
+html[data-style='pastel'] .tile:nth-child(4n + 2) {
+    --lg-fill: color-mix(in srgb, var(--tint-2) 90%, transparent);
 }
 
-html[data-style='pastel'] :is(h1, h2, h3, h4) {
-    font-weight: 800;
+html[data-style='pastel'] .tile:nth-child(4n + 3) {
+    --lg-fill: color-mix(in srgb, var(--tint-3) 90%, transparent);
+}
+
+html[data-style='pastel'] .tile:nth-child(4n) {
+    --lg-fill: color-mix(in srgb, var(--tint-4) 90%, transparent);
 }
 
 html[data-style='pastel'] :is(.tile, .card-click):hover {
-    box-shadow: 0 22px 40px -18px rgb(200 100 165 / 0.5), 0 2px 8px rgb(200 100 165 / 0.12);
+    box-shadow: 0 2px 4px rgb(120 40 60 / 0.06), 0 18px 40px -8px rgb(120 40 60 / 0.18);
+}
+
+html[data-theme='dark'][data-style='pastel'] :is(.tile, .card-click):hover {
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7), 0 0 40px -10px rgb(201 155 255 / 0.35);
+}
+
+/* the rail: the current page is a warm tinted pill with a solid icon chip, not a solid block */
+html[data-style='pastel'] .dock-link[aria-current='page'],
+html[data-style='pastel'] .dock-link[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--brand) 18%, transparent);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent);
+}
+
+html[data-style='pastel'] .dock-link[aria-current='page'] .dock-icon > *,
+html[data-style='pastel'] .dock-link[aria-pressed='true'] .dock-icon > * {
+    padding: 0.5rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.8rem;
+    background: var(--brand);
+    color: var(--on-brand);
+}
+
+html[data-style='pastel'] .tabbar .tab[aria-current='page'] {
+    background: color-mix(in srgb, var(--brand) 20%, transparent);
+    color: var(--ink);
 }
 
 /* ── The cards in the Appearance panel (they show each style whichever one is on) ───────────── */
@@ -490,38 +654,34 @@ html[data-style='pastel'] :is(.tile, .card-click):hover {
 }
 
 .sp[data-preview='cartoon'] {
-    --p-ink: #1b1425;
-    --p-panel: #fffdf2;
-    --p-acc: #ff8fb8;
-    background: radial-gradient(circle, rgb(27 20 37 / 0.16) 1.4px, transparent 1.8px) 0 0 / 12px 12px, #ffe7a0;
+    --p-ink: #1d1a4a;
+    --p-acc: #ff5fa8;
+    background: radial-gradient(circle, rgb(120 104 255 / 0.25) 1.3px, transparent 1.8px) 100% 0 / 10px 10px, #faf9ff;
 }
 
 .sp[data-preview='cartoon'] i {
     border-radius: 0.8rem;
-    box-shadow: 0 0 0 2px #1b1425, 3px 4px 0 2px #1b1425;
+    box-shadow: 0 0 0 2.5px #1d1a4a, 4px 5px 0 2.5px #c9c5f5;
 }
 
 .sp[data-preview='cartoon'] b {
-    border: 2px solid #1b1425;
-    box-shadow: 2px 2px 0 #1b1425;
+    border: 2px solid #1d1a4a;
+    box-shadow: 2px 3px 0 #1d1a4a;
 }
 
 .sp[data-preview='pastel'] {
-    background: radial-gradient(60% 80% at 8% 0%, #ffd3e8, transparent 70%), radial-gradient(60% 80% at 100% 10%, #dccfff, transparent 70%), radial-gradient(60% 80% at 80% 100%, #c9f2e3, transparent 70%), #fdf2f8;
+    --p-ink: #3d2630;
+    --p-acc: #d98ba3;
+    background: radial-gradient(60% 90% at 5% 0%, #fff3ea, transparent 70%), radial-gradient(60% 90% at 100% 0%, #f6d6dd, transparent 70%), #f5e7e2;
 }
 
 .sp[data-preview='pastel'] i {
     border-radius: 1.1rem;
-    background: rgb(255 255 255 / 0.75);
-    box-shadow: 0 10px 18px -10px rgb(200 100 165 / 0.5);
+    background: #fffaf7;
+    box-shadow: 0 1px 2px rgb(120 40 60 / 0.08), 0 10px 18px -8px rgb(120 40 60 / 0.25);
 }
 
 .sp[data-preview='pastel'] b {
     width: 3.2rem;
     border-radius: 99px;
-    background: #f29bc4;
-}
-
-html[data-theme='dark'] .style-card .sp {
-    filter: none;
 }
