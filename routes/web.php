@@ -49,3 +49,6 @@ require __DIR__.'/assets.php';
 
 // Boards (whiteboards).
 require __DIR__.'/boards.php';
+
+// Installable app and push notifications.
+require __DIR__.'/pwa.php';

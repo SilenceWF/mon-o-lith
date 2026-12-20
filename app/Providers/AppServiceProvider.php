@@ -9,6 +9,8 @@ use App\Models\HubApp;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
+use App\Services\Push\MinishlinkTransport;
+use App\Services\Push\PushTransport;
 use App\Support\Settings;
 use App\Support\Urls;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -26,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Settings::class);
+        $this->app->bind(PushTransport::class, MinishlinkTransport::class);
 
         // Modules are listed in config/portal.php. Registering one adds its permissions to the catalogue.
         $this->app->singleton(ModuleRegistry::class, function () {

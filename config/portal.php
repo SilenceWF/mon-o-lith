@@ -37,6 +37,16 @@ return [
         ],
     ],
 
+    // Notifications on phones and desktops (Web Push). Needs HTTPS and the browsers' own push services (Google, Apple, Mozilla,
+    // Microsoft) to be reachable from the server; without them the bell still works. The hosts listed are the only addresses
+    // a device may register: add your own only if you run a push gateway.
+    'push' => [
+        'enabled' => (bool) env('PUSH_ENABLED', true),
+        'vapid_public' => env('PUSH_VAPID_PUBLIC'),
+        'vapid_private' => env('PUSH_VAPID_PRIVATE'),
+        'hosts' => array_filter(array_map('trim', explode(',', (string) env('PUSH_HOSTS', 'googleapis.com,push.apple.com,push.services.mozilla.com,notify.windows.com,push.microsoft.com,google.com')))),
+    ],
+
     // Boards: how often an open board asks for other people's changes (seconds; it asks faster while somebody else is there).
     'boards' => [
         'poll_seconds' => (int) env('BOARDS_POLL_SECONDS', 3),

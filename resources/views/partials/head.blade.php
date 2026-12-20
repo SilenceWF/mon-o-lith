@@ -6,10 +6,24 @@
 <title>{{ isset($title) ? $title.' · ' : '' }}{{ setting('company.hub_name') ? loc(setting('company.hub_name')) : setting('company.name', config('app.product')) }}</title>
 @include('partials.theme-boot')
 @if ($favicon = app(\App\Support\Favicon::class)->urlOrLogo())<link rel="icon" href="{{ $favicon }}">@endif
+{{-- Installable app: the manifest and the home-screen icons are drawn from the company's colour (see App\Support\PwaIcon). --}}
+@php $pwaVersion = app(\App\Support\PwaIcon::class)->version(); @endphp
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<link rel="apple-touch-icon" href="{{ route('pwa.icon', ['name' => 'apple-touch-icon', 'size' => 180]) }}?v={{ $pwaVersion }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+@auth
+    @php $push = app(\App\Services\Push\Push::class); @endphp
+    @if ($push->available())<meta name="hub-push" content="{{ json_encode(['key' => $push->publicKey()]) }}">@endif
+@endauth
 @if ($live = live_client())<meta name="hub-live" content='@json($live)'>@endif
 @livewireStyles
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @include('partials.brand')
+@php
+    $i18n = ['saved' => __('ui.saved'), 'error' => __('ui.not_saved'), 'pushOn' => __('ui.device.enabled'), 'pushOff' => __('ui.device.disabled'), 'pushFailed' => __('ui.device.failed'), 'pushTest' => __('ui.device.test_sent')];
+@endphp
 <script>
-    window.__i18n = @json(['saved' => __('ui.saved'), 'error' => __('ui.not_saved')]);
+    window.__i18n = @json($i18n);
 </script>
