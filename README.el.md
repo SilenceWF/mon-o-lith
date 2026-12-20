@@ -182,6 +182,21 @@ MICROSOFT_TENANT_ID=<Directory (tenant) ID>
 
 Κρατήστε αντίγραφο της βάσης **και** του `storage/app/` μαζί. Το `audit_logs` δεν μπορεί να αλλάξει ή να διαγραφεί (triggers βάσης) και το `php artisan audit:verify` εντοπίζει παραποίηση.
 
+## Ενημέρωση ενός υπάρχοντος Hub
+
+```bash
+git pull
+composer install
+npm install && npm run build
+php artisan migrate
+php artisan hub:sync-roles
+php artisan optimize:clear
+```
+
+Μην παραλείπετε το `composer install`: οι ενημερώσεις προσθέτουν βιβλιοθήκες (κωδικοί QR, ειδοποιήσεις push). Ένα Hub που το
+έχασε ανοίγει κανονικά, και ο **Διαχείριση → Ρυθμίσεις → Έλεγχος συστήματος** δείχνει τι λείπει. Αν μια σελίδα δείξει
+«Server Error», ο λόγος είναι στο `storage/logs/laravel.log`.
+
 ## Χρήσιμες εντολές
 
 | Εντολή | Τι κάνει |

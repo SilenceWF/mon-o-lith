@@ -10,6 +10,12 @@ use BaconQrCode\Writer;
 /** QR codes as inline SVG (sharp at any print size, nothing stored, no image library needed). */
 class Qr
 {
+    /** Is the QR library there? (It comes with `composer install`.) */
+    public function available(): bool
+    {
+        return class_exists(Writer::class);
+    }
+
     /** @return string an <svg> element, black on white with a quiet zone, ready to print */
     public function svg(string $text, int $size = 220): string
     {

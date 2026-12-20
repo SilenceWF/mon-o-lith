@@ -174,6 +174,12 @@ return [
         'test_open' => 'Άνοιγμα :product',
     ],
     'system' => [
+        'push' => 'Ειδοποιήσεις σε κινητά (Web Push)',
+        'push_off' => 'Απενεργοποιημένες (PUSH_ENABLED=false).',
+        'push_needs_https' => 'Χρειάζεται HTTPS (ή localhost) στο APP_URL.',
+        'qr' => 'Αυτοκόλλητα QR για τον εξοπλισμό',
+        'icons' => 'Εικονίδια εφαρμογής (εγκατάσταση του Hub σε κινητό)',
+        'composer_missing' => 'Λείπει μια βιβλιοθήκη. Μετά την ενημέρωση του Hub τρέξτε: composer install',
         'demo_pack' => 'Έχει εγκατασταθεί η demo εταιρεία',
         'demo_pack_detail' => 'Οι demo λογαριασμοί έχουν κωδικό «password». Εγκαταστήστε το δικό σας πακέτο και αφαιρέστε τους demo ανθρώπους.',
         'tenant' => 'Η σύνδεση δεν περιορίζεται στην εταιρεία σας',

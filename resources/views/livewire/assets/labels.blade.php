@@ -3,6 +3,9 @@
         @include('livewire.assets.partials.subnav', ['current' => 'labels'])
         <h1 class="text-3xl sm:text-4xl">{{ __('assets.labels.title') }}</h1>
         <p class="mt-1 max-w-3xl text-ink/75">{{ __('assets.labels.intro') }}</p>
+        @unless ($qrReady)
+            <p class="mt-4 max-w-3xl rounded-2xl border border-bad/40 bg-bad/10 p-4 font-semibold text-bad" role="alert">{{ __('assets.labels.no_library') }}</p>
+        @endunless
 
         <div class="glass mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 !rounded-2xl p-4">
             <fieldset>

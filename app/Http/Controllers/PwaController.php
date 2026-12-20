@@ -31,7 +31,7 @@ class PwaController extends Controller
             'orientation' => 'any',
             'background_color' => $colors['light']['canvas'] ?? '#faf8f6',
             'theme_color' => $colors['light']['header'] ?? '#3a1838',
-            'icons' => [
+            'icons' => ! $icons->available() ? [] : [
                 ['src' => "/pwa/icon-192.png?v=$v", 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
                 ['src' => "/pwa/icon-512.png?v=$v", 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
                 ['src' => "/pwa/icon-maskable-512.png?v=$v", 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
@@ -50,7 +50,7 @@ class PwaController extends Controller
     public function icon(PwaIcon $icons, string $name, int $size): BinaryFileResponse
     {
         $kind = ['icon' => 'any', 'icon-maskable' => 'maskable', 'apple-touch-icon' => 'apple', 'badge' => 'badge'][$name] ?? null;
-        abort_unless($kind && in_array($size, PwaIcon::SIZES, true), 404);
+        abort_unless($kind && in_array($size, PwaIcon::SIZES, true) && $icons->available(), 404);
 
         return response()->file($icons->file($kind, $size), ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=86400']);
     }

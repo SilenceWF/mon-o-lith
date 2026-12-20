@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 @auth
-    @php $push = app(\App\Services\Push\Push::class); @endphp
-    @if ($push->available())<meta name="hub-push" content="{{ json_encode(['key' => $push->publicKey()]) }}">@endif
+    @php $pushKey = app(\App\Services\Push\Push::class)->browserKey(); @endphp
+    @if ($pushKey)<meta name="hub-push" content="{{ json_encode(['key' => $pushKey]) }}">@endif
 @endauth
 @if ($live = live_client())<meta name="hub-live" content='@json($live)'>@endif
 @livewireStyles

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Services\Assets\Qr;
+use App\Services\Push\Push;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -63,6 +65,16 @@ class SystemCheck
         if (config('app.debug') && app()->environment('production')) {
             $rows[] = ['key' => 'debug', 'label' => __('admin.system.debug'), 'ok' => false, 'detail' => 'APP_DEBUG=false'];
         }
+        // What an update brings with `composer install`: a Hub updated without it still works, but these features sit out.
+        $push = app(Push::class);
+        $rows[] = ['key' => 'push', 'label' => __('admin.system.push'), 'ok' => $push->available(), 'optional' => true,
+            'detail' => match (true) {
+                ! config('portal.push.enabled') => __('admin.system.push_off'),
+                ! $push->libraryInstalled() => __('admin.system.composer_missing'),
+                default => __('admin.system.push_needs_https'),
+            }];
+        $rows[] = ['key' => 'qr', 'label' => __('admin.system.qr'), 'ok' => app(Qr::class)->available(), 'optional' => true, 'detail' => __('admin.system.composer_missing')];
+        $rows[] = ['key' => 'icons', 'label' => __('admin.system.icons'), 'ok' => app(PwaIcon::class)->available(), 'optional' => true, 'detail' => 'PHP: gd'];
         $rows[] = ['key' => 'php', 'label' => 'PHP '.PHP_VERSION, 'ok' => version_compare(PHP_VERSION, '8.3.0', '>='), 'detail' => ''];
         $rows[] = ['key' => 'storage', 'label' => __('admin.system.storage'), 'ok' => is_writable(storage_path('app')), 'detail' => storage_path('app')];
         $exposed = $driver === 'sqlite' && $this->sqliteExposed((string) $db->getConfig('database'));

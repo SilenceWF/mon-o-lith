@@ -174,6 +174,12 @@ return [
         'test_open' => 'Open :product',
     ],
     'system' => [
+        'push' => 'Notifications on phones (Web Push)',
+        'push_off' => 'Switched off (PUSH_ENABLED=false).',
+        'push_needs_https' => 'Needs HTTPS (or localhost) in APP_URL.',
+        'qr' => 'QR stickers for equipment',
+        'icons' => 'App icons (installing the Hub on a phone)',
+        'composer_missing' => 'A library is missing. After updating the Hub run: composer install',
         'demo_pack' => 'Demo company installed',
         'demo_pack_detail' => 'The demo accounts use the password "password". Install your own pack and remove the demo people.',
         'tenant' => 'Sign-in is not limited to your company',

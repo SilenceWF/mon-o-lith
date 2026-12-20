@@ -19,6 +19,12 @@ class PwaIcon
 
     public const SIZES = [96, 180, 192, 512];
 
+    /** Can icons be drawn here? (They need the GD extension.) */
+    public function available(): bool
+    {
+        return function_exists('imagecreatetruecolor') && function_exists('imagepng');
+    }
+
     /** @return string path of a PNG file */
     public function file(string $kind, int $size): string
     {
@@ -33,13 +39,14 @@ class PwaIcon
             if (! is_dir($dir)) {
                 @mkdir($dir, 0775, true);
             }
-            file_put_contents($path, $this->draw($kind, $size, $brand, $own['image'] ?? null));
+            $image = isset($own['path']) ? @imagecreatefrompng($own['path']) : false;
+            file_put_contents($path, $this->draw($kind, $size, $brand, $image ?: null));
         }
 
         return $path;
     }
 
-    /** Changes whenever the icon would look different (for cache busting). */
+    /** Changes whenever the icon would look different (for cache busting). Cheap: it runs on every page. */
     public function version(): string
     {
         return substr(sha1($this->brand().($this->ownIcon()['hash'] ?? '').'|v1'), 0, 8);
@@ -53,7 +60,7 @@ class PwaIcon
         return is_string($primary) && preg_match('/^#[0-9a-fA-F]{6}$/', $primary) ? strtolower($primary) : '#f08a24';
     }
 
-    /** @return array{hash?: string, image?: \GdImage} */
+    /** The company's own icon, when it uploaded a square PNG of at least 96 px. Only looked at, not decoded. @return array{hash?: string, path?: string} */
     private function ownIcon(): array
     {
         $path = app(Favicon::class)->path();
@@ -64,9 +71,8 @@ class PwaIcon
         if (! $size || min($size[0], $size[1]) < 96 || abs($size[0] - $size[1]) / max($size[0], $size[1]) > 0.1) {
             return [];
         }
-        $image = @imagecreatefrompng($path);
 
-        return $image ? ['hash' => filemtime($path).':'.filesize($path), 'image' => $image] : [];
+        return ['hash' => filemtime($path).':'.filesize($path), 'path' => $path];
     }
 
     private function draw(string $kind, int $size, string $brand, ?\GdImage $own): string

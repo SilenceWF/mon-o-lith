@@ -86,6 +86,7 @@ return [
         'items_count' => '{0} No items|{1} :count item|[2,*] :count items',
     ],
     'labels' => [
+        'no_library' => 'The QR code library is not installed on this server, so no stickers can be drawn. Ask whoever updates the Hub to run composer install.',
         'title' => 'Labels',
         'intro' => 'Print a QR sticker for each item. Anyone who scans it with their phone camera lands on that item and can take or return it at once.',
         'which' => 'Which items',

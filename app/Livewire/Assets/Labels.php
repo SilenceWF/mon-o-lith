@@ -52,7 +52,8 @@ class Labels extends Component
 
         return view('livewire.assets.labels', [
             'assets' => $assets,
-            'labels' => $shown->map(fn (Asset $a) => ['asset' => $a, 'svg' => $qr->svg($a->scanUrl(), 280)]),
+            'qrReady' => $qr->available(),
+            'labels' => $qr->available() ? $shown->map(fn (Asset $a) => ['asset' => $a, 'svg' => $qr->svg($a->scanUrl(), 280)]) : collect(),
             'categories' => AssetCategory::orderBy('sort_order')->orderBy('id')->get(),
         ])->title(__('assets.labels.title'));
     }

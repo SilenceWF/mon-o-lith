@@ -181,6 +181,21 @@ For changes that show up at once, run Laravel Reverb (`HUB_LIVE=reverb`; Docker:
 
 Back up the database **and** `storage/app/` together. `audit_logs` cannot be changed or deleted (database triggers), and `php artisan audit:verify` detects tampering.
 
+## Updating an existing Hub
+
+```bash
+git pull
+composer install
+npm install && npm run build
+php artisan migrate
+php artisan hub:sync-roles
+php artisan optimize:clear
+```
+
+Do not skip `composer install`: updates add libraries (QR codes, push notifications). A Hub that missed it still opens, and
+**Administration → Settings → System check** lists what is missing. If a page ever shows "Server Error", the reason is in
+`storage/logs/laravel.log`.
+
 ## Useful commands
 
 | Command | What it does |

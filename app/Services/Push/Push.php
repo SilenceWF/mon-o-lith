@@ -5,6 +5,7 @@ namespace App\Services\Push;
 use App\Models\PushSubscription;
 use App\Models\User;
 use Illuminate\Support\Str;
+use Minishlink\WebPush\WebPush;
 use Throwable;
 
 /** Notifications on people's phones and desktops, even when the Hub is not open. */
@@ -17,7 +18,7 @@ class Push
     /** Is it switched on for this Hub, and can browsers reach it securely (push only works over HTTPS, or on localhost)? */
     public function available(): bool
     {
-        if (! config('portal.push.enabled')) {
+        if (! config('portal.push.enabled') || ! $this->libraryInstalled()) {
             return false;
         }
         $url = (string) config('app.url');
@@ -25,9 +26,27 @@ class Push
         return str_starts_with($url, 'https://') || str_contains($url, '://localhost') || str_contains($url, '://127.0.0.1');
     }
 
+    /** Is the push library there? (It comes with `composer install`; a Hub updated without it must still work.) */
+    public function libraryInstalled(): bool
+    {
+        return class_exists(WebPush::class) && class_exists(\Minishlink\WebPush\VAPID::class);
+    }
+
     public function publicKey(): string
     {
         return $this->vapid->publicKey();
+    }
+
+    /** The key a browser needs to subscribe, or null when there is none: a page never fails because push cannot start. */
+    public function browserKey(): ?string
+    {
+        try {
+            return $this->available() ? $this->vapid->publicKey() : null;
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /** Only the browsers' own push services may be called: a subscription must not turn the Hub into a way to reach internal addresses. */
