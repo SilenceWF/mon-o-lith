@@ -1,7 +1,7 @@
 // Livewire bundles Alpine. Importing both from Livewire's ES build lets Vite ship one local file
 // (nothing is loaded from a CDN) and lets us register Alpine components before it starts.
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
-import { send } from './http';
+import { send, toast } from './http';
 import './appearance.js';
 import './glass.js';
 import { rememberTheme } from './theme.js';
@@ -71,19 +71,57 @@ Alpine.data('dock', () => ({
 }));
 
 // ⌘K palette: type to filter, arrows and Enter to go. Matching ignores capitals and Greek accents.
-const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-Alpine.data('palette', (entries) => ({
+// For signed-in people a typed sentence can also be a quick action ("todo call Maria tomorrow"): the server says what a line
+// would do (/palette/actions) and does it when it is chosen (/palette/run). Ordinary searching never leaves the browser:
+// only lines that start with a known verb (or are a setting word such as "dark") are sent.
+const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+Alpine.data('palette', (entries, quick = null) => ({
     open: false,
     q: '',
     active: 0,
     items: entries,
+    remote: [],
+    busy: false,
+    seq: 0,
+    timer: null,
+    init() {
+        this.$watch('q', () => this.ask());
+    },
     get results() {
         const q = plain(this.q).trim();
-        return q ? this.items.filter((i) => plain(i.label).includes(q) || plain(i.hint).includes(q)) : this.items;
+        const local = q ? this.items.filter((i) => plain(i.label).includes(q) || plain(i.hint).includes(q)) : this.items;
+        return [...this.remote, ...local];
+    },
+    // Is this line worth asking the server about?
+    wanted(line) {
+        if (!quick) return false;
+        const folded = plain(line).replace(/\s+/g, ' ');
+        const first = folded.split(' ')[0];
+        return quick.exact.includes(folded) || (folded.includes(' ') && quick.words.includes(first));
+    },
+    ask() {
+        clearTimeout(this.timer);
+        const line = this.q.trim();
+        const n = ++this.seq;
+        if (!this.wanted(line)) {
+            this.remote = [];
+            return;
+        }
+        this.timer = setTimeout(async () => {
+            try {
+                const res = await fetch(`/palette/actions?q=${encodeURIComponent(line)}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                if (n !== this.seq || !res.ok) return;
+                this.remote = (await res.json()).actions.map((a) => ({ ...a, action: true, url: `action:${a.id}` }));
+                this.active = 0;
+            } catch (e) {
+                /* offline or signed out: the plain search still works */
+            }
+        }, 140);
     },
     show() {
         this.open = true;
         this.q = '';
+        this.remote = [];
         this.active = 0;
         this.$nextTick(() => this.$refs.q.focus());
     },
@@ -94,8 +132,25 @@ Alpine.data('palette', (entries) => ({
     go(item) {
         item = item || this.results[this.active];
         if (!item) return;
+        if (item.action) return this.act(item);
         this.open = false;
         item.internal ? Livewire.navigate(item.url) : window.open(item.url, '_blank', 'noopener');
+    },
+    async act(item) {
+        if (this.busy) return;
+        if (!item.run) return toast(item.hint);
+        this.busy = true;
+        try {
+            const done = await send('/palette/run', 'POST', { q: this.q.trim(), id: item.id });
+            this.open = false;
+            if (done.message) toast(done.message);
+            if (done.reload) window.location.reload();
+            else if (done.url) Livewire.navigate(done.url);
+        } catch (e) {
+            toast(e.message || (window.__i18n || {}).quickFailed || '');
+        } finally {
+            this.busy = false;
+        }
     },
 }));
 

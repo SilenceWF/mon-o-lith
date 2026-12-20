@@ -22,7 +22,7 @@
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @include('partials.brand')
 @php
-    $i18n = ['saved' => __('ui.saved'), 'error' => __('ui.not_saved'), 'pushOn' => __('ui.device.enabled'), 'pushOff' => __('ui.device.disabled'), 'pushFailed' => __('ui.device.failed'), 'pushTest' => __('ui.device.test_sent')];
+    $i18n = ['saved' => __('ui.saved'), 'error' => __('ui.not_saved'), 'pushOn' => __('ui.device.enabled'), 'pushOff' => __('ui.device.disabled'), 'pushFailed' => __('ui.device.failed'), 'pushTest' => __('ui.device.test_sent'), 'quickFailed' => __('ui.quick.failed')];
 @endphp
 <script>
     window.__i18n = @json($i18n);

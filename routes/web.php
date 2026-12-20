@@ -52,3 +52,6 @@ require __DIR__.'/boards.php';
 
 // Installable app and push notifications.
 require __DIR__.'/pwa.php';
+
+// Quick actions in the ⌘K box.
+require __DIR__.'/palette.php';

@@ -27,6 +27,7 @@ class Overview extends Component
     #[Url]
     public bool $free = false;
 
+    #[Url(as: 'q', except: '')]
     public string $q = '';
 
     /** Set by a QR sticker (/equipment/i/{code}): that item's take or return sheet opens at once. */

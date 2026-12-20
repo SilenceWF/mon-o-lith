@@ -1,0 +1,38 @@
+# Quick actions in the search box
+
+Press **Ctrl + K** (⌘ K on a Mac), or tap the search field, and type a sentence instead of a page name. The Hub shows what it
+would do; **Enter** does it. Words can be English or Greek, in any case and with or without Greek accents.
+
+| Type | What happens |
+|---|---|
+| `todo call Maria tomorrow` · `εργασία να πάρω γάλα Παρασκευή` | adds a to-do, with the day if you wrote one |
+| `remind me to send the report friday 15:00` · `θύμισέ μου να τηλεφωνήσω σε 2 ώρες` | sets a reminder (a moment is needed: a day, a time or "in 2h") |
+| `room tomorrow 14:00-15:30` · `αίθουσα αύριο 10:00` | opens *Find a room* already filled in |
+| `new board Q1 planning` · `νέος πίνακας Προγραμματισμός` | creates a personal board and opens it |
+| `take laptop` · `return laptop` · `παρε προβολέας` | opens Equipment with the search filled in |
+| `dark` · `light` · `pastel` · `style cartoon` · `language el` · `ελληνικά` | switches theme, style or language |
+
+## What it understands
+
+* **Days:** today, tomorrow, the day after tomorrow (`μεθαύριο`), weekday names (`friday`, `next mon`, `την Παρασκευή`: always
+  the coming one, never today), `24/12`, `24/12/2026`, `2026-12-24`, `next week`.
+* **Times:** `15:30`, `9:30-10:15`, `3pm`, `at 4`, `στις 10`, and "in" phrases: `in 45 min`, `in 2h`, `σε 30 λεπτά`, `σε 3 μέρες`.
+  Without am/pm, 1 to 6 means the afternoon (`at 4` is 16:00), 7 to 12 the morning. Nothing is guessed: what is not understood
+  stays in the title.
+* A reminder with only a time means the next time the clock shows it; with only a day, 09:00.
+* Times are the company's local time (the Hub's timezone setting).
+
+## Good to know
+
+* Only people who may use the thing are offered it: no planner permission, no `todo`; no board permission, no `new board`.
+* Plain searching never leaves the browser. A line is sent to the server only when it starts with one of the verbs above
+  (or is a setting word such as `dark`), so ordinary typing costs nothing.
+* The browser only says *which* suggestion was chosen. The server reads the line again and decides what to create, so a
+  forged request cannot create anything the typed line would not.
+* Limits: 500 open to-dos, 200 coming reminders per person (the same as the planner pages).
+
+## For module authors
+
+Quick actions live in `app/Services/QuickActions/QuickActions.php`: add a verb to `PHRASES` and a `read<Verb>()` method that
+returns the action (`id`, `label`, `hint`, `icon`, `run`, `url`, and a `do` closure). `When::parse()` reads days and times
+for you. Add the strings under `ui.quick` in `lang/en` and `lang/el`.

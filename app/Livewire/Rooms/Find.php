@@ -9,17 +9,23 @@ use App\Services\Rooms\Bookings;
 use App\Services\Rooms\Zone;
 use Carbon\CarbonImmutable;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** "Find a room": which rooms are free for this date and time, with enough seats and the equipment needed. */
 class Find extends Component
 {
+    // In the address so a link (or the ⌘K box: "room tomorrow 14:00") can open the search already filled in.
+    #[Url(except: '')]
     public string $date = '';
 
+    #[Url(except: '09:00')]
     public string $start = '09:00';
 
+    #[Url(except: '10:00')]
     public string $end = '10:00';
 
+    #[Url(except: null)]
     public ?int $capacity = null;
 
     /** @var string[] */
@@ -29,6 +35,9 @@ class Find extends Component
 
     public function mount(): void
     {
+        if ($this->date !== '') {
+            return; // opened from a link (or the ⌘K box) that already says when
+        }
         $now = Zone::now();
         $next = (int) (ceil(($now->hour * 60 + $now->minute + 1) / 30) * 30);
         if ($next >= 18 * 60) {
@@ -57,7 +66,9 @@ class Find extends Component
         $me = auth()->user();
         abort_unless($me, 401);
 
-        $valid = preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->date) && strtotime($this->date) !== false && $this->end > $this->start;
+        $clock = '/^([01]\d|2[0-3]):[0-5]\d$/';
+        $valid = preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->date) && strtotime($this->date) !== false
+            && preg_match($clock, $this->start) && preg_match($clock, $this->end) && $this->end > $this->start;
         $results = collect();
         if ($valid) {
             $from = Zone::utc($this->date, $this->start);
