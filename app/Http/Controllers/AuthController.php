@@ -47,7 +47,7 @@ class AuthController extends Controller
             foreach ($limits as [$key, , $decay]) {
                 RateLimiter::hit($key, $decay);
             }
-            Audit::log('auth.login_failed', null, ['email' => $email]);
+            Audit::log('auth.login_failed', null, ['who' => Audit::pseudonym($email)]);
             throw ValidationException::withMessages(['email' => __('ui.auth.failed')]);
         }
 
@@ -87,7 +87,7 @@ class AuthController extends Controller
         }
 
         if (! $user || ! $user->is_active) {
-            Audit::log('auth.sso_rejected', null, ['email' => $email]);
+            Audit::log('auth.sso_rejected', null, ['who' => Audit::pseudonym((string) $email)]);
 
             return redirect()->route('login')->withErrors(['email' => __('ui.auth.not_in_roster', ['email' => $email])]);
         }

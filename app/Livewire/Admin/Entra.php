@@ -153,7 +153,7 @@ class Entra extends Component
                 Audit::log('user.created', $user, [
                     'source' => 'microsoft_365', 'roles' => $grant->pluck('key')->values()->all(), 'departments' => $departmentIds,
                 ]);
-                Audit::log('entra.candidate_approved', $user, ['microsoft_id' => $c->microsoft_id, 'job_title' => $c->job_title]);
+                Audit::log('entra.candidate_approved', $user, ['microsoft_id' => $c->microsoft_id]);
                 $c->delete();
                 $added[] = $user->name;
             }
@@ -177,7 +177,7 @@ class Entra extends Component
 
         foreach (EntraCandidate::whereIn('id', array_map('intval', $this->selected))->where('status', 'pending')->get() as $c) {
             $c->update(['status' => 'ignored', 'decided_by_user_id' => auth()->id(), 'decided_at' => now()]);
-            Audit::log('entra.candidate_ignored', null, ['name' => $c->name, 'email' => $c->address(), 'microsoft_id' => $c->microsoft_id]);
+            Audit::log('entra.candidate_ignored', null, ['microsoft_id' => $c->microsoft_id]);
         }
         $this->selected = [];
         $this->dispatch('toast', text: __('admin.entra.ignored_done'));
@@ -188,7 +188,7 @@ class Entra extends Component
         $this->authorizeSync();
         $candidate = EntraCandidate::where('status', 'ignored')->findOrFail($id);
         $candidate->update(['status' => 'pending', 'decided_by_user_id' => null, 'decided_at' => null]);
-        Audit::log('entra.candidate_restored', null, ['name' => $candidate->name, 'email' => $candidate->address()]);
+        Audit::log('entra.candidate_restored', null, ['microsoft_id' => $candidate->microsoft_id]);
 
         $this->dispatch('toast', text: __('admin.entra.restored', ['name' => $candidate->name]));
     }

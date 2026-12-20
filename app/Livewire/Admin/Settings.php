@@ -40,6 +40,8 @@ class Settings extends Component
 
     public string $contactEmail = '';
 
+    public string $privacyContact = '';
+
     /** @var array<string, string> locale => text */
     public array $frameworks = [];
 
@@ -76,6 +78,7 @@ class Settings extends Component
             'hubName.*' => 'nullable|string|max:120',
             'legalName' => 'nullable|string|max:190',
             'contactEmail' => 'nullable|email|max:190',
+            'privacyContact' => 'nullable|string|max:190',
             'frameworks' => 'array',
             'frameworks.*' => 'nullable|string|max:190',
         ]);
@@ -85,6 +88,7 @@ class Settings extends Component
         $after['name'] = trim($this->companyName);
         $this->put($after, 'legal_name', trim($this->legalName));
         $this->put($after, 'contact_email', trim($this->contactEmail));
+        $this->put($after, 'privacy_contact', trim($this->privacyContact));
         $this->put($after, 'hub_name', $this->texts($this->hubName));
         $this->put($after, 'frameworks', $this->texts($this->frameworks));
 
@@ -164,7 +168,7 @@ class Settings extends Component
             return;
         }
 
-        Audit::log('mail.test_sent', $user, ['to' => $user->email, 'from' => $mail->from()]);
+        Audit::log('mail.test_sent', $user, ['from' => $mail->from()]);
         $this->dispatch('toast', text: __('admin.mail.test_ok', ['to' => $user->email]));
     }
 
@@ -271,6 +275,7 @@ class Settings extends Component
         $this->companyName = (string) ($company['name'] ?? '');
         $this->legalName = (string) ($company['legal_name'] ?? '');
         $this->contactEmail = (string) ($company['contact_email'] ?? '');
+        $this->privacyContact = loc($company['privacy_contact'] ?? '');
         $this->hubName = $this->perLocale($company['hub_name'] ?? null, $locales);
         $this->frameworks = $this->perLocale($company['frameworks'] ?? null, $locales);
     }

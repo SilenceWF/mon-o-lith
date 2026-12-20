@@ -163,7 +163,7 @@ class Departments extends Component
         $user = User::where('is_active', true)->findOrFail((int) $this->memberToAdd);
 
         $department->users()->syncWithoutDetaching([$user->id => ['is_lead' => false]]);
-        Audit::log('department.member_added', $department, ['user' => $user->email]);
+        Audit::log('department.member_added', $department, ['user_id' => $user->id]);
         $this->memberToAdd = '';
     }
 
@@ -174,7 +174,7 @@ class Departments extends Component
         $user = User::findOrFail($userId);
 
         $department->users()->detach($user->id);
-        Audit::log('department.member_removed', $department, ['user' => $user->email]);
+        Audit::log('department.member_removed', $department, ['user_id' => $user->id]);
     }
 
     public function toggleLead(int $userId): void
@@ -185,7 +185,7 @@ class Departments extends Component
         $lead = ! $member->pivot->is_lead;
 
         $department->users()->updateExistingPivot($userId, ['is_lead' => $lead]);
-        Audit::log('department.lead_changed', $department, ['user' => $member->email, 'lead' => $lead]);
+        Audit::log('department.lead_changed', $department, ['user_id' => $member->id, 'lead' => $lead]);
     }
 
     // ── What depends on a department ─────────────────────────────────────────────────

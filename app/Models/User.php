@@ -27,6 +27,13 @@ class User extends Authenticatable implements HasLocalePreference
 
     protected static function booted(): void
     {
+        // Remember since when someone has had no access: their personal data is kept for a limited time after that (see App\Support\Privacy).
+        static::saving(function (User $user) {
+            if ($user->isDirty('is_active')) {
+                $user->deactivated_at = $user->is_active ? null : ($user->deactivated_at ?? now());
+            }
+        });
+
         // Deactivating someone ends every session they have and invalidates their "remember me" cookie.
         static::updated(function (User $user) {
             if ($user->wasChanged('is_active') && ! $user->is_active) {
@@ -44,6 +51,8 @@ class User extends Authenticatable implements HasLocalePreference
             'preferences' => 'array',
             'last_login_at' => 'datetime',
             'deactivated_by_sync_at' => 'datetime',
+            'deactivated_at' => 'datetime',
+            'anonymised_at' => 'datetime',
         ];
     }
 
@@ -201,6 +210,11 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->relationLoaded('departments')
             ? $this->departments->pluck('id')->all()
             : $this->departments()->pluck('departments.id')->all();
+    }
+
+    public function isAnonymised(): bool
+    {
+        return $this->anonymised_at !== null;
     }
 
     public function initials(): string

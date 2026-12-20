@@ -28,7 +28,11 @@
                     <input id="contactEmail" type="email" wire:model="contactEmail" class="field" maxlength="190" autocomplete="off">
                     @error('contactEmail')<span class="hint !text-bad">{{ $message }}</span>@enderror
                 </div>
-                <div class="hidden sm:block"></div>
+                <div>
+                    <label class="label" for="privacyContact">{{ __('admin.settings.privacy_contact') }}</label>
+                    <input id="privacyContact" type="text" wire:model="privacyContact" class="field" maxlength="190" autocomplete="off">
+                    <span class="hint">{{ __('admin.settings.privacy_contact_hint') }}</span>
+                </div>
 
                 <fieldset class="sm:col-span-2">
                     <legend class="label">{{ __('admin.settings.hub_name') }}</legend>

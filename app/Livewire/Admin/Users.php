@@ -242,7 +242,7 @@ class Users extends Component
         }
 
         $user->forceFill(['is_active' => $becomes, 'deactivated_by_sync_at' => $becomes ? null : $user->deactivated_by_sync_at])->save();
-        Audit::log($becomes ? 'user.reactivated' : 'user.deactivated', $user, ['email' => $user->email, 'source' => 'admin']);
+        Audit::log($becomes ? 'user.reactivated' : 'user.deactivated', $user, ['source' => 'admin']);
         $this->notify(__($becomes ? 'directory.users.reactivated' : 'directory.users.deactivated', ['name' => $user->name]));
     }
 
@@ -315,7 +315,7 @@ class Users extends Component
         $after = $this->snapshot($user);
 
         if ($before === null) {
-            Audit::log('user.created', $user, ['source' => 'admin', 'email' => $user->email, 'roles' => $after['roles'], 'departments' => $after['departments']]);
+            Audit::log('user.created', $user, ['source' => 'admin', 'roles' => $after['roles'], 'departments' => $after['departments']]);
 
             return;
         }
@@ -325,7 +325,7 @@ class Users extends Component
             Audit::log('user.updated', $user, ['before' => array_intersect_key($before['fields'], array_flip($changed)), 'after' => array_intersect_key($after['fields'], array_flip($changed))]);
         }
         if ($wasActive !== $user->is_active) {
-            Audit::log($user->is_active ? 'user.reactivated' : 'user.deactivated', $user, ['email' => $user->email, 'source' => 'admin']);
+            Audit::log($user->is_active ? 'user.reactivated' : 'user.deactivated', $user, ['source' => 'admin']);
         }
         if ($before['roles'] !== $after['roles']) {
             Audit::log('user.roles_changed', $user, ['before' => $before['roles'], 'after' => $after['roles']]);

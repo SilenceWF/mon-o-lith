@@ -297,20 +297,20 @@ class EntraSync
     private function deactivate(User $user, string $reason, User|int|null $actor): void
     {
         $user->forceFill(['is_active' => false, 'deactivated_by_sync_at' => now()])->save();
-        Audit::log('entra.user_deactivated', $user, ['reason' => $reason, 'email' => $user->email], $actor);
+        Audit::log('entra.user_deactivated', $user, ['reason' => $reason], $actor);
     }
 
     private function reactivate(User $user, User|int|null $actor): void
     {
         $user->forceFill(['is_active' => true, 'deactivated_by_sync_at' => null])->save();
-        Audit::log('entra.user_reactivated', $user, ['email' => $user->email], $actor);
+        Audit::log('entra.user_reactivated', $user, [], $actor);
     }
 
     private function updateEmail(User $user, string $address, User|int|null $actor): void
     {
         $before = $user->email;
         $user->forceFill(['email' => $address])->save();
-        Audit::log('entra.email_updated', $user, ['before' => $before, 'after' => $address], $actor);
+        Audit::log('entra.email_updated', $user, ['changed' => true], $actor);
     }
 
     private function explain(Response $response): string

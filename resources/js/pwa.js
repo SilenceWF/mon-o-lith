@@ -63,6 +63,10 @@ export function deviceComponent() {
             if (this.push) {
                 const sub = await reg.pushManager.getSubscription();
                 this.on = !!sub && Notification.permission === 'granted';
+                // Tell the server once a day that this device is still in use (devices that never check in are deleted after 90 days).
+                if (this.on && Date.now() - Number(localStorage.getItem('hub.push.seen') || 0) > 86400000) {
+                    send('/push/subscribe', 'POST', sub.toJSON()).then(() => localStorage.setItem('hub.push.seen', String(Date.now()))).catch(() => {});
+                }
                 this.blocked = Notification.permission === 'denied';
             }
         },

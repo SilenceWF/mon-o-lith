@@ -28,6 +28,7 @@ colours, backgrounds, departments, roles, app tiles, rooms and people through a 
 - **Glass design:** translucent panels over a background of your choice: built-in gradients, the company's own (colours or pictures), a plain colour, or a personal upload, with dimming and drift. Light and dark theme, Greek and English. Phones get a tab bar.
 - **Administration:** people (search, roles, departments, Excel import/export), departments, roles matrix, app tiles, Microsoft 365 approval queue with default mappings, settings (company, logos, e-mail, system check, pack upload), audit trail with an integrity check.
 - **Microsoft 365:** sign-in, mail through Graph, and a nightly directory sync (new people wait for approval; leavers are deactivated, with a safety brake; administrators are never touched).
+- **Privacy (GDPR):** retention periods you can change, leavers anonymised automatically, everyone can download their own data, a plain privacy notice, an audit trail without names or emails. [docs/PRIVACY.md](docs/PRIVACY.md)
 - **Security:** server-side permission checks on every action, append-only hash-chained audit log (database triggers), encrypted sessions, no external CDNs. See [docs/SECURITY_NOTES.md](docs/SECURITY_NOTES.md).
 
 **Not yet:** a redesign of GLPI. (Meeting rooms start clean: old MRBS bookings are not imported.)
@@ -187,6 +188,13 @@ Back up the database **and** `storage/app/` together. `audit_logs` cannot be cha
 
 **Administration → Health** shows whether the scheduler (reminders, alerts, data clean-up) runs and whether each job finished,
 and a token-protected `/health` address lets IT's monitoring tool watch it. [docs/HEALTH.md](docs/HEALTH.md)
+
+## Privacy (GDPR)
+
+The Hub deletes what it collects by itself after short, configurable periods, anonymises people some time after they leave,
+lets everybody download their own data (**/me/data**) and publishes a plain privacy notice (**/privacy**). The audit trail holds
+numbers, not names or emails, and shortened IP addresses. The law gives principles, not fixed periods: the defaults are conservative
+choices for your data protection officer to confirm. [docs/PRIVACY.md](docs/PRIVACY.md)
 
 ## Updating an existing Hub
 

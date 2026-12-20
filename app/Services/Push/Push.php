@@ -75,6 +75,7 @@ class Push
             'content_encoding' => in_array($encoding, ['aes128gcm', 'aesgcm'], true) ? $encoding : 'aes128gcm',
             'user_agent' => $userAgent ? Str::limit($userAgent, 290, '') : null,
         ]);
+        $sub->touch(); // a device that keeps checking in is in use; the ones that do not are deleted after a while (privacy:prune)
 
         // A person keeps at most a handful of devices: the oldest go first.
         $extra = PushSubscription::where('user_id', $user->id)->orderByDesc('updated_at')->orderByDesc('id')->pluck('id')->slice(self::MAX_PER_USER);

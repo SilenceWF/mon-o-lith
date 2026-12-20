@@ -53,7 +53,7 @@
             @isset($slot){{ $slot }}@else @yield('content')@endisset
 
             <footer class="mt-10 hidden text-sm text-ink/70 md:block">
-                {{ setting('company.legal_name', setting('company.name')) }}@if (setting('company.frameworks')) · {{ loc(setting('company.frameworks')) }}@endif
+                {{ setting('company.legal_name', setting('company.name')) }}@if (setting('company.frameworks')) · {{ loc(setting('company.frameworks')) }}@endif · <a class="underline" href="{{ route('privacy') }}">{{ __('privacy.notice.eyebrow') }}</a>
             </footer>
         </main>
     </div>

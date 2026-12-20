@@ -32,6 +32,7 @@
             <p x-show="needsHome" class="flex items-start gap-2 px-2 py-1.5 text-muted">{!! icon_svg('bx-bell', 'mt-0.5 size-4 shrink-0') !!}<span>{{ __('ui.device.notify_ios') }}</span></p>
             <button type="button" x-show="push && on" @click="test()" class="min-h-9 rounded-xl px-2 text-start text-sm font-bold underline">{{ __('ui.device.test') }}</button>
         </div>
+        <a href="{{ route('privacy') }}" wire:navigate class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold hover:bg-soft/80">{!! icon_svg('bx-lock-alt', 'size-4') !!}{{ __('privacy.menu') }}</a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start font-semibold hover:bg-soft/80">{!! icon_svg('bx-log-out', 'size-4') !!}{{ __('ui.nav.logout') }}</button>

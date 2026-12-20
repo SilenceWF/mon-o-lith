@@ -96,7 +96,7 @@ class Boards
 
     public function delete(Board $board): void
     {
-        Audit::log('board.deleted', $board, ['title' => $board->title, 'scope' => $board->scope]);
+        Audit::log('board.deleted', $board, ['scope' => $board->scope]);
         $dir = $board->dir();
         $board->delete();
         File::deleteDirectory($dir);

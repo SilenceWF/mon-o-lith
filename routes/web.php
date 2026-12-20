@@ -67,3 +67,6 @@ require __DIR__.'/people.php';
 
 // My day.
 require __DIR__.'/myday.php';
+
+// Privacy notice and my data.
+require __DIR__.'/privacy.php';

@@ -55,6 +55,7 @@ name: { el: "Ποιότητα", en: "Quality" }
 | `company.legal_name` | | Footer and emails. |
 | `company.frameworks` | | Optional reference line in the footer, e.g. "Audit trail per ISO/IEC 27001:2022". |
 | `company.contact_email` | | Who people contact for help. |
+| `company.privacy_contact` | | Plain text, e.g. an email: who to ask about personal data (your DPO). Shown on the privacy notice. Falls back to `contact_email`. See [PRIVACY.md](PRIVACY.md). |
 | `locales` | ✓ | Interface languages offered, e.g. `[el, en]`. |
 | `default_locale` | | Defaults to the first of `locales`. |
 | `timezone` | | Defaults to `Europe/Athens`. Times are stored in UTC and shown (and recurring bookings computed) in this timezone. |

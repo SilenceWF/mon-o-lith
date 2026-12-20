@@ -28,6 +28,8 @@ class SchedulerHealth
         'rooms:extend-series' => 86400,
         'boards:prune' => 86400,
         'visitors:purge' => 86400,
+        'privacy:prune' => 86400,
+        'privacy:anonymise-leavers' => 86400,
         'assets:remind-deadlines' => 86400,
     ];
 

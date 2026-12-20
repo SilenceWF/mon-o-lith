@@ -44,6 +44,12 @@ return [
         'retention_days' => (int) env('VISITORS_RETENTION_DAYS', 90),
     ],
 
+    // How much of a person's IP address the audit trail keeps (it cannot be edited afterwards, so this is decided when writing):
+    // shorten (default: 203.0.113.0), full, or none.
+    'audit' => [
+        'ip' => env('AUDIT_IP', 'shorten'),
+    ],
+
     // A monitoring address for IT: GET /health with `Authorization: Bearer <token>` (or ?token=) answers 200 when the Hub and its
     // scheduler are in order and 503 when not. Switched off (404) until a token is set.
     'health' => [
