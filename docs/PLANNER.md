@@ -33,4 +33,4 @@ itself while the tab is visible. Notifications only ever lead to pages of this s
 ## Launcher tile and home
 
 The home page shows a "Today" card (what is due or overdue, and reminders for the next 24 hours). Add the tile with
-`kind: native`, `key: planner` in `apps.yaml` (the demo, skeleton and Dryfo packs have it).
+`kind: native`, `key: planner` in `apps.yaml` (the demo and skeleton packs have it).

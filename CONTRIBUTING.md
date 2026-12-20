@@ -11,6 +11,16 @@ Thanks for helping! Issues and pull requests are welcome.
 - **Guests see the least possible.** Anything reachable without signing in returns only what the pack marks public (for rooms: busy or free, never titles or names).
 - **Evidence is append-only.** Never update or delete audit logs; record important actions with `Audit::log()`.
 - **Modules plug in, they do not patch the core.** See [docs/MODULE_GUIDE.md](docs/MODULE_GUIDE.md).
+- **Personal data is minimal and has an end.** Anything new that stores personal data needs a retention rule (see `app/Support/Privacy.php`), a line in `app/Support/PrivacyInventory.php`, and must not put names or emails into `Audit::log()` metadata (a test checks this). See [docs/PRIVACY.md](docs/PRIVACY.md).
+- **Demo data only** in tests, docs, screenshots and issues: the fictional Helios Foods pack, or invented people. Never a real company's.
+
+## Ways to help
+
+- **Try it for your company** with [docs/QUICKSTART.md](docs/QUICKSTART.md) and tell us where you got stuck: that is the most useful report there is.
+- **Translate** the interface into your language: [docs/TRANSLATING.md](docs/TRANSLATING.md).
+- **Improve the docs**, especially the places where a guide assumed something you did not know.
+- **Fix a bug or build a module.** For anything bigger than a bug fix, open an issue first so we can agree on the shape before you spend a weekend on it.
+- **Share a pack idea**: a department or role structure that worked for a kind of company (never a real company's data).
 
 ## Development
 
@@ -28,3 +38,5 @@ Before opening a pull request:
 vendor/bin/pint
 php artisan test
 ```
+
+The pull request template has a short checklist. Add a line to [CHANGELOG.md](CHANGELOG.md) for anything people will notice. By contributing you agree your work is released under the Apache-2.0 licence of this project; please follow the [code of conduct](CODE_OF_CONDUCT.md).

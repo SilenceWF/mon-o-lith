@@ -30,7 +30,7 @@ would do; **Enter** does it. Words can be English or Greek, in any case and with
 | `todo call Maria tomorrow` · `εργασία να πάρω γάλα Παρασκευή` | adds a to-do, with the day if you wrote one |
 | `remind me to send the report friday 15:00` · `θύμισέ μου να τηλεφωνήσω σε 2 ώρες` | sets a reminder (a moment is needed: a day, a time or "in 2h") |
 | `book 0A tomorrow 10-11 budget review` · `κλείσε αίθουσα 0A αύριο 10-11 σύσκεψη` | **books the room**: the room is found by any word of its name, key or area, the other words are the title |
-| `visitor Maria Papadopoulou from ACME tomorrow 10:00` · `επισκέπτης Μαρία Νικολάου από Dryfo αύριο 11:30` | announces a visitor to the front desk, with you as the host |
+| `visitor Maria Papadopoulou from ACME tomorrow 10:00` · `επισκέπτης Μαρία Νικολάου από Globex αύριο 11:30` | announces a visitor to the front desk, with you as the host |
 | `room tomorrow 14:00-15:30` · `αίθουσα αύριο 10:00` | opens *Find a room* already filled in |
 | `new board Q1 planning` · `νέος πίνακας Προγραμματισμός` | creates a personal board and opens it |
 | `take laptop` · `return laptop` · `παρε προβολέας` | opens Equipment with the search filled in |

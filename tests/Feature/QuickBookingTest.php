@@ -177,7 +177,7 @@ class QuickBookingTest extends TestCase
             'visitor Maria Papadopoulou, ACME Ltd 10:00' => ['Maria Papadopoulou', 'ACME Ltd', 'today · 10:00'],
             'visitor Maria Papadopoulou ACME Ltd tomorrow' => ['Maria Papadopoulou', 'ACME Ltd', 'tomorrow'],
             'visitor Maria' => ['Maria', '', 'today'],
-            'επισκέπτης Μαρία Νικολάου από Dryfo αύριο 11:30' => ['Μαρία Νικολάου', 'Dryfo', 'tomorrow · 11:30'],
+            'επισκέπτης Μαρία Νικολάου από Globex αύριο 11:30' => ['Μαρία Νικολάου', 'Globex', 'tomorrow · 11:30'],
         ] as $line => [$name, $company, $hint]) {
             $action = $this->ask($me, $line)[0];
             $this->assertSame('visitor', $action['id'], $line);

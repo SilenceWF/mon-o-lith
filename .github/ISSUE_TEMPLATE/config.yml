@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/SilenceWF/mon-o-lith/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Getting started
+    url: https://github.com/SilenceWF/mon-o-lith/blob/HEAD/docs/QUICKSTART.md
+    about: Your company on the Hub in 30 minutes. Read this first if something does not work on your first install.

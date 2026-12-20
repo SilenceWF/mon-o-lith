@@ -51,7 +51,7 @@ name: { el: "Ποιότητα", en: "Quality" }
 | `slug` | ✓ | Short id: lowercase letters, digits, `-`, `_`. |
 | `version` | | Your own version label, shown in Admin → Settings. |
 | `company.name` | ✓ | Short name (header, emails, page titles). |
-| `company.hub_name` | | The name of the Hub itself, e.g. `{ el: "Dryfo Hub", en: "Dryfo Hub" }`. Defaults to the company name. |
+| `company.hub_name` | | The name of the Hub itself, e.g. `{ el: "Acme Hub", en: "Acme Hub" }`. Defaults to the company name. |
 | `company.legal_name` | | Footer and emails. |
 | `company.frameworks` | | Optional reference line in the footer, e.g. "Audit trail per ISO/IEC 27001:2022". |
 | `company.contact_email` | | Who people contact for help. |

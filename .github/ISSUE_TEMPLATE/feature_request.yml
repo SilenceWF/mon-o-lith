@@ -1,0 +1,32 @@
+name: Idea or feature request
+description: Something the Hub could do for your company
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation in your company, not the solution. Who does what today, and what is painful?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like the Hub to do?
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Would it help other companies too?
+      description: The engine stays generic; company-specific things belong in a pack (see docs/PACK_GUIDE.md).
+      options:
+        - Yes, most companies
+        - Some companies
+        - Only mine (a pack or a module may be the better home)
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test it
+        - label: I can translate the texts
+        - label: I can build it (see CONTRIBUTING.md)

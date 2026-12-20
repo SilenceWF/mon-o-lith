@@ -8,6 +8,14 @@ colours, backgrounds, departments, roles, app tiles, rooms and people through a 
 
 [Ελληνικά](README.el.md)
 
+**Start here:** [Your company on the Hub in 30 minutes](docs/QUICKSTART.md) · [Company pack guide](docs/PACK_GUIDE.md) ·
+[Privacy (GDPR)](docs/PRIVACY.md) · [Security](SECURITY.md) · [Translating](docs/TRANSLATING.md) · [Contributing](CONTRIBUTING.md) ·
+[Changelog](CHANGELOG.md)
+
+Open source under the Apache-2.0 licence, in English and Greek, for a company of 20 or 2,000 that wants one front door for its internal
+apps and wants to run it itself: your server, your data, no subscription. It is young: complete enough to run a company on, and
+still changing, so please read the [changelog](CHANGELOG.md) before you update.
+
 ## Features
 
 - **One page, no refreshes:** pages change in place (the background, top bar and dock stay), and what other people change shows up by itself: a booking made by a colleague appears on your calendar within seconds.
@@ -105,10 +113,12 @@ Step by step, including an internal-CA certificate, the Apache vhost, firewall a
 
 ## Set it up for your company
 
-1. Copy `packs/_skeleton` to `packs/<your-company>` and fill it in. [docs/PACK_GUIDE.md](docs/PACK_GUIDE.md) explains every file.
-2. Check it: `php artisan pack:install packs/<your-company> --validate-only`.
+1. Create your pack: `php artisan pack:new <your-company> --name="Your Company" --locales=en --admin-name="Your Name" --admin-email=you@your-company.com`. It copies the commented skeleton to `packs/<your-company>` and checks it. [docs/PACK_GUIDE.md](docs/PACK_GUIDE.md) explains every file.
+2. Edit the files, then check them: `php artisan pack:install packs/<your-company> --validate-only`.
 3. Install it: `php artisan pack:install packs/<your-company>` (or upload the zipped folder on the first-run screen).
 4. Adjust people, departments, roles and tiles in **Admin**.
+
+The whole path, with hosting, the scheduler, email and privacy, is in [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
 Keep your pack in a **private** place: `packs/*` is git-ignored here, apart from the skeleton and the demo.
 
@@ -215,6 +225,7 @@ Do not skip `composer install`: updates add libraries (QR codes, push notificati
 
 | Command | What it does |
 | --- | --- |
+| `php artisan pack:new <name>` | Start a new company pack from the skeleton |
 | `php artisan pack:install <folder or zip>` | Install or update a company pack (idempotent) |
 | `php artisan pack:install <path> --validate-only` | Check a pack and list every problem |
 | `php artisan hub:sync-roles` | Give new permissions their default grants after an update |

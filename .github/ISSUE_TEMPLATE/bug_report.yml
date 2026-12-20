@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. **Please do not paste real people's names, emails, bookings or logs from your company.** Use the demo pack
+        (`php artisan pack:install packs/demo`) or invent data. Security problems: use the private form, not this one.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Ideally on the demo pack.
+      placeholder: "1. Sign in as manager@helios-foods.example\n2. Open Visitors …\n3. …"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version (commit or tag)
+      description: "`git rev-parse --short HEAD`"
+  - type: textarea
+    id: env
+    attributes:
+      label: Where does it run?
+      description: PHP version, database (SQLite or MySQL), Docker / Laragon / Linux, browser and device. Administration → Settings → System check lists most of this.
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or log lines
+      description: From `storage/logs/laravel.log`. Remove anything personal first.
+      render: text

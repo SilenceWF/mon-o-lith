@@ -14,7 +14,7 @@ company:
   name: My Company                      # short name shown in the header
   hub_name: { en: "My Company Hub" }    # optional: the name of the Hub itself (defaults to the company name)
   legal_name: My Company S.A.           # used in the footer and in emails
-  frameworks: "Audit trail per ISO/IEC 27001:2022"   # optional reference line in the footer
+  # frameworks: "Audit trail per ISO/IEC 27001:2022"  # optional reference line in the footer; only say what is true for you
   contact_email: it@example.com         # shown to people who need help
 
 locales: [en]               # languages offered in the interface: el, en
