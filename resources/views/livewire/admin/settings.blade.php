@@ -60,6 +60,21 @@
                     <span class="hint">{{ __('admin.settings.frameworks_hint') }}</span>
                 </fieldset>
 
+                <div class="sm:col-span-2">
+                    <label class="label" for="visitorAddress">{{ __('admin.settings.visitor_address') }}</label>
+                    <textarea id="visitorAddress" wire:model="visitorAddress" class="field !min-h-16 py-2" maxlength="300" rows="2"></textarea>
+                    <span class="hint">{{ __('admin.settings.visitor_address_hint') }}</span>
+                </div>
+                <fieldset class="sm:col-span-2">
+                    <legend class="label">{{ __('admin.settings.visitor_info') }}</legend>
+                    <div class="grid gap-2">
+                        @foreach ($locales as $l)
+                            <div class="flex items-start gap-2"><span class="tag mt-2 w-9 justify-center uppercase">{{ $l }}</span><div class="min-w-0 flex-1"><label class="sr-only" for="vi-{{ $l }}">{{ __('admin.settings.visitor_info') }} ({{ strtoupper($l) }})</label><textarea id="vi-{{ $l }}" wire:model="visitorInfo.{{ $l }}" class="field !min-h-16 py-2" maxlength="600" rows="2"></textarea></div></div>
+                        @endforeach
+                    </div>
+                    <span class="hint">{{ __('admin.settings.visitor_info_hint') }}</span>
+                </fieldset>
+
                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm sm:col-span-2">
                     <dt class="text-muted">{{ __('admin.settings.languages') }}</dt><dd class="font-semibold uppercase">{{ implode(' · ', $locales) }} <span class="font-normal text-muted normal-case">({{ __('admin.settings.default') }}: {{ strtoupper((string) setting('default_locale')) }})</span></dd>
                     <dt class="text-muted">{{ __('admin.settings.timezone') }}</dt><dd class="font-semibold">{{ setting('timezone', 'Europe/Athens') }}</dd>

@@ -338,6 +338,26 @@ class PrivacyTest extends TestCase
         Livewire::test(PrivacyPage::class)->call('verifyAudit')->assertSee('The audit trail is intact.');
     }
 
+    public function test_a_visitor_who_asks_to_be_forgotten_is_deleted_by_an_administrator(): void
+    {
+        $host = $this->makeUser(['employee'], ['locale' => 'en']);
+        $v = app(Visitors::class)->register($host, ['name' => 'Forgetful Fiona', 'company' => 'ACME', 'email' => 'fiona@example.com', 'expected_on' => '2026-12-14']);
+        app(Visitors::class)->register($host, ['name' => 'Keep Kevin', 'expected_on' => '2026-12-14']);
+
+        $this->actingAs($this->makeUser(['employee'], ['locale' => 'en']));
+        Livewire::test(PrivacyPage::class)->assertForbidden();
+
+        $page = Livewire::actingAs($this->admin())->test(PrivacyPage::class);
+        $page->set('findVisitor', 'fi')->assertDontSee('Forgetful Fiona'); // too short to search
+        $page->set('findVisitor', 'fiona@')->assertSee('Forgetful Fiona')->assertDontSee('Keep Kevin');
+        $page->call('eraseVisitor', $v->id)->assertDontSee('Forgetful Fiona');
+        $this->assertNull(Visitor::find($v->id));
+        $this->assertSame(1, Visitor::count());
+        $entry = AuditLog::where('action', 'privacy.visitor_erased')->firstOrFail();
+        $this->assertSame($v->id, $entry->metadata['visitor']);
+        $this->assertStringNotContainsString('Fiona', json_encode($entry->metadata));
+    }
+
     public function test_the_page_finds_people_for_a_data_request(): void
     {
         $this->makeUser(['employee'], ['locale' => 'en', 'name' => 'Findable Fay', 'email' => 'fay@company.example']);

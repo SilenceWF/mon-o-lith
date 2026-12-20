@@ -32,6 +32,6 @@
     </div>
 
     @if ($sheet)
-        @include('livewire.visitors.sheet', ['desk' => $desk, 'hosts' => $hosts])
+        @include('livewire.visitors.sheet', ['desk' => $desk, 'hosts' => $hosts, 'invite' => $invite])
     @endif
 </div>

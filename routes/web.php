@@ -70,3 +70,6 @@ require __DIR__.'/myday.php';
 
 // Privacy notice and my data.
 require __DIR__.'/privacy.php';
+
+// The visitor's ticket.
+require __DIR__.'/visitor_ticket.php';

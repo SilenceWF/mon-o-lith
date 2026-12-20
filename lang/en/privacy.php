@@ -41,7 +41,7 @@ return [
         ],
         'visitors' => [
             'name' => 'Visitors', 'what' => 'Name, company, phone, email, purpose, car plate and notes of people you expect, who hosts them and when they came.',
-            'why' => 'To welcome visitors and keep the building safe.',
+            'why' => 'To welcome visitors, to send them an invitation, and to keep the building safe.', 'email_keep' => 'The email address is removed after the day of the visit.',
         ],
         'notifications' => [
             'name' => 'Notifications', 'what' => 'The messages in your bell (reminders, arrivals, deadlines).',
@@ -105,6 +105,13 @@ return [
         'person' => 'A person\'s data on request',
         'person_lead' => 'If somebody asks what the Hub holds about them, find them and download their data. Each download is recorded in the audit trail.',
         'find' => 'Name or email',
+        'visitor' => 'A visitor\'s data on request',
+        'visitor_lead' => 'Visitor records are deleted by themselves after :days days. If a visitor asks to be forgotten sooner, find their record (at least 3 letters) and delete it. It cannot be undone.',
+        'visitor_find' => 'Name, company or email of the visitor',
+        'visitor_delete' => 'Delete',
+        'visitor_confirm' => 'Delete the record of :name for good?',
+        'visitor_none' => 'No visitor found.',
+        'visitor_erased' => 'The visitor record was deleted.',
         'audit' => 'The audit trail',
         'audit_lead' => 'The audit trail cannot be edited. Each entry is chained to the one before, so any change would be seen. It holds numbers and shortened IP addresses, not names or emails.',
         'verify' => 'Check that it is intact',

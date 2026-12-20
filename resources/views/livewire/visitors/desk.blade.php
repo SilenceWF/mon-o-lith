@@ -18,7 +18,7 @@
     <div class="mt-4 flex flex-wrap items-center gap-3">
         <div class="relative min-w-0 flex-1 basis-64">
             <label class="sr-only" for="v-find">{{ __('visitors.desk.find') }}</label>
-            <input id="v-find" type="search" class="field" wire:model.live.debounce.300ms="find" placeholder="{{ __('visitors.desk.find') }}" autocomplete="off">
+            <input id="v-find" type="search" class="field" wire:model.live.debounce.300ms="find" placeholder="{{ __('visitors.desk.find') }}" autocomplete="off" x-init="if (matchMedia('(pointer: fine)').matches) $el.focus()">
         </div>
         <p class="flex gap-2 text-sm font-bold"><span class="tag">{{ __('visitors.desk.count_expected', ['count' => $expected->count()]) }}</span><span class="tag !bg-ok/15 !text-ok">{{ __('visitors.desk.count_onsite', ['count' => $onSite->count()]) }}</span></p>
     </div>
@@ -30,7 +30,7 @@
                     <h2 id="dg-{{ $key }}" class="eyebrow mb-2">{{ __('visitors.desk.groups.'.$key) }} · {{ $list->count() }}</h2>
                     <ul class="space-y-2">
                         @foreach ($list as $v)
-                            @include('livewire.visitors.row', ['v' => $v, 'showHost' => true, 'actions' => 'desk'])
+                            @include('livewire.visitors.row', ['v' => $v, 'showHost' => true, 'actions' => 'desk', 'highlight' => $highlight])
                         @endforeach
                     </ul>
                 </section>
@@ -46,6 +46,6 @@
     </div>
 
     @if ($sheet)
-        @include('livewire.visitors.sheet', ['desk' => true, 'hosts' => $hosts])
+        @include('livewire.visitors.sheet', ['desk' => true, 'hosts' => $hosts, 'invite' => $invite])
     @endif
 </div>

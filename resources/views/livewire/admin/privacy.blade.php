@@ -78,6 +78,24 @@
         @endif
     </section>
 
+    {{-- A visitor asks to be forgotten --}}
+    <section class="glass mt-8 !rounded-2xl p-5" aria-labelledby="pv-visitor">
+        <h2 id="pv-visitor" class="text-xl font-extrabold">{{ __('privacy.admin.visitor') }}</h2>
+        <p class="mt-1 text-ink/80">{{ __('privacy.admin.visitor_lead', ['days' => $retention->value('visitors')]) }}</p>
+        <label class="label mt-3" for="pv-find-visitor">{{ __('privacy.admin.visitor_find') }}</label>
+        <input id="pv-find-visitor" type="search" class="field max-w-md" wire:model.live.debounce.300ms="findVisitor" autocomplete="off">
+        @if ($visitors->isNotEmpty())
+            <ul class="mt-3 space-y-1">
+                @foreach ($visitors as $v)
+                    <li wire:key="pv-v-{{ $v->id }}" class="flex flex-wrap items-center gap-3"><span class="min-w-0 flex-1 truncate font-semibold">{{ $v->name }} <span class="font-normal text-ink/70">· {{ collect([$v->company, $v->email, $v->expected_on->format('d/m/Y')])->filter()->implode(' · ') }}</span></span>
+                        <button type="button" class="btn btn-sm !text-bad" wire:click="eraseVisitor({{ $v->id }})" wire:confirm="{{ __('privacy.admin.visitor_confirm', ['name' => $v->name]) }}">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('privacy.admin.visitor_delete') }}</button></li>
+                @endforeach
+            </ul>
+        @elseif (mb_strlen(trim($findVisitor)) >= 3)
+            <p class="mt-3 text-ink/75">{{ __('privacy.admin.visitor_none') }}</p>
+        @endif
+    </section>
+
     {{-- The audit trail --}}
     <section class="glass mt-8 !rounded-2xl p-5" aria-labelledby="pv-audit">
         <h2 id="pv-audit" class="text-xl font-extrabold">{{ __('privacy.admin.audit') }}</h2>

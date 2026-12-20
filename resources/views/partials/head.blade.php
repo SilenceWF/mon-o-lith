@@ -2,6 +2,7 @@
 {{-- viewport-fit=cover lets the layout use the whole phone screen; safe-area insets keep it clear of notches. --}}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@isset($noindex)<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">@endisset
 <meta name="theme-color" content="{{ \App\Packs\PackLoader::normaliseColors((array) setting('branding.colors', []))['light']['header'] ?? '#3a1838' }}">
 <title>{{ isset($title) ? $title.' · ' : '' }}{{ setting('company.hub_name') ? loc(setting('company.hub_name')) : setting('company.name', config('app.product')) }}</title>
 @include('partials.theme-boot')

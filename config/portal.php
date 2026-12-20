@@ -42,6 +42,8 @@ return [
     // Visitors' names, companies and plates are personal data: records older than this many days are deleted every night (at least 7).
     'visitors' => [
         'retention_days' => (int) env('VISITORS_RETENTION_DAYS', 90),
+        // How many invitation emails one person can send per day (so the Hub cannot be used to mail strangers in bulk).
+        'invites_per_day' => (int) env('VISITORS_INVITES_PER_DAY', 30),
     ],
 
     // How much of a person's IP address the audit trail keeps (it cannot be edited afterwards, so this is decided when writing):

@@ -13,6 +13,10 @@ company:
     el: "Αρχείο ενεργειών κατά ISO/IEC 27001:2022"
     en: "Audit trail per ISO/IEC 27001:2022"
   contact_email: it@helios-foods.example
+  address: "Helios Foods S.A., 12 Example Street, 100 00 Athens"
+  visitor_info:
+    el: "Η είσοδος επισκεπτών είναι από την οδό Παραδείγματος. Υπάρχει θέση στάθμευσης επισκεπτών δίπλα στην πύλη."
+    en: "The visitors' entrance is on Example Street. Visitor parking is next to the gate."
 
 locales: [el, en]
 default_locale: el

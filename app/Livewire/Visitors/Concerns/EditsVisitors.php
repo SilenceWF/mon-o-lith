@@ -5,8 +5,10 @@ namespace App\Livewire\Visitors\Concerns;
 use App\Models\User;
 use App\Models\Visitor;
 use App\Services\Rooms\Zone;
+use App\Services\Visitors\Invitations;
 use App\Services\Visitors\Visitors;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
 /** The "expect a visitor" sheet, shared by a host's page and the front desk's page. */
@@ -23,6 +25,13 @@ trait EditsVisitors
     public string $company = '';
 
     public string $phone = '';
+
+    public string $email = '';
+
+    public string $inviteLocale = '';
+
+    /** Send the invitation by email when saving. */
+    public bool $sendInvite = false;
 
     public string $purpose = '';
 
@@ -44,7 +53,8 @@ trait EditsVisitors
         $service = app(Visitors::class);
         abort_unless($service->canUse(auth()->user()), 403);
         $this->resetErrorBag();
-        $this->reset('name', 'company', 'phone', 'purpose', 'plate', 'notes', 'time', 'arrivedNow', 'editId');
+        $this->reset('name', 'company', 'phone', 'email', 'inviteLocale', 'sendInvite', 'purpose', 'plate', 'notes', 'time', 'arrivedNow', 'editId');
+        $this->inviteLocale = (string) (auth()->user()->locale ?: setting('default_locale', config('app.locale')));
         $this->date = Zone::now()->format('Y-m-d');
         $this->hostId = auth()->id();
 
@@ -55,6 +65,9 @@ trait EditsVisitors
             $this->name = $visitor->name;
             $this->company = (string) $visitor->company;
             $this->phone = (string) $visitor->phone;
+            $this->email = (string) $visitor->email;
+            $this->inviteLocale = (string) ($visitor->locale ?: $this->inviteLocale);
+            $visitor->ensureTicket();
             $this->purpose = (string) $visitor->purpose;
             $this->plate = (string) $visitor->plate;
             $this->notes = (string) $visitor->notes;
@@ -78,22 +91,50 @@ trait EditsVisitors
         abort_unless($service->canUse($me), 403);
 
         $data = $this->validate([
-            'name' => ['required', 'string', 'max:160'], 'company' => ['nullable', 'string', 'max:160'], 'phone' => ['nullable', 'string', 'max:40'],
+            'name' => ['required', 'string', 'max:160'], 'company' => ['nullable', 'string', 'max:160'], 'phone' => ['nullable', 'string', 'max:40'], 'email' => ['nullable', 'email:rfc', 'max:190'], 'inviteLocale' => ['nullable', 'string', 'max:8'],
             'purpose' => ['nullable', 'string', 'max:200'], 'plate' => ['nullable', 'string', 'max:20'], 'notes' => ['nullable', 'string', 'max:1000'],
             'date' => ['required', 'date_format:Y-m-d'], 'time' => ['nullable', 'date_format:H:i'], 'hostId' => ['nullable', 'integer'],
         ], [], [
-            'name' => __('visitors.fields.name'), 'company' => __('visitors.fields.company'), 'date' => __('visitors.fields.date'), 'time' => __('visitors.fields.time'),
+            'name' => __('visitors.fields.name'), 'email' => __('visitors.fields.email'), 'company' => __('visitors.fields.company'), 'date' => __('visitors.fields.date'), 'time' => __('visitors.fields.time'),
         ]);
-        $input = ['name' => $data['name'], 'company' => $data['company'] ?? null, 'phone' => $data['phone'] ?? null, 'purpose' => $data['purpose'] ?? null,
+        $input = ['name' => $data['name'], 'company' => $data['company'] ?? null, 'phone' => $data['phone'] ?? null, 'email' => $data['email'] ?? null, 'locale' => $data['inviteLocale'] ?? null, 'purpose' => $data['purpose'] ?? null,
             'plate' => $data['plate'] ?? null, 'notes' => $data['notes'] ?? null, 'expected_on' => $data['date'], 'expected_time' => $data['time'] ?? null, 'host_id' => $data['hostId'] ?? null];
 
         if ($this->editId) {
-            $service->update($me, Visitor::findOrFail($this->editId), $input);
+            $visitor = $service->update($me, Visitor::findOrFail($this->editId), $input);
         } else {
-            $service->register($me, $input, $this->arrivedNow && $service->isFrontDesk($me));
+            $visitor = $service->register($me, $input, $this->arrivedNow && $service->isFrontDesk($me));
         }
-        $this->dispatch('toast', text: __('visitors.saved', ['name' => $input['name']]));
+
+        if ($this->sendInvite && filled($visitor->email)) {
+            try {
+                app(Invitations::class)->send($me, $visitor->fresh());
+            } catch (ValidationException $e) {
+                // The visit is saved; stay here so the address or the mail set-up can be put right, and say what went wrong.
+                $this->editId = $visitor->id;
+                $this->addError('email', $e->errors()['email'][0] ?? __('visitors.invite.errors.failed'));
+
+                return;
+            }
+            $this->dispatch('toast', text: __('visitors.invite.sent', ['email' => $visitor->email]));
+        } else {
+            $this->dispatch('toast', text: __('visitors.saved', ['name' => $input['name']]));
+        }
         $this->closeSheet();
+    }
+
+    /** What the sheet needs to know about invitations. @return array{mail: bool, locales: array<int, string>, url: ?string, invited: ?string, limit: int} */
+    protected function inviteInfo(): array
+    {
+        $invitations = app(Invitations::class);
+        $visitor = $this->editId ? Visitor::find($this->editId) : null;
+
+        return [
+            'mail' => $invitations->canSendMail(), 'locales' => ui_locales(), 'limit' => $invitations->dailyLimit(),
+            'url' => $visitor ? $invitations->url($visitor) : null,
+            'code' => $visitor?->codeLabel(),
+            'invited' => $visitor?->invited_at ? local_dt($visitor->invited_at, 'd/m/Y H:i') : null,
+        ];
     }
 
     /** @return Collection<int, User> the people a visitor can be for (the front desk picks) */

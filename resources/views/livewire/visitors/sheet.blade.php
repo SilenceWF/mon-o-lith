@@ -48,6 +48,42 @@
                 <span class="hint">{{ __('visitors.fields.notes_hint') }}</span>
             </div>
         </div>
+        <fieldset class="rounded-xl border border-line bg-surface/50 p-3">
+            <legend class="px-1 text-sm font-bold text-ink/80">{{ __('visitors.invite.title') }}</legend>
+            <p class="text-sm text-ink/75">{{ __('visitors.invite.lead') }}</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label class="label" for="v-email">{{ __('visitors.fields.email') }}</label>
+                    <input id="v-email" type="email" class="field" wire:model="email" maxlength="190" autocomplete="off" inputmode="email" @error('email') aria-invalid="true" @enderror>
+                    <x-directory.error for="email" />
+                    <span class="hint">{{ __('visitors.invite.email_hint') }}</span>
+                </div>
+                @if (count($invite['locales']) > 1)
+                    <div>
+                        <label class="label" for="v-locale">{{ __('visitors.invite.language') }}</label>
+                        <select id="v-locale" class="field" wire:model="inviteLocale">
+                            @foreach ($invite['locales'] as $l)<option value="{{ $l }}">{{ strtoupper($l) }}</option>@endforeach
+                        </select>
+                    </div>
+                @endif
+            </div>
+            @if ($invite['mail'])
+                <label class="mt-3 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-surface/60 px-3"><span class="font-semibold">{{ $invite['invited'] ? __('visitors.invite.send_again') : __('visitors.invite.send') }}<span class="block text-sm font-normal text-ink/70">{{ __('visitors.invite.send_hint') }}</span></span><input type="checkbox" class="switch" wire:model="sendInvite"></label>
+            @else
+                <p class="mt-3 text-sm text-ink/75">{{ __('visitors.invite.mail_off') }}</p>
+            @endif
+            @if ($invite['invited'])<p class="mt-2 text-sm font-semibold text-ok">{{ __('visitors.invite.sent_on', ['when' => $invite['invited']]) }}</p>@endif
+            @if ($invite['url'])
+                <div class="mt-3" x-data="{ copied: false }">
+                    <label class="label" for="v-link">{{ __('visitors.invite.link') }}</label>
+                    <div class="flex items-center gap-2">
+                        <input id="v-link" class="field" readonly value="{{ $invite['url'] }}" @focus="$el.select()">
+                        <button type="button" class="btn btn-sm shrink-0" @click="navigator.clipboard?.writeText(@js($invite['url'])); copied = true; setTimeout(() => copied = false, 1800)"><span x-show="!copied">{{ __('visitors.invite.copy') }}</span><span x-show="copied" x-cloak>{{ __('visitors.invite.copied') }}</span></button>
+                    </div>
+                    <span class="hint">{{ __('visitors.invite.code_hint', ['code' => $invite['code']]) }}</span>
+                </div>
+            @endif
+        </fieldset>
         @if ($desk && ! $editId)
             <label class="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-surface/60 px-3"><span class="font-semibold">{{ __('visitors.walk_in') }}<span class="block text-sm font-normal text-ink/70">{{ __('visitors.walk_in_hint') }}</span></span><input type="checkbox" class="switch" wire:model="arrivedNow"></label>
         @endif

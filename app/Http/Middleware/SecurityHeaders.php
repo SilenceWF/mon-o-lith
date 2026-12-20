@@ -19,7 +19,9 @@ class SecurityHeaders
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-        $response->headers->set('Referrer-Policy', 'same-origin');
+        if (! $response->headers->has('Referrer-Policy')) { // a page with a secret in its address (a visitor's ticket) sets a stricter one
+            $response->headers->set('Referrer-Policy', 'same-origin');
+        }
         // Nothing in the Hub needs the camera, microphone or location.
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         if ($request->isSecure()) {

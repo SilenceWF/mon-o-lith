@@ -16,7 +16,7 @@ in **Administration → Privacy and data**.
 
 | What | Default | Range | Why |
 |---|---|---|---|
-| Visitor records (name, company, phone, plate…) | 90 days after the visit | 7–365 | Needed to welcome the visitor and for building safety, not for long. |
+| Visitor records (name, company, phone, plate…) | 90 days after the visit | 7–365 | Needed to welcome the visitor and for building safety, not for long. The invitation email address is removed the day after the visit. |
 | Notifications in the bell | 90 days | 7–730 | Convenience only. |
 | Notification devices not used | 90 days | 30–365 | A browser that has not used the Hub in months is gone. Active devices renew themselves. |
 | People who left: anonymised after | 12 months | 0–120 (`0` = never automatically) | Time for handovers, final reconciliations and last questions. |
@@ -47,6 +47,7 @@ The legal bases it lists are *suggestions*; your DPO decides.
 |---|---|
 | "What do you have about me?" (access, portability, art. 15 and 20) | **/me/data** (user menu → *Privacy and my data*) downloads a JSON file with the person's own data. It leaves out other people's data and secrets (passwords, device keys). |
 | Somebody asks you, not the Hub | **Administration → Privacy and data → A person's data on request**: find them and download the same file. Each download is recorded in the audit trail. |
+| A visitor asks to be forgotten | **Administration → Privacy and data → A visitor's data on request**: find the record (name, company or email) and delete it now. |
 | "Delete me" (erasure, art. 17) | Deactivate the person (**Administration → People**), then **Anonymise** on the Privacy page. Or wait: it happens by itself after the period. It cannot be undone. |
 | People who leave | Deactivating (or the Entra sync doing it) starts the clock. Reactivating stops it. |
 

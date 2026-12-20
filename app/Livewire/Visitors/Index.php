@@ -32,7 +32,7 @@ class Index extends Component
             'today' => $mine->filter(fn (Visitor $v) => $v->expected_on->format('Y-m-d') === $today)->values(),
             'upcoming' => $mine->filter(fn (Visitor $v) => $v->expected_on->format('Y-m-d') > $today)->values(),
             'earlier' => $mine->filter(fn (Visitor $v) => $v->expected_on->format('Y-m-d') < $today)->sortByDesc('expected_on')->values(),
-            'desk' => $visitors->isFrontDesk($me), 'hosts' => $this->hostChoices(),
+            'desk' => $visitors->isFrontDesk($me), 'hosts' => $this->hostChoices(), 'invite' => $this->sheet ? $this->inviteInfo() : null,
         ])->title(__('visitors.title'));
     }
 }

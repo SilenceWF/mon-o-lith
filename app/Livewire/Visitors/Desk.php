@@ -5,8 +5,10 @@ namespace App\Livewire\Visitors;
 use App\Livewire\Visitors\Concerns\EditsVisitors;
 use App\Models\Visitor;
 use App\Services\Rooms\Zone;
+use App\Services\Visitors\Invitations;
 use App\Services\Visitors\Visitors;
 use Carbon\CarbonImmutable;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -20,14 +22,40 @@ class Desk extends Component
 
     public string $find = '';
 
+    /** The visit just found by a scan or a typed code. */
+    #[Locked]
+    public ?int $highlight = null;
+
     public function mount(): void
     {
         abort_unless(app(Visitors::class)->isFrontDesk(auth()->user()), 403);
         $this->normaliseDay();
     }
 
+    /** A scanner types the ticket address (or someone types the short code): jump to that visit. */
+    public function updatedFind(string $value): void
+    {
+        $visitor = app(Invitations::class)->lookup($value);
+        if (! $visitor) {
+            $this->highlight = null;
+
+            return;
+        }
+        $this->find = '';
+        if ($visitor->cancelled_at !== null) {
+            $this->highlight = null;
+            $this->dispatch('toast', text: __('visitors.desk.scan_cancelled', ['name' => $visitor->name]));
+
+            return;
+        }
+        $this->day = $visitor->expected_on->format('Y-m-d');
+        $this->highlight = $visitor->id;
+        $this->dispatch('toast', text: __('visitors.desk.scan_found', ['name' => $visitor->name]));
+    }
+
     public function go(string $when): void
     {
+        $this->highlight = null;
         $this->normaliseDay();
         $date = CarbonImmutable::createFromFormat('Y-m-d', $this->day, Zone::tz());
         $this->day = match ($when) {
@@ -40,6 +68,7 @@ class Desk extends Component
     public function arrived(int $id, ?string $badge = null): void
     {
         $visitor = app(Visitors::class)->checkIn(auth()->user(), Visitor::findOrFail($id), $badge);
+        $this->highlight = null;
         $this->dispatch('toast', text: __('visitors.checked_in', ['name' => $visitor->name]));
     }
 
@@ -74,7 +103,7 @@ class Desk extends Component
             'expected' => $all->filter(fn (Visitor $v) => $v->arrived_at === null)->values(),
             'onSite' => $all->filter(fn (Visitor $v) => $v->arrived_at !== null && $v->left_at === null)->values(),
             'gone' => $all->filter(fn (Visitor $v) => $v->left_at !== null)->values(),
-            'isToday' => $this->day === Zone::now()->format('Y-m-d'), 'hosts' => $this->hostChoices(),
+            'isToday' => $this->day === Zone::now()->format('Y-m-d'), 'hosts' => $this->hostChoices(), 'invite' => $this->sheet ? $this->inviteInfo() : null,
             'dayLabel' => CarbonImmutable::createFromFormat('Y-m-d', $this->day, Zone::tz())->locale(app()->getLocale())->isoFormat('dddd D MMMM'),
         ])->title(__('visitors.desk.title'));
     }

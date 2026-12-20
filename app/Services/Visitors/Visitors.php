@@ -46,7 +46,7 @@ class Visitors
     /**
      * Announce a visitor.
      *
-     * @param  array{name: string, company?: ?string, phone?: ?string, purpose?: ?string, plate?: ?string, notes?: ?string, expected_on: string, expected_time?: ?string, host_id?: ?int}  $data
+     * @param  array{name: string, company?: ?string, phone?: ?string, email?: ?string, locale?: ?string, purpose?: ?string, plate?: ?string, notes?: ?string, expected_on: string, expected_time?: ?string, host_id?: ?int}  $data
      *
      * @throws ValidationException
      */
@@ -67,6 +67,7 @@ class Visitors
         }
 
         $visitor = Visitor::create($this->fields($data) + ['host_id' => $host->id, 'created_by' => $by->id]);
+        $visitor->ensureTicket();
         Audit::log('visitor.registered', $visitor, ['host' => $host->id]);
         if ($arrivedNow && $desk) {
             $this->checkIn($by, $visitor);
@@ -155,6 +156,8 @@ class Visitors
             'name' => mb_substr(trim((string) $data['name']), 0, 160),
             'company' => $clean($data['company'] ?? null, 160),
             'phone' => $clean($data['phone'] ?? null, 40),
+            'email' => ($e = $clean($data['email'] ?? null, 190)) ? mb_strtolower($e) : null,
+            'locale' => in_array($data['locale'] ?? null, ui_locales(), true) ? $data['locale'] : null,
             'purpose' => $clean($data['purpose'] ?? null, 200),
             'plate' => ($p = $clean($data['plate'] ?? null, 20)) ? mb_strtoupper($p) : null,
             'notes' => $clean($data['notes'] ?? null, 1000),

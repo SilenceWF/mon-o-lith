@@ -42,6 +42,11 @@ class Settings extends Component
 
     public string $privacyContact = '';
 
+    public string $visitorAddress = '';
+
+    /** @var array<string, string> per language */
+    public array $visitorInfo = [];
+
     /** @var array<string, string> locale => text */
     public array $frameworks = [];
 
@@ -79,6 +84,9 @@ class Settings extends Component
             'legalName' => 'nullable|string|max:190',
             'contactEmail' => 'nullable|email|max:190',
             'privacyContact' => 'nullable|string|max:190',
+            'visitorAddress' => 'nullable|string|max:300',
+            'visitorInfo' => 'array',
+            'visitorInfo.*' => 'nullable|string|max:600',
             'frameworks' => 'array',
             'frameworks.*' => 'nullable|string|max:190',
         ]);
@@ -89,6 +97,8 @@ class Settings extends Component
         $this->put($after, 'legal_name', trim($this->legalName));
         $this->put($after, 'contact_email', trim($this->contactEmail));
         $this->put($after, 'privacy_contact', trim($this->privacyContact));
+        $this->put($after, 'address', trim($this->visitorAddress));
+        $this->put($after, 'visitor_info', $this->texts($this->visitorInfo));
         $this->put($after, 'hub_name', $this->texts($this->hubName));
         $this->put($after, 'frameworks', $this->texts($this->frameworks));
 
@@ -276,6 +286,8 @@ class Settings extends Component
         $this->legalName = (string) ($company['legal_name'] ?? '');
         $this->contactEmail = (string) ($company['contact_email'] ?? '');
         $this->privacyContact = loc($company['privacy_contact'] ?? '');
+        $this->visitorAddress = loc($company['address'] ?? '');
+        $this->visitorInfo = $this->perLocale($company['visitor_info'] ?? null, $locales);
         $this->hubName = $this->perLocale($company['hub_name'] ?? null, $locales);
         $this->frameworks = $this->perLocale($company['frameworks'] ?? null, $locales);
     }
