@@ -28,7 +28,7 @@ class GlassCssTest extends TestCase
     {
         $glass = $this->utility('glass');
         // Take out the ::before block, what is left must not mention backdrop-filter.
-        $outside = preg_replace('/&::before \{.*?\n    \}/s', '', $glass);
+        $outside = preg_replace('/&(?:\[data-drawn\])?::before \{.*?\n    \}/s', '', $glass);
 
         $this->assertStringContainsString('&::before', $glass);
         $this->assertSame(0, substr_count($outside, 'backdrop-filter'), 'a backdrop-filter on the element traps every menu inside it');
@@ -63,7 +63,7 @@ class GlassCssTest extends TestCase
         $selectors = array_map('trim', $m[1]);
 
         foreach ($selectors as $selector) {
-            $this->assertMatchesRegularExpression('/^(\.rg-head|\.swatch-label|&::before)$/', $selector, "unexpected backdrop-filter on $selector");
+            $this->assertMatchesRegularExpression('/^(\.rg-head|\.swatch-label|&::before|&\[data-drawn\]::before)$/', $selector, "unexpected backdrop-filter on $selector");
         }
     }
 

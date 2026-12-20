@@ -1,14 +1,23 @@
 <div>
-    <section class="pb-2">
-        <p class="eyebrow !text-ink/70">{{ now(setting('timezone', config('app.timezone')))->locale(app()->getLocale())->isoFormat('dddd D MMMM') }}</p>
-        <h1 class="mt-1 text-3xl sm:text-5xl">
-            @if ($user)
-                {{ __('ui.home.greeting.'.$part, ['name' => \Illuminate\Support\Str::of($user->name)->explode(' ')->first()]) }}
-            @else
-                {{ __('ui.home.welcome', ['name' => setting('company.hub_name') ? loc(setting('company.hub_name')) : setting('company.name', config('app.product'))]) }}
-            @endif
-        </h1>
-        <p class="mt-2 max-w-xl text-ink/80">{{ $user ? __('ui.home.lead') : __('ui.home.lead_guest') }}</p>
+    {{-- The greeting. In the Pastel style it sits on an illustrated landscape that follows the time of day (and can be changed). --}}
+    <section class="home-hero pb-2" data-part="{{ $part }}" x-data="{ part: '{{ $part }}' }" :data-part="part">
+        <div class="hero-art" aria-hidden="true">@include('partials.dusk-hills')</div>
+        <div class="hero-copy">
+            <p class="eyebrow">{{ now(setting('timezone', config('app.timezone')))->locale(app()->getLocale())->isoFormat('dddd D MMMM') }}</p>
+            <h1 class="mt-1 text-3xl sm:text-5xl">
+                @if ($user)
+                    {{ __('ui.home.greeting.'.$part, ['name' => \Illuminate\Support\Str::of($user->name)->explode(' ')->first()]) }}
+                @else
+                    {{ __('ui.home.welcome', ['name' => setting('company.hub_name') ? loc(setting('company.hub_name')) : setting('company.name', config('app.product'))]) }}
+                @endif
+            </h1>
+            <p class="lead mt-2 max-w-xl">{{ $user ? __('ui.home.lead') : __('ui.home.lead_guest') }}</p>
+        </div>
+        <div class="hero-scenes" role="group" aria-label="{{ __('ui.home.scene.label') }}">
+            @foreach (['morning' => 'bx-coffee', 'afternoon' => 'bxs-sun', 'evening' => 'bx-landscape', 'night' => 'bxs-moon'] as $key => $icon)
+                <button type="button" @click="part = '{{ $key }}'" :aria-pressed="part === '{{ $key }}' ? 'true' : 'false'" aria-label="{{ __('ui.home.scene.'.$key) }}" title="{{ __('ui.home.scene.'.$key) }}">{!! icon_svg($icon, 'size-[18px]') !!}</button>
+            @endforeach
+        </div>
     </section>
 
     @foreach ($widgets as $widget)

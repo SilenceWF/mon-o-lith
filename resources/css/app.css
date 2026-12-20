@@ -160,6 +160,33 @@
     a {
         text-underline-offset: 3px;
     }
+    ::selection {
+        background: color-mix(in srgb, var(--brand) 32%, transparent);
+    }
+    p, li, dd {
+        text-wrap: pretty;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+}
+
+/* The bar that runs across the top while a page changes: the company's accent, not Livewire's default. */
+:root {
+    --livewire-progress-bar-color: var(--brand);
+}
+
+/* Fingers need bigger targets than pointers. */
+@media (pointer: coarse) {
+    .icon-btn {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .chip, .btn-sm {
+        min-height: 2.75rem;
+    }
 }
 
 /* ── The stage: the customisable background that stays put while pages change ───────────── */
@@ -310,12 +337,16 @@
         mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     }
 
-    /* Safari, Firefox and phones: the WebGL stage draws the bent background (a canvas inside the pane), so the CSS pane keeps only the fill. */
+    /* Safari, Firefox and phones: the WebGL stage draws the bent background (a canvas inside the pane). The CSS pane stays,
+       but only as the blur of whatever page content sits behind the pane; the fill moves to the element itself. */
     &[data-drawn] {
         background-color: var(--lg-fill);
     }
     &[data-drawn]::before {
-        display: none;
+        background: none;
+        box-shadow: none;
+        -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+        backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
     }
 }
 
@@ -329,8 +360,8 @@
 @utility glass-clear {
     /* Apple's clear Liquid Glass: little fill, a thin blur, strong lens, a lit rim. For floating chrome only. */
     @apply glass;
-    --lg-fill: color-mix(in srgb, var(--surface) calc(var(--glass-opacity) * 0.55), transparent);
-    --lg-blur: calc(var(--glass-blur) * 0.22);
+    --lg-fill: color-mix(in srgb, var(--surface) calc(var(--glass-opacity) * 0.68), transparent);
+    --lg-blur: calc(var(--glass-blur) * 0.34);
     --lg-sat: 190%;
     --lg-bright: 1.05;
     --lg-rim-shine: 0.26;
@@ -466,7 +497,7 @@
 }
 
 @utility field {
-    @apply block min-h-11 w-full rounded-xl border border-line px-3.5 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none;
+    @apply block min-h-11 w-full rounded-xl border border-line px-3.5 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/25;
     background-color: color-mix(in srgb, var(--surface) calc(var(--glass-opacity) + (100% - var(--glass-opacity)) * 0.35), transparent);
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 0 var(--glass-rim);
 }
@@ -638,6 +669,9 @@
 /* Phones: a bottom tab bar instead of the dock. */
 .tabbar {
     @apply glass-clear;
+    /* page content scrolls underneath it: a fuller fill and more blur than the other clear glass, so its labels stay readable */
+    --lg-fill: color-mix(in srgb, var(--surface) calc(var(--glass-opacity) * 0.92), transparent);
+    --lg-blur: calc(var(--glass-blur) * 0.7);
     --lg-glass-bend: 3.2;
     position: fixed;
     inset-inline: 0.75rem;

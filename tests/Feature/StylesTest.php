@@ -6,6 +6,7 @@ use App\Livewire\Appearance;
 use App\Support\Settings;
 use App\Support\Styles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -108,5 +109,22 @@ class StylesTest extends TestCase
                 $this->assertStringContainsString("data-preview='$key'", $css, "$key has no preview");
             }
         }
+    }
+
+    public function test_the_home_greeting_carries_the_illustrated_header_for_pastel_to_show(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-14 17:30:00', 'UTC')); // 19:30 in Athens
+        $user = $this->makeUser(['employee'], ['locale' => 'en']);
+
+        $html = $this->actingAs($user)->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="home-hero', $html);
+        $this->assertStringContainsString('data-part="evening"', $html, 'the scene starts at the hour it is');
+        $this->assertStringContainsString('class="dusk"', $html);
+        $this->assertSame(4, substr_count($html, 'aria-pressed') >= 4 ? 4 : 0, 'four buttons to look at the other hours');
+        foreach (['Morning', 'Afternoon', 'Evening', 'Night'] as $hour) {
+            $this->assertStringContainsString('aria-label="'.$hour.'"', $html);
+        }
+        $this->assertStringContainsString('aria-hidden="true"', $html);
     }
 }

@@ -59,6 +59,7 @@ return [
         'lead_guest' => 'Open an app, or sign in to see everything you can use.',
         'apps' => 'Apps',
         'soon' => 'Soon',
+        'scene' => ['label' => 'Time of day', 'morning' => 'Morning', 'afternoon' => 'Afternoon', 'evening' => 'Evening', 'night' => 'Night'],
         'greeting' => [
             'night' => 'Working late, :name?',
             'morning' => 'Good morning, :name',

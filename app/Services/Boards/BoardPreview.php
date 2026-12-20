@@ -16,7 +16,7 @@ class BoardPreview
 
     public function svg(Board $board): string
     {
-        return Cache::remember("board-preview:{$board->id}:{$board->rev}", now()->addDays(7), fn () => $this->draw($board));
+        return Cache::remember("board-preview:v2:{$board->id}:{$board->rev}", now()->addDays(7), fn () => $this->draw($board));
     }
 
     private function draw(Board $board): string
@@ -26,6 +26,8 @@ class BoardPreview
             return '';
         }
 
+        // The picture frames where most of the board is: one stray note a mile away must not shrink everything else to a dot.
+        $els = $this->mostlyTogether($els);
         $minX = $els->min('x');
         $minY = $els->min('y');
         $maxX = $els->max(fn ($e) => $e->x + $e->w);
@@ -57,5 +59,21 @@ class BoardPreview
         }
 
         return $out.'</svg>';
+    }
+
+    /** The items near the middle of the pack: those within a few typical distances of the median centre. */
+    private function mostlyTogether($els)
+    {
+        if ($els->count() < 5) {
+            return $els;
+        }
+        $cx = $els->map(fn ($e) => $e->x + $e->w / 2)->sort()->values();
+        $cy = $els->map(fn ($e) => $e->y + $e->h / 2)->sort()->values();
+        $mid = intdiv($els->count(), 2);
+        [$mx, $my] = [$cx[$mid], $cy[$mid]];
+        $spread = max(400.0, ($cx[(int) floor($els->count() * 0.75)] - $cx[(int) floor($els->count() * 0.25)]) * 3, ($cy[(int) floor($els->count() * 0.75)] - $cy[(int) floor($els->count() * 0.25)]) * 3);
+        $near = $els->filter(fn ($e) => abs($e->x + $e->w / 2 - $mx) <= $spread && abs($e->y + $e->h / 2 - $my) <= $spread);
+
+        return $near->isEmpty() ? $els : $near->values();
     }
 }
