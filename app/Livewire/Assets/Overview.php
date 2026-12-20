@@ -29,6 +29,13 @@ class Overview extends Component
 
     public string $q = '';
 
+    /** Set by a QR sticker (/equipment/i/{code}): that item's take or return sheet opens at once. */
+    #[Url(as: 'item', except: '')]
+    public string $item = '';
+
+    /** A line above the list when a scan could not do what it was meant to. */
+    public ?string $scanNote = null;
+
     #[Locked]
     public ?int $takeId = null;
 
@@ -44,6 +51,42 @@ class Overview extends Component
 
     /** @var string[] */
     public array $problems = [];
+
+    public function mount(Equipment $equipment): void
+    {
+        if ($this->item === '') {
+            return;
+        }
+        $code = strtolower($this->item);
+        $this->item = '';
+        $me = auth()->user();
+        $asset = $me && $equipment->canView($me) ? Asset::active()->with(['category', 'openLoan'])->where('code', $code)->first() : null;
+        if (! $asset) {
+            $this->scanNote = __('assets.scan.unknown');
+
+            return;
+        }
+        $this->q = (string) ($asset->tag ?: $asset->name);
+        if ($loan = $asset->openLoan) {
+            if ($equipment->canReturn($me, $loan)) {
+                $this->startReturn($loan->id);
+            } else {
+                $this->scanNote = __('assets.scan.taken', ['name' => $asset->name, 'holder' => $loan->holder?->name ?? '—']);
+            }
+
+            return;
+        }
+        if ($asset->isOutOfService()) {
+            $this->scanNote = __('assets.scan.out', ['name' => $asset->name]);
+
+            return;
+        }
+        if ($equipment->canTake($me, $asset)) {
+            $this->startTake($asset->id);
+        } else {
+            $this->scanNote = __('assets.scan.cannot', ['name' => $asset->name]);
+        }
+    }
 
     public function pick(string $key): void
     {

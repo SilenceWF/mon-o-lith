@@ -8,6 +8,7 @@
 @import 'tailwindcss';
 @import './board.css';
 @import './styles.css';
+@import './print.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

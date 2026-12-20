@@ -2,6 +2,9 @@
     @include('livewire.assets.partials.subnav', ['current' => 'overview'])
     <h1 class="text-3xl sm:text-4xl">{{ __('assets.title') }}</h1>
     <p class="mt-1 text-ink/75">{{ __('assets.intro') }}</p>
+    @if ($scanNote)
+        <div class="glass-tint mt-4 flex items-start gap-3 !rounded-2xl p-4" role="status">{!! icon_svg('bx-qr-scan', 'mt-0.5 size-6 shrink-0 text-brand') !!}<p class="font-bold">{{ $scanNote }}</p></div>
+    @endif
 
     @if ($summary->isEmpty())
         <div class="glass mt-6 !rounded-2xl p-8 text-center">

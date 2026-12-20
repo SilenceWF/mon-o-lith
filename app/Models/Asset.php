@@ -19,6 +19,36 @@ class Asset extends Model implements DepartmentScoped
         return ['is_active' => 'boolean', 'out_of_service_at' => 'datetime'];
     }
 
+    protected static function booted(): void
+    {
+        // Every item gets the code its QR sticker will carry.
+        static::creating(function (Asset $asset) {
+            if (! $asset->code) {
+                do {
+                    $asset->code = self::newCode();
+                } while (self::where('code', $asset->code)->exists());
+            }
+        });
+    }
+
+    /** 8 characters without the look-alikes (0 O 1 I l). */
+    public static function newCode(): string
+    {
+        $alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+        $out = '';
+        for ($i = 0; $i < 8; $i++) {
+            $out .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+
+        return $out;
+    }
+
+    /** The address a QR sticker carries: scanning it opens this item with the right button ready. */
+    public function scanUrl(): string
+    {
+        return route('assets.scan', $this->code);
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(AssetCategory::class, 'category_id');

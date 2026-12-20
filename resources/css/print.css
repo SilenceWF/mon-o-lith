@@ -1,0 +1,107 @@
+/* ── Print: label sheets and plain pages ──────────────────────────────────────────────────────
+   The label sheet (Equipment → Labels) is black on white whatever the theme is, so it scans and prints well. Printing
+   any page drops the chrome and the glass. */
+
+.sticker-sheet {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(var(--lw), 1fr));
+}
+
+.sticker-sheet-large {
+    --lw: 9.2cm;
+    --qr: 3.4cm;
+}
+
+.sticker-sheet-small {
+    --lw: 6.2cm;
+    --qr: 2.3cm;
+}
+
+.sticker {
+    display: flex;
+    align-items: center;
+    gap: 0.35cm;
+    padding: 0.3cm;
+    margin: 0;
+    border: 1px dashed #b9b4bd;
+    border-radius: 6px;
+    background: #fff;
+    color: #111;
+    break-inside: avoid;
+}
+
+.sticker-qr {
+    flex: none;
+    width: var(--qr);
+    height: var(--qr);
+}
+
+.sticker-qr .qr {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sticker figcaption {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.08cm;
+    line-height: 1.2;
+}
+
+.sticker figcaption strong {
+    font-size: 0.42cm;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.sticker-sheet-small figcaption strong {
+    font-size: 0.34cm;
+}
+
+.sticker figcaption span {
+    font-size: 0.34cm;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.sticker figcaption small {
+    font-size: 0.26cm;
+    color: #55505a;
+}
+
+@media print {
+    @page {
+        margin: 1cm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    #stage,
+    .dock,
+    .tabbar,
+    header,
+    footer,
+    .no-print,
+    #sakuga-fx,
+    [x-cloak] {
+        display: none !important;
+    }
+
+    .shell {
+        padding: 0 !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .sticker {
+        border-color: #999;
+    }
+}

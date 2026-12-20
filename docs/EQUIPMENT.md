@@ -69,3 +69,15 @@ Items are matched by `key`, so installing the pack again updates them and never 
 Whether an item is free is decided by the database: an open loan holds the item's id in a column with a unique index, so
 a second person's attempt at the same instant is refused with "it is with Ann" instead of being recorded twice.
 Returning is claimed the same way. Every take, return and catalogue change is written to the audit trail.
+
+## QR stickers
+
+Every item has a short code of its own (eight characters, no look-alikes such as `0`/`O`) that never changes, even if the tag or the name does. **Equipment → Labels** (for people who manage the catalogue) prints a sheet of stickers: a QR code, the name, the tag and the code, large or small, for everything or one category, with single items switched off if you only need a few. It prints black on white whatever the theme.
+
+Scanning a sticker with the phone camera opens `/equipment/i/{code}`. Visitors are asked to sign in first, then:
+
+- a free item opens its **take** sheet (with destination and fuel for cars);
+- an item the person holds opens its **return** sheet;
+- an item somebody else holds says who has it, an item out of service says so, and a code that matches nothing (a retired item) says that too.
+
+The QR code is generated on the server as an inline SVG (`bacon/bacon-qr-code`), so it stays sharp at any size and nothing is stored. Stickers carry only the address, never a person's data.
