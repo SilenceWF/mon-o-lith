@@ -53,6 +53,11 @@ class RoomsModule implements Module
         return ['rooms-now'];
     }
 
+    public function tile(): ?array
+    {
+        return ['name' => 'rooms.title', 'description' => 'rooms.tile', 'icon' => 'bx-calendar', 'visibility' => 'public'];
+    }
+
     /** Visible to everyone: visitors get the free / busy board, signed-in people the calendar. */
     public function navigation(): array
     {

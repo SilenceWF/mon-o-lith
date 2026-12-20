@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Services\Audit;
+use App\Services\ModuleTiles;
 use App\Services\Roles;
 use App\Services\Roster;
 use App\Support\Icons;
@@ -194,6 +195,7 @@ class PackLoader
 
             $rolesAdded = $this->installRoles($pack['roles']);
             $appsCount = $this->installApps($pack['apps']);
+            app(ModuleTiles::class)->offer(); // native modules the pack does not list still get their tile
 
             [$created, $updated] = $this->roster->apply($pack['people']);
 

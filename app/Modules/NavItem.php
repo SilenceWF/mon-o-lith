@@ -16,6 +16,7 @@ class NavItem
      *                                visitors included)
      * @param  bool  $requireSignIn  hide from visitors
      * @param  bool  $anywhere  count permissions held for a single department too (default: company-wide only)
+     * @param  string  $group  where it sits in the rail: top (home), workspace, company, or bottom (the settings gear); other names make a group of their own
      */
     public function __construct(
         public string $route,
@@ -26,6 +27,7 @@ class NavItem
         public bool $requireSignIn = false,
         public int $order = 50,
         public bool $anywhere = false,
+        public string $group = 'workspace',
     ) {}
 
     public function visibleTo(?User $user): bool

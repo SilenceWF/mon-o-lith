@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Equipment and vehicles',
+    'tile' => 'Who has the laptop or the company car, and what is free',
     'intro' => 'Take a laptop or a company car, and give it back when you are done. This shows what is free right now and who has what. It is not a booking: nothing is reserved ahead.',
     'cancel' => 'Cancel',
     'nav' => ['overview' => 'Overview', 'mine' => 'I have', 'history' => 'History', 'manage' => 'Manage'],

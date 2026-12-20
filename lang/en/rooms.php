@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Meeting rooms',
+    'tile' => 'See which rooms are free and book one',
     'yes' => 'Yes',
     'saved' => 'Saved.',
     'nav' => [

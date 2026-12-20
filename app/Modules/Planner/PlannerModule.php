@@ -44,9 +44,14 @@ class PlannerModule implements Module
         return ['planner-today'];
     }
 
+    public function tile(): ?array
+    {
+        return ['name' => 'planner.title', 'description' => 'planner.tile', 'icon' => 'bx-check-square', 'visibility' => 'permission', 'permission' => 'planner.use'];
+    }
+
     public function navigation(): array
     {
-        return [new NavItem('planner.todos', 'planner.title', 'bx-check-square', ['planner.*'], anyOf: ['planner.use'], requireSignIn: true, order: 30)];
+        return [new NavItem('planner.todos', 'planner.title', 'bx-check-square', ['planner.*'], anyOf: ['planner.use'], requireSignIn: true, order: 30, group: 'workspace')];
     }
 
     public function boot(): void

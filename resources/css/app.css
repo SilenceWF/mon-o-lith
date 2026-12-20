@@ -436,13 +436,128 @@
     color: color-mix(in srgb, var(--ink) 78%, transparent);
 }
 
-/* The left dock on desktop. */
+/*
+ * The rail on the left (tablets and desktops): a full-height floating pane. Icons sit in a fixed 3rem column so they do
+ * not move when it opens; the labels and group titles appear when the pointer or the keyboard is on it, or when it is
+ * kept open (html[data-dock='open'], set from resources/js/app.js and the boot script).
+ */
+.dock {
+    position: fixed;
+    z-index: 45;
+    inset-block: 0.75rem;
+    inset-inline-start: 0.75rem;
+    display: none;
+    width: 4rem;
+    transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 768px) {
+    .dock { display: block; }
+    .shell { padding-inline-start: 5.25rem; transition: padding 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+.dock:hover,
+.dock:focus-within,
+:root[data-dock='open'] .dock {
+    width: 15rem;
+}
+@media (min-width: 768px) {
+    :root[data-dock='open'] .shell { padding-inline-start: 16.25rem; }
+}
+.dock-panel {
+    /* the rail opens over the page, so it keeps the thicker fill of floating glass: labels must stay legible */
+    --lg-fill: color-mix(in srgb, var(--surface) calc(var(--glass-opacity) + (100% - var(--glass-opacity)) * 0.62), transparent);
+    --lg-blur: calc(var(--glass-blur) * 1.4);
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    overflow: hidden;
+}
+.dock-scroll {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.dock-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.25rem;
+}
+.dock-group-title {
+    height: 1.25rem;
+    padding-inline: 0.75rem;
+    overflow: hidden;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.dock-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 0.5rem;
+}
 @utility dock-link {
-    @apply flex size-12 items-center justify-center rounded-2xl text-ink/70 transition hover:bg-soft/80 hover:text-ink;
-    &[aria-current='page'] {
-        @apply bg-brand text-on-brand shadow-lg;
+    display: flex;
+    height: 3rem;
+    width: 100%;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 1rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    &:hover {
+        background: color-mix(in srgb, var(--soft) 80%, transparent);
+        color: var(--ink);
+    }
+    &[aria-current='page'],
+    &[aria-pressed='true'] {
+        background: var(--brand);
+        color: var(--on-brand);
+        box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand) 70%, transparent);
     }
 }
+.dock-icon {
+    display: grid;
+    width: 3rem;
+    flex: none;
+    place-items: center;
+}
+.dock-label {
+    padding-inline-end: 0.75rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.dock:hover .dock-label,
+.dock:focus-within .dock-label,
+:root[data-dock='open'] .dock .dock-label,
+.dock:hover .dock-group-title,
+.dock:focus-within .dock-group-title,
+:root[data-dock='open'] .dock .dock-group-title {
+    opacity: 1;
+}
+/* the pin arrow points the way the rail will go */
+.dock .dock-pin-icon { transition: transform 0.2s; }
+:root[data-dock='open'] .dock .dock-pin-icon { transform: rotate(180deg); }
 
 /* Phones: a bottom tab bar instead of the dock. */
 .tabbar {

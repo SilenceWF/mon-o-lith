@@ -8,9 +8,13 @@
     @php
         $me = auth()->user();
         $nav = app(\App\Support\Navigation::class)->items($me);
+        $navGroups = app(\App\Support\Navigation::class)->grouped($me);
         $hubName = setting('company.hub_name') ? loc(setting('company.hub_name')) : null;
     @endphp
 
+    @include('partials.dock', ['groups' => $navGroups])
+
+    <div class="shell">
     <header x-data class="sticky top-0 z-30 mx-auto max-w-[1400px] px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
         <div class="glass-strong flex items-center gap-2 !rounded-2xl px-3 py-2 sm:gap-3 sm:px-4" data-lens="bar">
             <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
@@ -41,18 +45,7 @@
         </div>
     </header>
 
-    <div class="mx-auto flex max-w-[1400px] gap-5 px-3 sm:px-6">
-        {{-- The dock: desktop and tablets. Phones get the tab bar below. --}}
-        <aside class="sticky top-24 hidden h-max shrink-0 self-start pt-5 md:block" aria-label="{{ __('ui.nav.main') }}">
-            <nav class="glass flex flex-col gap-1 !rounded-3xl p-2">
-                @foreach ($nav as $item)
-                    <a href="{{ route($item->route) }}" wire:navigate class="dock-link" title="{{ __($item->label) }}" @if ($item->isCurrent()) aria-current="page" @endif>
-                        {!! icon_svg($item->icon, 'size-5') !!}<span class="sr-only">{{ __($item->label) }}</span>
-                    </a>
-                @endforeach
-            </nav>
-        </aside>
-
+    <div class="mx-auto max-w-[1400px] px-3 sm:px-6">
         <main class="has-tabbar min-w-0 flex-1 py-5 sm:py-6">
             @include('partials.flash')
             @isset($slot){{ $slot }}@else @yield('content')@endisset
@@ -62,12 +55,9 @@
             </footer>
         </main>
     </div>
+    </div>
 
-    <nav class="tabbar" style="--tabs: {{ count($nav) }}" aria-label="{{ __('ui.nav.main') }}">
-        @foreach ($nav as $item)
-            <a href="{{ route($item->route) }}" wire:navigate class="tab" @if ($item->isCurrent()) aria-current="page" @endif>{!! icon_svg($item->icon, 'size-6') !!}<span class="max-w-full truncate">{{ __($item->label) }}</span></a>
-        @endforeach
-    </nav>
+    @include('partials.tabbar', ['nav' => $nav, 'groups' => $navGroups])
 
     @include('partials.signin-sheet')
     @include('partials.palette', ['nav' => $nav])

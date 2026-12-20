@@ -49,9 +49,14 @@ class AssetsModule implements Module
         return ['assets-now'];
     }
 
+    public function tile(): ?array
+    {
+        return ['name' => 'assets.title', 'description' => 'assets.tile', 'icon' => 'bx-laptop', 'visibility' => 'permission', 'permission' => 'assets.view'];
+    }
+
     public function navigation(): array
     {
-        return [new NavItem('assets.index', 'assets.title', 'bx-laptop', ['assets.*'], anyOf: ['assets.view'], requireSignIn: true, order: 25)];
+        return [new NavItem('assets.index', 'assets.title', 'bx-laptop', ['assets.*'], anyOf: ['assets.view'], requireSignIn: true, order: 50, group: 'company')];
     }
 
     public function boot(): void

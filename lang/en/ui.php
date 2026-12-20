@@ -25,6 +25,10 @@ return [
         'home' => 'Home',
         'logout' => 'Sign out',
         'main' => 'Main menu',
+        'more' => 'More',
+        'pin' => 'Keep the menu open',
+        'unpin' => 'Collapse the menu',
+        'groups' => ['workspace' => 'Workspace', 'company' => 'Company'],
         'admin' => 'Administration',
     ],
     'mail' => [

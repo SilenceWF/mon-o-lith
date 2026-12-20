@@ -44,6 +44,15 @@ interface Module
      */
     public function navigation(): array;
 
+    /**
+     * The launcher tile that opens this module, offered once to every Hub (an administrator may disable, reorder or
+     * delete it afterwards; a company pack may define its own, which wins). Null: the module has no tile.
+     *
+     * @return array{name: string, description: string, icon: string, visibility: string, permission?: string}|null
+     *                                                                                                              translation keys for name and description (written in every language of the Hub)
+     */
+    public function tile(): ?array;
+
     /** Called when the application boots (register routes' view namespaces, listeners…). */
     public function boot(): void;
 }

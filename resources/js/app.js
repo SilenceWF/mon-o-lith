@@ -52,6 +52,21 @@ Alpine.data('themeToggle', (url, signedIn) => ({
     },
 }));
 
+// The rail: kept open or collapsed, remembered in this browser (html[data-dock] is read by the CSS and restored by theme.js).
+Alpine.data('dock', () => ({
+    pinned: document.documentElement.dataset.dock === 'open',
+    toggle() {
+        this.pinned = !this.pinned;
+        document.documentElement.dataset.dock = this.pinned ? 'open' : 'closed';
+        rememberTheme();
+        try {
+            localStorage.setItem('dockPinned', this.pinned ? '1' : '0');
+        } catch (e) {
+            /* private mode */
+        }
+    },
+}));
+
 // ⌘K palette: type to filter, arrows and Enter to go. Matching ignores capitals and Greek accents.
 const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 Alpine.data('palette', (entries) => ({

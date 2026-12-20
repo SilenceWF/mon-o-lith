@@ -2,6 +2,7 @@
 
 return [
     'title' => 'My planner',
+    'tile' => 'To-dos and reminders, just for you',
     'save' => 'Save',
     'cancel' => 'Cancel',
     'nav' => ['todos' => 'To-dos', 'reminders' => 'Reminders'],
