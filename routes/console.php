@@ -22,3 +22,6 @@ Schedule::command('visitors:purge')->dailyAt('03:45')->withoutOverlapping();
 
 // Equipment and vehicles: insurance, KTEO, services… coming up or overdue (each step is announced once).
 Schedule::command('assets:remind-deadlines')->dailyAt('07:30')->withoutOverlapping();
+
+// Proof that the scheduler works: Administration → Health reads it.
+Schedule::command('hub:heartbeat')->everyMinute();

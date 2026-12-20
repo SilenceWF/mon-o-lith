@@ -183,6 +183,11 @@ For changes that show up at once, run Laravel Reverb (`HUB_LIVE=reverb`; Docker:
 
 Back up the database **and** `storage/app/` together. `audit_logs` cannot be changed or deleted (database triggers), and `php artisan audit:verify` detects tampering.
 
+## Is it running properly?
+
+**Administration → Health** shows whether the scheduler (reminders, alerts, data clean-up) runs and whether each job finished,
+and a token-protected `/health` address lets IT's monitoring tool watch it. [docs/HEALTH.md](docs/HEALTH.md)
+
 ## Updating an existing Hub
 
 ```bash

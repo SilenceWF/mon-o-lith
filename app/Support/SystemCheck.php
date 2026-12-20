@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Services\Assets\Qr;
+use App\Services\Health\SchedulerHealth;
 use App\Services\Push\Push;
 use Illuminate\Support\Facades\DB;
 
@@ -75,6 +76,8 @@ class SystemCheck
             }];
         $rows[] = ['key' => 'qr', 'label' => __('admin.system.qr'), 'ok' => app(Qr::class)->available(), 'optional' => true, 'detail' => __('admin.system.composer_missing')];
         $rows[] = ['key' => 'icons', 'label' => __('admin.system.icons'), 'ok' => app(PwaIcon::class)->available(), 'optional' => true, 'detail' => 'PHP: gd'];
+        $scheduler = app(SchedulerHealth::class)->status();
+        $rows[] = ['key' => 'scheduler', 'label' => __('admin.health.scheduler'), 'ok' => $scheduler === 'ok', 'detail' => $scheduler === 'ok' ? __('admin.health.status.ok') : __('admin.health.fix_'.$scheduler)];
         $rows[] = ['key' => 'php', 'label' => 'PHP '.PHP_VERSION, 'ok' => version_compare(PHP_VERSION, '8.3.0', '>='), 'detail' => ''];
         $rows[] = ['key' => 'storage', 'label' => __('admin.system.storage'), 'ok' => is_writable(storage_path('app')), 'detail' => storage_path('app')];
         $exposed = $driver === 'sqlite' && $this->sqliteExposed((string) $db->getConfig('database'));

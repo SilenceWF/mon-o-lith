@@ -44,6 +44,12 @@ return [
         'retention_days' => (int) env('VISITORS_RETENTION_DAYS', 90),
     ],
 
+    // A monitoring address for IT: GET /health with `Authorization: Bearer <token>` (or ?token=) answers 200 when the Hub and its
+    // scheduler are in order and 503 when not. Switched off (404) until a token is set.
+    'health' => [
+        'token' => env('HEALTH_TOKEN'),
+    ],
+
     // Notifications on phones and desktops (Web Push). Needs HTTPS and the browsers' own push services (Google, Apple, Mozilla,
     // Microsoft) to be reachable from the server; without them the bell still works. The hosts listed are the only addresses
     // a device may register: add your own only if you run a push gateway.
