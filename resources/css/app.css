@@ -1,6 +1,7 @@
 @import '@fontsource-variable/manrope/wght.css';
 @import '@fontsource-variable/commissioner/wght.css';
 @import 'tailwindcss';
+@import './board.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

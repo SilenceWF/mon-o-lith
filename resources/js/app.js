@@ -117,5 +117,8 @@ Livewire.interceptRequest(({ onError }) => {
 });
 
 import './rooms.js';
+import { registerBoard } from './board/index.js';
+
+registerBoard(Alpine);
 
 Livewire.start();

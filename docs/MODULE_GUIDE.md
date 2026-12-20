@@ -8,8 +8,8 @@ What a module can contribute:
 | Contribution | Where |
 | --- | --- |
 | Permissions (and which built-in roles get them by default) | `permissions()`, `defaultGrants()` |
-| Entries in the dock and the phone tab bar | `navigation()` |
-| A launcher tile (`kind: native`) | the pack's `apps.yaml`, `key` = the module's key |
+| Entries in the rail on the left and the phone tab bar, in a group (`workspace`, `company`, or your own) | `navigation()` (`NavItem::$group`) |
+| A launcher tile (`kind: native`) | `tile()`: added once, automatically, when the module is new (a pack's `apps.yaml` can still define or replace it) |
 | Widgets on the home page | `homeWidgets()` |
 | A pack file (e.g. `rooms.yaml`) | `packSections()` |
 | Routes, Livewire pages, migrations, language files | ordinary Laravel/Livewire |
@@ -42,10 +42,16 @@ class ExpensesModule implements Module
     public function homeRoute(): ?string { return 'expenses.index'; }
     public function homeWidgets(): array { return []; }
 
+    public function tile(): ?array
+    {
+        // The launcher tile; `name` and `description` are language keys. null: no tile.
+        return ['name' => 'expenses.nav', 'description' => 'expenses.tile', 'icon' => 'bx-receipt', 'visibility' => 'permission', 'permission' => 'expenses.submit'];
+    }
+
     public function navigation(): array
     {
-        // Shown to every signed-in person who may submit; visitors do not see it.
-        return [new NavItem('expenses.index', 'expenses.nav', 'receipt', ['expenses.*'], anyOf: ['expenses.submit'], order: 40)];
+        // Shown to every signed-in person who may submit; visitors do not see it. `group` puts it under a heading in the rail.
+        return [new NavItem('expenses.index', 'expenses.nav', 'bx-receipt', ['expenses.*'], anyOf: ['expenses.submit'], order: 40, group: 'company')];
     }
 
     public function boot(): void {}

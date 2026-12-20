@@ -37,6 +37,11 @@ return [
         ],
     ],
 
+    // Boards: how often an open board asks for other people's changes (seconds; it asks faster while somebody else is there).
+    'boards' => [
+        'poll_seconds' => (int) env('BOARDS_POLL_SECONDS', 3),
+    ],
+
     // Personal background images uploaded by people (stored privately, re-encoded to WebP).
     'backgrounds' => [
         'max_kb' => (int) env('BACKGROUND_MAX_KB', 2048),

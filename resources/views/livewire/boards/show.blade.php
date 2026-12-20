@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
             <a href="{{ route('boards.index') }}" wire:navigate class="btn-ghost btn-sm -ms-3">{!! icon_svg('bx-chevron-left', 'size-4') !!}{{ __('boards.title') }}</a>
-            <h1 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl sm:text-3xl">
+            <h1 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl sm:text-3xl max-sm:!text-xl">
                 <span class="break-words">{{ $board->title }}</span>
                 @if ($board->isArchived())<span class="tag text-sm">{{ __('boards.archived') }}</span>@endif
                 @if ($board->pinned)<span class="tag text-sm">{!! icon_svg('bxs-pin', 'size-3.5') !!}{{ __('boards.pinned') }}</span>@endif
@@ -20,17 +20,17 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @if ($canAdmin)
-                <button type="button" class="btn btn-sm" wire:click="startRename">{!! icon_svg('bx-edit-alt', 'size-4') !!}{{ __('boards.rename') }}</button>
-                <button type="button" class="btn btn-sm" wire:click="openShare">{!! icon_svg('bx-share-alt', 'size-4') !!}{{ __('boards.share') }}</button>
+                <button type="button" class="btn btn-sm" wire:click="startRename">{!! icon_svg('bx-edit-alt', 'size-4') !!}<span class="max-sm:sr-only">{{ __('boards.rename') }}</span></button>
+                <button type="button" class="btn btn-sm" wire:click="openShare">{!! icon_svg('bx-share-alt', 'size-4') !!}<span class=\"max-sm:sr-only\">{{ __('boards.share') }}</span></button>
             @endif
-            @if ($canCreate)<button type="button" class="btn btn-sm" wire:click="duplicate" wire:loading.attr="disabled" wire:target="duplicate">{!! icon_svg('bx-copy', 'size-4') !!}{{ __('boards.duplicate') }}</button>@endif
+            @if ($canCreate)<button type="button" class="btn btn-sm" wire:click="duplicate" wire:loading.attr="disabled" wire:target="duplicate">{!! icon_svg('bx-copy', 'size-4') !!}<span class=\"max-sm:sr-only\">{{ __('boards.duplicate') }}</span></button>@endif
             @if ($canAdmin)
                 @if ($board->isArchived())
-                    <button type="button" class="btn btn-sm" wire:click="archive(false)">{!! icon_svg('bx-archive-out', 'size-4') !!}{{ __('boards.restore') }}</button>
+                    <button type="button" class="btn btn-sm" wire:click="archive(false)">{!! icon_svg('bx-archive-out', 'size-4') !!}<span class=\"max-sm:sr-only\">{{ __('boards.restore') }}</span></button>
                 @else
-                    <button type="button" class="btn btn-sm" wire:click="archive">{!! icon_svg('bx-archive-in', 'size-4') !!}{{ __('boards.archive') }}</button>
+                    <button type="button" class="btn btn-sm" wire:click="archive">{!! icon_svg('bx-archive-in', 'size-4') !!}<span class=\"max-sm:sr-only\">{{ __('boards.archive') }}</span></button>
                 @endif
-                <button type="button" class="btn-danger btn-sm" wire:click="$set('confirmDelete', true)">{!! icon_svg('bx-trash', 'size-4') !!}{{ __('boards.delete') }}</button>
+                <button type="button" class="btn-danger btn-sm" wire:click="$set('confirmDelete', true)">{!! icon_svg('bx-trash', 'size-4') !!}<span class=\"max-sm:sr-only\">{{ __('boards.delete') }}</span></button>
             @endif
         </div>
     </div>

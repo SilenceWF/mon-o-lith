@@ -20,7 +20,7 @@
         'colors' => __('boards.colors'),
     ];
 @endphp
-<section class="board-stage" x-data="board(@js($config))" :class="{ 'is-readonly': !canEdit, 'is-pan': tool === 'hand' || panning }" aria-label="{{ __('boards.canvas.region', ['title' => $board->title]) }}">
+<section class="board-stage" x-data="board(@js($config))" :data-surface="surface" :data-tool="tool" :class="{ 'is-readonly': !canEdit, 'is-pan': panning, 'is-focus': fullscreen }" aria-label="{{ __('boards.canvas.region', ['title' => $board->title]) }}">
     <script type="application/json" x-ref="data">{!! json_encode($elements, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) !!}</script>
 
     <div class="board-viewport" x-ref="viewport" tabindex="0" role="application" aria-label="{{ __('boards.canvas.canvas') }}" aria-describedby="board-keys">
@@ -73,9 +73,9 @@
         <template x-if="sel && sel.hasColor">
             <div class="ctx-group" role="group" aria-label="{{ __('boards.canvas.color') }}">
                 @foreach ($colors as $c)
-                    <button type="button" class="swatch" style="--c: var(--bc-{{ $c }})" :class="{ 'is-on': sel.color === '{{ $c }}' }" :aria-pressed="sel.color === '{{ $c }}' ? 'true' : 'false'" aria-label="{{ __('boards.colors.'.$c) }}" title="{{ __('boards.colors.'.$c) }}" @click="setColor('{{ $c }}')"></button>
+                    <button type="button" class="bswatch" style="--c: var(--bc-{{ $c }})" :class="{ 'is-on': sel.color === '{{ $c }}' }" :aria-pressed="sel.color === '{{ $c }}' ? 'true' : 'false'" aria-label="{{ __('boards.colors.'.$c) }}" title="{{ __('boards.colors.'.$c) }}" @click="setColor('{{ $c }}')"></button>
                 @endforeach
-                <button type="button" class="swatch none" x-show="sel.canClear" :class="{ 'is-on': sel.color === 'none' }" aria-label="{{ __('boards.colors.none') }}" title="{{ __('boards.colors.none') }}" @click="setColor('none')"></button>
+                <button type="button" class="bswatch none" x-show="sel.canClear" :class="{ 'is-on': sel.color === 'none' }" aria-label="{{ __('boards.colors.none') }}" title="{{ __('boards.colors.none') }}" @click="setColor('none')"></button>
             </div>
         </template>
         <template x-if="sel && sel.hasText">
@@ -139,7 +139,7 @@
         </div>
         <div class="board-bar glass" role="group" aria-label="{{ __('boards.canvas.zoom') }}">
             <button type="button" class="tool" aria-label="{{ __('boards.canvas.zoom_out') }}" title="{{ __('boards.canvas.zoom_out') }} (-)" @click="zoomBy(1 / 1.25)">{!! icon_svg('bx-zoom-out', 'size-5') !!}</button>
-            <button type="button" class="tool ctx-pct" aria-label="{{ __('boards.canvas.zoom_100') }}" title="{{ __('boards.canvas.zoom_100') }} (Shift+0)" @click="zoom100()" x-text="zoomPct + '%'"></button>
+            <button type="button" class="tool ctx-pct" :aria-label="zoomPct + '%. ' + i18n.zoom_100" title="{{ __('boards.canvas.zoom_100') }} (Shift+0)" @click="zoom100()" x-text="zoomPct + '%'"></button>
             <button type="button" class="tool" aria-label="{{ __('boards.canvas.zoom_in') }}" title="{{ __('boards.canvas.zoom_in') }} (+)" @click="zoomBy(1.25)">{!! icon_svg('bx-zoom-in', 'size-5') !!}</button>
             <button type="button" class="tool" aria-label="{{ __('boards.canvas.zoom_fit') }}" title="{{ __('boards.canvas.zoom_fit') }} (Shift+1)" @click="zoomFit()">{!! icon_svg('bx-fullscreen', 'size-5') !!}</button>
         </div>
@@ -167,7 +167,7 @@
                 <button type="button" class="icon-btn -me-2 -mt-1" @click="helpOpen = false" aria-label="{{ __('boards.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
             </div>
             <dl class="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-                @foreach (__('boards.keys') as $keys => $what)
+                @foreach (__('boards.keys') as [$keys, $what])
                     <div class="flex items-baseline justify-between gap-3 border-b border-line/50 py-1"><dt class="font-bold">{{ $what }}</dt><dd class="text-end"><kbd class="rounded bg-soft px-1.5 py-0.5 font-bold">{{ $keys }}</kbd></dd></div>
                 @endforeach
             </dl>

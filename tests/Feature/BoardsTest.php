@@ -602,4 +602,41 @@ class BoardsTest extends TestCase
         $nobody = User::create(['name' => 'Nobody', 'email' => 'nobody@example.test', 'is_active' => true]);
         $this->assertEmpty(collect(app(Navigation::class)->items($nobody))->filter(fn ($i) => $i->route === 'boards.index'));
     }
+
+    public function test_every_button_of_the_canvas_calls_something_the_page_component_provides(): void
+    {
+        $blade = file_get_contents(resource_path('views/livewire/boards/stage.blade.php'));
+        $js = file_get_contents(resource_path('js/board/index.js'));
+        preg_match_all('/@click="(?:[^"]*?;\s*)?([A-Za-z0-9]+)\(/', $blade, $m);
+        $this->assertNotEmpty($m[1]);
+        foreach (array_unique($m[1]) as $method) {
+            $this->assertMatchesRegularExpression('/\b'.$method.'\b/', $js, "the canvas buttons call $method(), which board/index.js does not define");
+        }
+        // and every engine method the glue forwards to exists
+        $engine = file_get_contents(resource_path('js/board/engine.js'));
+        preg_match_all("/call\('([A-Za-z0-9]+)'\)/", $js, $forwarded);
+        foreach ($forwarded[1] as $method) {
+            $this->assertMatchesRegularExpression('/^    (?:async )?'.$method.'\(/m', $engine, "engine.js has no $method()");
+        }
+    }
+
+    public function test_the_boards_words_exist_in_both_languages(): void
+    {
+        $flat = fn (array $a, string $prefix = '') => collect($a)->flatMap(fn ($v, $k) => is_array($v) ? $this->flatKeys($v, $prefix.$k.'.') : [$prefix.$k])->all();
+        $en = $this->flatKeys(require base_path('lang/en/boards.php'));
+        $el = $this->flatKeys(require base_path('lang/el/boards.php'));
+        $this->assertSame([], array_values(array_diff($en, $el)), 'missing in Greek');
+        $this->assertSame([], array_values(array_diff($el, $en)), 'only in Greek');
+        $this->assertNotEmpty($flat);
+    }
+
+    private function flatKeys(array $a, string $prefix = ''): array
+    {
+        $out = [];
+        foreach ($a as $k => $v) {
+            is_array($v) ? array_push($out, ...$this->flatKeys($v, $prefix.$k.'.')) : $out[] = $prefix.$k;
+        }
+
+        return $out;
+    }
 }
