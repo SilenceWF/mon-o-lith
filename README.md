@@ -51,6 +51,12 @@ still changing, so please read the [changelog](CHANGELOG.md) before you update.
 | **Appearance:** built-in, company and personal backgrounds. | **Dark theme**, light or follow the device. |
 | ![Booking sheet](docs/screenshots/booking-sheet.jpg) | ![Phone](docs/screenshots/phone-rooms.jpg) |
 | **Booking sheet** with repeat, type and approval. | **On a phone:** tab bar, one room at a time. |
+| ![My day](docs/screenshots/my-day.jpg) | ![Front desk](docs/screenshots/visitors-desk.jpg) |
+| **My day:** meetings, visitors, reminders and to-dos in one list. | **Front desk:** who is expected, who is on site, one tap to check in. |
+| ![A visitor's ticket on a phone](docs/screenshots/visitor-ticket.jpg) | ![Privacy and data](docs/screenshots/privacy.jpg) |
+| **Visitor's ticket:** a QR code and a short code, no account needed. | **Privacy and data:** retention periods, what is kept and why, requests. |
+| ![Health](docs/screenshots/health.jpg) | |
+| **Health:** is the scheduler running, did each job finish. | |
 
 Visitors (not signed in) see the open front door: [docs/screenshots/guest-home.jpg](docs/screenshots/guest-home.jpg). Screenshots show the fictional demo company.
 

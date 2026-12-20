@@ -59,6 +59,7 @@ return [
         'add' => 'Add visitor',
         'find' => 'Search name, company or host…',
         'empty' => 'No visitors for this day.',
+        'code' => 'Code',
         'scan_found' => 'Found :name. Tap Arrived.',
         'scan_cancelled' => 'The visit of :name was cancelled.',
         'count_expected' => ':count expected',

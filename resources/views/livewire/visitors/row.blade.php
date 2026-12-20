@@ -14,12 +14,14 @@
             {{ collect([$v->company, $v->purpose])->filter()->implode(' · ') }}
         </p>
         <p class="truncate text-sm font-semibold text-ink/70">
-            @if ($v->expected_time){{ $v->expected_time }} · @endif
-            @if ($showHost && $v->host){{ __('visitors.visiting', ['host' => $v->host->name]) }} · @endif
-            @if ($v->arrived_at){{ __('visitors.arrived_at', ['time' => local_dt($v->arrived_at, 'H:i')]) }}@endif
-            @if ($v->left_at) · {{ __('visitors.left_at', ['time' => local_dt($v->left_at, 'H:i')]) }}@endif
+            {{ collect([
+                $v->expected_time,
+                $showHost && $v->host ? __('visitors.visiting', ['host' => $v->host->name]) : null,
+                $v->arrived_at ? __('visitors.arrived_at', ['time' => local_dt($v->arrived_at, 'H:i')]) : null,
+                $v->left_at ? __('visitors.left_at', ['time' => local_dt($v->left_at, 'H:i')]) : null,
+            ])->filter()->implode(' · ') }}
         </p>
-        @if ($actions === 'desk' && $status === 'expected' && $v->code)<p class="mt-0.5 text-sm text-ink/70">{{ __('visitors.ticket.code') }} <span class="font-mono font-bold tracking-wider" translate="no">{{ $v->codeLabel() }}</span></p>@endif
+        @if ($actions === 'desk' && $status === 'expected' && $v->code)<p class="mt-0.5 text-sm text-ink/70">{{ __('visitors.desk.code') }} <span class="font-mono font-bold tracking-wider" translate="no">{{ $v->codeLabel() }}</span></p>@endif
         @if ($v->plate || $v->phone || $v->notes)
             <p class="mt-0.5 truncate text-sm text-ink/70">
                 @if ($v->plate){!! icon_svg('bx-car', 'inline size-4 align-text-bottom') !!} {{ $v->plate }} @endif
