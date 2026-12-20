@@ -1,0 +1,527 @@
+/* ── Styles: how the whole Hub looks and feels ───────────────────────────────────────────────
+   <html data-style="glass | clean | minimal | cartoon | pastel"> (App\Support\Styles; chosen per person in Appearance,
+   the company's default in the pack: branding.style). Light and dark theme both work in every style; the company's
+   accent colour stays its own. A style only changes the materials: the neutral colours, panel edges and shadows, the
+   radii, the background and a few details. Everything translucent in the Hub is built from the glass tokens
+   (see "Glass" in app.css), so most of this is redefining those tokens.
+
+   "glass" (Liquid Glass) is the default look and needs nothing here.
+
+   Rules of the house: no style may remove a focus ring, make text on a panel harder to read than 4.5:1, or put a
+   backdrop-filter, opacity or filter on something that contains glass (see the comment on glass in app.css). */
+
+/* ── Shared by the opaque styles: clean, minimal, cartoon ───────────────────────────────────── */
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) {
+    --glass-opacity: 100%;
+    --lg-sat: 100%;
+    --lg-bright: 1;
+    --lg-sheen-a: transparent;
+    --lg-sheen-b: transparent;
+    --lg-rim-low: transparent;
+    --lg-glow: transparent;
+    --lg-arc: 0;
+    --glass-rim: transparent;
+    --glass-edge: transparent;
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .glass::before {
+    /* a plain pane: no blur, no lens, no sheen, no lit edge */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+    box-shadow: none;
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .glass::after {
+    display: none;
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .glass-thin {
+    background-image: none;
+    box-shadow: none;
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) :is(.glass, .glass-strong, .glass-tint) {
+    border-radius: var(--r-glass);
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .dock-panel {
+    --lg-fill: var(--surface);
+    --lg-blur: 0px;
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) .glass-tint {
+    --lg-fill: color-mix(in srgb, var(--brand) 16%, var(--surface));
+}
+
+html:is([data-style='clean'], [data-style='minimal'], [data-style='cartoon']) #stage::before {
+    animation: none;
+    filter: none;
+}
+
+/* ── Modern clean ────────────────────────────────────────────────────────────────────────── */
+
+html[data-style='clean'] {
+    --canvas: #f3f4f7;
+    --surface: #ffffff;
+    --soft: #eceef2;
+    --ink: #151922;
+    --muted: #566073;
+    --line: #dde1e8;
+    --glass-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 30px -16px rgb(15 23 42 / 0.2);
+    --r-glass: 1rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.65rem;
+    --radius-2xl: 0.85rem;
+    --radius-3xl: 1.1rem;
+}
+
+html[data-theme='dark'][data-style='clean'] {
+    --canvas: #0c0f15;
+    --surface: #151922;
+    --soft: #1c212c;
+    --ink: #eef1f6;
+    --muted: #9ba5b8;
+    --line: #293040;
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 30px -16px rgb(0 0 0 / 0.7);
+}
+
+html[data-style='clean'] #stage::after {
+    /* the background (a picture, a colour) is still there, but calm behind the white panels */
+    background: color-mix(in srgb, var(--canvas) 90%, transparent);
+}
+
+html[data-style='clean'] .glass-thin.btn:hover,
+html[data-style='clean'] .btn:hover {
+    background-color: var(--soft);
+}
+
+html[data-style='clean'] .tile:hover,
+html[data-style='clean'] .card-click:hover {
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 18px 34px -16px rgb(15 23 42 / 0.28);
+}
+
+/* ── Minimal ─────────────────────────────────────────────────────────────────────────────── */
+
+html[data-style='minimal'] {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --soft: #f4f4f6;
+    --ink: #0f0f12;
+    --muted: #5f5f69;
+    --line: #d8d8de;
+    --glass-shadow: 0 0 0 1px var(--line);
+    --r-glass: 0.5rem;
+    --radius-lg: 0.3rem;
+    --radius-xl: 0.4rem;
+    --radius-2xl: 0.5rem;
+    --radius-3xl: 0.6rem;
+}
+
+html[data-theme='dark'][data-style='minimal'] {
+    --canvas: #0a0a0c;
+    --surface: #0f0f12;
+    --soft: #18181c;
+    --ink: #f1f1f3;
+    --muted: #9c9ca6;
+    --line: #2b2b31;
+}
+
+html[data-style='minimal'] #stage {
+    display: none;
+}
+
+html[data-style='minimal'] :is(h1, h2, h3, h4) {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+html[data-style='minimal'] .btn-primary,
+html[data-style='minimal'] .btn-dark {
+    box-shadow: none;
+}
+
+html[data-style='minimal'] :is(.tile, .card-click):hover {
+    transform: none;
+    border-color: var(--ink);
+}
+
+html[data-style='minimal'] .field {
+    box-shadow: none;
+}
+
+html[data-style='minimal'] .dock-link[aria-current='page'],
+html[data-style='minimal'] .dock-link[aria-pressed='true'] {
+    box-shadow: none;
+}
+
+/* ── Cartoon ─────────────────────────────────────────────────────────────────────────────── */
+
+html[data-style='cartoon'] {
+    --app-font: 'Fredoka Variable', 'Commissioner Variable';
+    --canvas: #ffe7a0;
+    --surface: #fffdf2;
+    --soft: #ffeeb8;
+    --ink: #1b1425;
+    --muted: #4a3f5c;
+    --line: #1b1425;
+    --toon-line: #1b1425;
+    --toon-shadow: #1b1425;
+    --toon-w: 2.5px;
+    --glass-shadow: 0 0 0 var(--toon-w) var(--toon-line), 5px 6px 0 var(--toon-w) var(--toon-shadow);
+    --r-glass: 1.4rem;
+    --radius-lg: 0.8rem;
+    --radius-xl: 1rem;
+    --radius-2xl: 1.25rem;
+    --radius-3xl: 1.6rem;
+}
+
+html[data-theme='dark'][data-style='cartoon'] {
+    --canvas: #261a45;
+    --surface: #36275f;
+    --soft: #43326f;
+    --ink: #fff3d1;
+    --muted: #d6c6ee;
+    --line: #fff3d1;
+    --toon-line: #fff3d1;
+    --toon-shadow: #0c0618;
+}
+
+html[data-style='cartoon'] body {
+    font-weight: 500;
+}
+
+html[data-style='cartoon'] #stage {
+    background-color: var(--canvas);
+    background-image:
+        radial-gradient(circle, rgb(27 20 37 / 0.14) 2.2px, transparent 2.8px),
+        radial-gradient(46% 42% at 92% 4%, #ffc4e1 0, transparent 70%),
+        radial-gradient(48% 44% at 2% 98%, #b7ecff 0, transparent 70%);
+    background-size: 26px 26px, auto, auto;
+}
+
+html[data-theme='dark'][data-style='cartoon'] #stage {
+    background-image:
+        radial-gradient(circle, rgb(255 243 209 / 0.12) 2.2px, transparent 2.8px),
+        radial-gradient(46% 42% at 92% 4%, #5b2a78 0, transparent 70%),
+        radial-gradient(48% 44% at 2% 98%, #1f4a6b 0, transparent 70%);
+}
+
+html[data-style='cartoon'] #stage::before,
+html[data-style='cartoon'] #stage::after {
+    display: none;
+}
+
+html[data-style='cartoon'] :is(h1, h2, h3, h4) {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+html[data-style='cartoon'] .btn,
+html[data-style='cartoon'] .chip,
+html[data-style='cartoon'] .tag,
+html[data-style='cartoon'] .field,
+html[data-style='cartoon'] .icon-btn.has-ring {
+    border: 2px solid var(--toon-line);
+    font-weight: 700;
+}
+
+html[data-style='cartoon'] .btn {
+    border-width: var(--toon-w);
+    box-shadow: 3px 3px 0 var(--toon-shadow);
+    transition:
+        transform 0.12s,
+        box-shadow 0.12s,
+        background-color 0.12s;
+}
+
+html[data-style='cartoon'] .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .chip {
+    box-shadow: 2px 2px 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .field {
+    border-width: var(--toon-w);
+    box-shadow: 3px 3px 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .field:focus {
+    border-color: var(--toon-line);
+}
+
+html[data-style='cartoon'] .btn-primary,
+html[data-style='cartoon'] .btn-dark {
+    border-color: var(--toon-line);
+}
+
+html[data-style='cartoon'] :is(.tile, .card-click) {
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+}
+
+html[data-style='cartoon'] :is(.tile, .card-click):hover {
+    transform: translate(-2px, -3px) rotate(-0.6deg);
+    box-shadow: 0 0 0 var(--toon-w) var(--toon-line), 8px 9px 0 var(--toon-w) var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .avatar {
+    border: 2px solid var(--toon-line);
+}
+
+html[data-style='cartoon'] .dock-link[aria-current='page'],
+html[data-style='cartoon'] .dock-link[aria-pressed='true'],
+html[data-style='cartoon'] .tabbar .tab[aria-current='page'] {
+    border: 2px solid var(--toon-line);
+    box-shadow: 2px 2px 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .bel-sticky {
+    border: 2px solid var(--toon-line);
+    box-shadow: 4px 5px 0 var(--toon-shadow);
+}
+
+html[data-style='cartoon'] .board-stage {
+    border: var(--toon-w) solid var(--toon-line);
+}
+
+html[data-style='cartoon'] .tool {
+    border-radius: 0.9rem;
+}
+
+/* ── Pastel ──────────────────────────────────────────────────────────────────────────────── */
+
+html[data-style='pastel'] {
+    --app-font: 'Nunito Variable', 'Commissioner Variable';
+    --canvas: #fdf2f8;
+    --surface: #ffffff;
+    --soft: #fbe8f2;
+    --ink: #2f1d36;
+    --muted: #725c7c;
+    --line: #f0d3e3;
+    --glass-opacity: 68%;
+    --lg-sat: 135%;
+    --lg-bright: 1.02;
+    --lg-sheen-a: rgb(255 255 255 / 0.55);
+    --lg-sheen-b: rgb(255 255 255 / 0.2);
+    --lg-rim-low: rgb(255 255 255 / 0.5);
+    --lg-glow: rgb(255 255 255 / 0.7);
+    --lg-arc: 0.3;
+    --glass-rim: rgb(255 255 255 / 0.95);
+    --glass-edge: rgb(255 255 255 / 0.85);
+    --glass-shadow: 0 16px 36px -18px rgb(200 100 165 / 0.42), 0 2px 8px rgb(200 100 165 / 0.1);
+    --r-glass: 1.75rem;
+    --radius-lg: 0.8rem;
+    --radius-xl: 1.05rem;
+    --radius-2xl: 1.45rem;
+    --radius-3xl: 1.95rem;
+}
+
+html[data-theme='dark'][data-style='pastel'] {
+    --canvas: #1d1526;
+    --surface: #2a2035;
+    --soft: #352a42;
+    --ink: #fbeaf4;
+    --muted: #d3bddd;
+    --line: #4b3a5c;
+    --glass-opacity: 62%;
+    --lg-sheen-a: rgb(255 255 255 / 0.12);
+    --lg-sheen-b: rgb(255 255 255 / 0.04);
+    --lg-rim-low: rgb(255 255 255 / 0.08);
+    --lg-glow: rgb(255 200 240 / 0.12);
+    --glass-rim: rgb(255 255 255 / 0.2);
+    --glass-edge: rgb(255 255 255 / 0.12);
+    --glass-shadow: 0 16px 36px -18px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+html[data-style='pastel'] .glass::before {
+    /* soft frost: no lens (it is a Chromium-only effect and too hard-edged for this style) */
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+
+html[data-style='pastel'] :is(.glass, .glass-strong, .glass-tint) {
+    border-radius: var(--r-glass);
+}
+
+html[data-style='pastel'] .btn {
+    border-radius: 999px;
+}
+
+html[data-style='pastel'] #stage {
+    /* its own background: soft colour fields that drift slowly */
+    background-color: #fdf2f8;
+    background-image:
+        radial-gradient(55% 50% at 8% 6%, #ffcfe5, transparent 66%),
+        radial-gradient(50% 55% at 94% 8%, #d8cbff, transparent 66%),
+        radial-gradient(60% 55% at 84% 96%, #bfeedd, transparent 66%),
+        radial-gradient(50% 52% at 4% 92%, #ffe0c4, transparent 66%);
+}
+
+html[data-theme='dark'][data-style='pastel'] #stage {
+    background-color: #1d1526;
+    background-image:
+        radial-gradient(55% 50% at 8% 6%, #5c2b5b, transparent 66%),
+        radial-gradient(50% 55% at 94% 8%, #3a3270, transparent 66%),
+        radial-gradient(60% 55% at 84% 96%, #1d5750, transparent 66%),
+        radial-gradient(50% 52% at 4% 92%, #5e3b42, transparent 66%);
+}
+
+html[data-style='pastel'] #stage::after {
+    background: transparent;
+}
+
+html[data-style='pastel'] :is(h1, h2, h3, h4) {
+    font-weight: 800;
+}
+
+html[data-style='pastel'] :is(.tile, .card-click):hover {
+    box-shadow: 0 22px 40px -18px rgb(200 100 165 / 0.5), 0 2px 8px rgb(200 100 165 / 0.12);
+}
+
+/* ── The cards in the Appearance panel (they show each style whichever one is on) ───────────── */
+
+.style-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.5rem 0.5rem 0.65rem;
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 0.12s;
+}
+
+.style-card:hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.style-card.is-on {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px var(--brand);
+}
+
+.sp {
+    position: relative;
+    display: block;
+    height: 4.4rem;
+    margin-bottom: 0.2rem;
+    overflow: hidden;
+    border-radius: 0.7rem;
+    --p-panel: #fff;
+    --p-ink: #1d1520;
+    --p-acc: #f08a24;
+}
+
+.sp i,
+.sp b,
+.sp u {
+    position: absolute;
+    display: block;
+}
+
+.sp i {
+    inset: 0.55rem 0.55rem 0.8rem;
+    border-radius: 0.65rem;
+    background: var(--p-panel);
+}
+
+.sp u {
+    left: 1.1rem;
+    top: 1.15rem;
+    width: 38%;
+    height: 0.35rem;
+    border-radius: 99px;
+    background: var(--p-ink);
+    opacity: 0.55;
+}
+
+.sp b {
+    left: 1.1rem;
+    bottom: 1.4rem;
+    width: 3rem;
+    height: 1rem;
+    border-radius: 0.5rem;
+    background: var(--p-acc);
+}
+
+.sp[data-preview='glass'] {
+    background: radial-gradient(60% 80% at 10% 0%, #f7b873, transparent 70%), radial-gradient(60% 80% at 100% 100%, #66c9bd, transparent 70%), #d9ece9;
+}
+
+.sp[data-preview='glass'] i {
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.4));
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 6px 14px -6px rgb(0 0 0 / 0.25);
+}
+
+.sp[data-preview='clean'] {
+    background: #f3f4f7;
+}
+
+.sp[data-preview='clean'] i {
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.1), 0 8px 16px -10px rgb(15 23 42 / 0.35);
+}
+
+.sp[data-preview='minimal'] {
+    background: #fff;
+    border: 1px solid #e3e3e8;
+}
+
+.sp[data-preview='minimal'] i {
+    border-radius: 0.3rem;
+    box-shadow: 0 0 0 1px #d8d8de;
+}
+
+.sp[data-preview='minimal'] b {
+    border-radius: 0.25rem;
+    background: #0f0f12;
+}
+
+.sp[data-preview='cartoon'] {
+    --p-ink: #1b1425;
+    --p-panel: #fffdf2;
+    --p-acc: #ff8fb8;
+    background: radial-gradient(circle, rgb(27 20 37 / 0.16) 1.4px, transparent 1.8px) 0 0 / 12px 12px, #ffe7a0;
+}
+
+.sp[data-preview='cartoon'] i {
+    border-radius: 0.8rem;
+    box-shadow: 0 0 0 2px #1b1425, 3px 4px 0 2px #1b1425;
+}
+
+.sp[data-preview='cartoon'] b {
+    border: 2px solid #1b1425;
+    box-shadow: 2px 2px 0 #1b1425;
+}
+
+.sp[data-preview='pastel'] {
+    background: radial-gradient(60% 80% at 8% 0%, #ffd3e8, transparent 70%), radial-gradient(60% 80% at 100% 10%, #dccfff, transparent 70%), radial-gradient(60% 80% at 80% 100%, #c9f2e3, transparent 70%), #fdf2f8;
+}
+
+.sp[data-preview='pastel'] i {
+    border-radius: 1.1rem;
+    background: rgb(255 255 255 / 0.75);
+    box-shadow: 0 10px 18px -10px rgb(200 100 165 / 0.5);
+}
+
+.sp[data-preview='pastel'] b {
+    width: 3.2rem;
+    border-radius: 99px;
+    background: #f29bc4;
+}
+
+html[data-theme='dark'] .style-card .sp {
+    filter: none;
+}

@@ -1,7 +1,10 @@
 @import '@fontsource-variable/manrope/wght.css';
 @import '@fontsource-variable/commissioner/wght.css';
+@import '@fontsource-variable/fredoka/wght.css';
+@import '@fontsource-variable/nunito/wght.css';
 @import 'tailwindcss';
 @import './board.css';
+@import './styles.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

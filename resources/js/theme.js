@@ -1,12 +1,12 @@
-// Keeps the theme and font on <html> across page changes.
+// Keeps the theme, font and style on <html> across page changes.
 //
 // The first paint is handled by an inline script in <head> (partials/theme-boot). After that, wire:navigate swaps
 // <html>'s attributes for the ones of the page it fetched, which carry none of them (a visitor's choice lives only in
 // this browser), and re-runs head scripts only when their text changed. So the choice is remembered here and put back
 // the moment something removes or overwrites it: a MutationObserver runs before the browser paints, so nothing flashes.
 const root = document.documentElement;
-const KEYS = ['theme', 'themePref', 'font', 'dock'];
-const ATTRS = ['data-theme', 'data-theme-pref', 'data-font', 'data-dock'];
+const KEYS = ['theme', 'themePref', 'font', 'dock', 'style'];
+const ATTRS = ['data-theme', 'data-theme-pref', 'data-font', 'data-dock', 'data-style'];
 
 let kept = {};
 

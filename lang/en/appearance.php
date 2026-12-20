@@ -2,11 +2,21 @@
 
 return [
     'title' => 'Appearance',
-    'lead' => 'Choose the background behind the glass. It follows you on every device.',
+    'lead' => 'Choose how the Hub looks and the background behind it. It follows you on every device.',
     'loading' => 'Loading…',
     'saving' => 'Saving…',
     'brand' => 'Company',
     'my_picture' => 'My picture',
+    'own_background' => 'This style brings its own background. Pick another style to choose a picture or colour.',
+    'style' => 'Style',
+    'style_lead' => 'How everything looks and feels. Your colours stay the same.',
+    'styles' => [
+        'glass' => ['name' => 'Liquid Glass', 'about' => 'Translucent panes over the background.'],
+        'clean' => ['name' => 'Modern clean', 'about' => 'Crisp white surfaces and soft shadows.'],
+        'minimal' => ['name' => 'Minimal', 'about' => 'Flat and quiet. Nothing you do not need.'],
+        'cartoon' => ['name' => 'Cartoon', 'about' => 'Bold outlines and playful shadows.'],
+        'pastel' => ['name' => 'Pastel', 'about' => 'Soft colours, round shapes, gentle glow.'],
+    ],
     'groups' => [
         'builtin' => 'Built-in',
         'company' => 'Company',

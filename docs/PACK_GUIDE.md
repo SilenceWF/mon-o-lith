@@ -63,6 +63,7 @@ name: { el: "Ποιότητα", en: "Quality" }
 | `branding.favicon` | | ICO, PNG or SVG. Defaults to the logo. |
 | `branding.font` | | `commissioner` (default, includes Greek) or `manrope` (Latin only; Greek falls back to Commissioner). |
 | `branding.colors.light.*` / `branding.colors.dark.*` | | See below. |
+| `branding.style` | | The look everybody gets until they choose their own in Appearance: `glass` (Liquid Glass, default), `clean` (Modern clean), `minimal`, `cartoon` or `pastel`. Your accent colour and logo stay in every style. |
 | `branding.glass.blur` | | How blurred the glass is, 0 to 60 (px). Default 24. |
 | `branding.glass.opacity` | | How much of the panel colour is kept, 20 to 95 (%). Default 62. Lower shows more background; keep text readable. |
 | `branding.backgrounds` | | Extra background choices, see below. |

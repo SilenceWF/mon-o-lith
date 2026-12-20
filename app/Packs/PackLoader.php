@@ -15,6 +15,7 @@ use App\Services\Roster;
 use App\Support\Icons;
 use App\Support\Logo;
 use App\Support\Settings;
+use App\Support\Styles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -296,6 +297,7 @@ class PackLoader
             'font' => $m['branding']['font'] ?? 'commissioner',
             'colors' => self::normaliseColors((array) ($m['branding']['colors'] ?? [])),
             'glass' => (array) ($m['branding']['glass'] ?? []),
+            'style' => $m['branding']['style'] ?? null,
             'backgrounds' => $this->storeBackgrounds((array) ($m['branding']['backgrounds'] ?? []), $dir),
         ], fn ($v) => $v !== null && $v !== []));
     }
@@ -361,6 +363,9 @@ class PackLoader
             if (($file = $m['branding'][$kind] ?? null) && ($problem = $this->imageProblem($pack['dir'], $file, $extensions))) {
                 $this->errors[] = "pack.yaml: branding.$kind $problem";
             }
+        }
+        if (isset($m['branding']['style']) && ! in_array($m['branding']['style'], Styles::KEYS, true)) {
+            $this->errors[] = 'pack.yaml: branding.style must be one of: '.implode(', ', Styles::KEYS).'.';
         }
         $this->validateGlass((array) ($m['branding']['glass'] ?? []));
         $this->validateBackgrounds((array) ($m['branding']['backgrounds'] ?? []), $pack['dir']);

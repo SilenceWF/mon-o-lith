@@ -9,5 +9,6 @@
     d.dataset.themePref = pref;
     try { d.dataset.dock = localStorage.getItem('dockPinned') === '1' ? 'open' : 'closed'; } catch (e) { d.dataset.dock = 'closed'; }
     d.dataset.font = @json(setting('branding.font', 'commissioner'));
+    d.dataset.style = @json(app(\App\Support\Styles::class)->resolve(auth()->user()));
 })();
 </script>

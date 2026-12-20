@@ -134,7 +134,7 @@ class PackTest extends TestCase
     public function test_problems_are_listed_in_plain_words(): void
     {
         $problems = $this->problems([
-            'pack.yaml' => "slug: 'Bad Slug'\ncompany: { name: T }\nlocales: [en]\nbranding:\n  colors: { primary: red }\n  glass: { blur: 99 }\n",
+            'pack.yaml' => "slug: 'Bad Slug'\ncompany: { name: T }\nlocales: [en]\nbranding:\n  colors: { primary: red }\n  glass: { blur: 99 }\n  style: neon\n",
             'departments.yaml' => "- { key: a, name: A }\n- { key: a, name: B }\n",
             'roles.yaml' => "- { key: admin, name: X }\n- { key: r, name: R, permissions: [nope.nope] }\n",
             'apps.yaml' => "- { key: l, kind: link, name: L }\n- { key: n, kind: native, name: N }\n- { key: p, name: P, kind: soon, visibility: permission }\n",
@@ -142,7 +142,7 @@ class PackTest extends TestCase
         ]);
         $text = implode("\n", $problems);
 
-        foreach (['slug', 'primary', 'glass.blur', "duplicate key 'a'", "'admin' role is built in", "unknown permission 'nope.nope'",
+        foreach (['slug', 'primary', 'glass.blur', 'branding.style', "duplicate key 'a'", "'admin' role is built in", "unknown permission 'nope.nope'",
             "needs a 'url'", "no module 'n'", "needs a known 'permission'", "unknown role 'ghost'", "unknown department 'nowhere'", "unknown department 'zzz'", 'appears twice'] as $needle) {
             $this->assertStringContainsString($needle, $text, $needle);
         }

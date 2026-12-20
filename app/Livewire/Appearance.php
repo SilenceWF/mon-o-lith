@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\User;
 use App\Services\Audit;
 use App\Support\Backgrounds;
+use App\Support\Styles;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Livewire\Component;
@@ -34,6 +35,9 @@ class Appearance extends Component
 
     public bool $drift = true;
 
+    /** Liquid Glass, Modern clean, Minimal, Cartoon or Pastel (see App\Support\Styles). */
+    public string $style = Styles::DEFAULT;
+
     public function mount(): void
     {
         $this->load();
@@ -61,8 +65,17 @@ class Appearance extends Component
         $this->blur = $r['blur'];
         $this->glass = $r['glass_effective'];
         $this->drift = $r['drift'];
+        $this->style = app(Styles::class)->resolve($this->user());
         if ($r['color']) {
             $this->color = $r['color'];
+        }
+    }
+
+    /** Pick how the whole Hub feels. Shown at once; kept on the account (or in the session for visitors). */
+    public function chooseStyle(string $key): void
+    {
+        if (app(Styles::class)->select($this->user(), $key)) {
+            $this->applied();
         }
     }
 
@@ -148,6 +161,7 @@ class Appearance extends Component
     public function resetAll(): void
     {
         $this->bg()->reset($this->user());
+        app(Styles::class)->reset($this->user());
         $this->applied();
     }
 
@@ -157,6 +171,7 @@ class Appearance extends Component
         $this->load();
         $r = $this->bg()->resolve($this->user());
         $this->dispatch('stage-changed', vars: $r['vars'], drift: $r['drift'], base: $r['base'], glass: $r['glass_effective']);
+        $this->dispatch('style-changed', style: $this->style);
     }
 
     public function render(Backgrounds $backgrounds)
@@ -168,6 +183,7 @@ class Appearance extends Component
             'active' => $backgrounds->activeId($user),
             'signedIn' => $user !== null,
             'maxMb' => round((int) config('portal.backgrounds.max_kb', 2048) / 1024, 1),
+            'styles' => Styles::KEYS,
         ]);
     }
 }

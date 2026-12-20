@@ -1,6 +1,8 @@
 // The stage (#stage) is kept between pages by wire:navigate, so a new background is applied to it in place:
 // no reload, no flash. The server (App\Support\Backgrounds) decides what the variables are; the slider
 // preview below repeats only the fade formula so dragging feels instant (it is saved when released).
+import { rememberTheme } from './theme.js';
+
 const VARS = ['--stage-bg', '--stage-bg-dark', '--stage-img', '--stage-img-dark', '--stage-fade-light', '--stage-fade-dark', '--stage-blur'];
 
 // Same as Backgrounds::fade(): the stronger of what the picture needs and what the person asked for.
@@ -44,3 +46,9 @@ window.hubStage = {
 
 // Livewire\Appearance dispatches this after every change it keeps.
 window.addEventListener('stage-changed', (event) => apply(event.detail));
+
+// The style (Liquid Glass, Modern clean, …) is an attribute on <html>; CSS does the rest. Remembered so wire:navigate keeps it.
+window.addEventListener('style-changed', (event) => {
+    document.documentElement.dataset.style = event.detail.style;
+    rememberTheme();
+});

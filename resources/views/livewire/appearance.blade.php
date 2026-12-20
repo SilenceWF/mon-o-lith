@@ -5,6 +5,24 @@
     </div>
 
     <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-5">
+        {{-- How everything looks and feels --}}
+        <section aria-labelledby="st-title">
+            <h3 id="st-title" class="eyebrow mb-1">{{ __('appearance.style') }}</h3>
+            <p class="mb-2 text-sm text-muted">{{ __('appearance.style_lead') }}</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                @foreach ($styles as $key)
+                    <button type="button" wire:click="chooseStyle('{{ $key }}')" wire:key="style-{{ $key }}" aria-pressed="{{ $style === $key ? 'true' : 'false' }}" @class(['style-card', 'is-on' => $style === $key])>
+                        <span class="sp" data-preview="{{ $key }}" aria-hidden="true"><i></i><b></b><u></u></span>
+                        <span class="block text-sm font-extrabold leading-tight">{{ __('appearance.styles.'.$key.'.name') }}</span>
+                        <span class="block text-xs leading-snug text-muted">{{ __('appearance.styles.'.$key.'.about') }}</span>
+                    </button>
+                @endforeach
+            </div>
+        </section>
+
+        @if (in_array($style, ['minimal', 'cartoon', 'pastel'], true))
+            <p class="rounded-2xl bg-soft/70 p-4 text-sm text-ink/80">{{ __('appearance.own_background') }}</p>
+        @else
         {{-- Swatches: built-in, the company's, mine --}}
         @foreach (['builtin' => __('appearance.groups.builtin'), 'company' => __('appearance.groups.company')] as $group => $title)
             @if (count($catalog[$group]))
@@ -67,12 +85,14 @@
                     @input="window.hubStage?.adjust({ dim: +$event.target.value })" @change="$wire.saveAdjustments()">
                 <span class="hint">{{ __('appearance.soften_hint') }}</span>
             </div>
+            @if ($style === 'glass')
             <div>
                 <label for="bg-glass" class="label flex justify-between"><span>{{ __('appearance.glass_blur') }}</span><span class="font-normal text-muted" x-text="$wire.glass + ' px'"></span></label>
                 <input id="bg-glass" type="range" min="0" max="{{ \App\Support\Backgrounds::MAX_GLASS }}" step="1" wire:model="glass" class="range"
                     @input="window.hubStage?.glass(+$event.target.value)" @change="$wire.saveAdjustments()">
                 <span class="hint">{{ __('appearance.glass_blur_hint') }}</span>
             </div>
+            @endif
             <div>
                 <label for="bg-blur" class="label flex justify-between"><span>{{ __('appearance.blur') }}</span><span class="font-normal text-muted" x-text="$wire.blur + ' px'"></span></label>
                 <input id="bg-blur" type="range" min="0" max="{{ \App\Support\Backgrounds::MAX_BLUR }}" step="1" wire:model="blur" class="range"
@@ -83,6 +103,7 @@
                 <input type="checkbox" wire:model="drift" class="switch" @change="window.hubStage?.drift($event.target.checked)">
             </label>
         </section>
+        @endif
     </div>
 
     <div class="flex items-center justify-between border-t border-line/70 px-5 py-3">
