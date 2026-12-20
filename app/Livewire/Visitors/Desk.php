@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Livewire\Visitors;
+
+use App\Livewire\Visitors\Concerns\EditsVisitors;
+use App\Models\Visitor;
+use App\Services\Rooms\Zone;
+use App\Services\Visitors\Visitors;
+use Carbon\CarbonImmutable;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/** The front desk: who is expected on a day, who is on site now. One tap checks someone in (and tells their host) or out. */
+class Desk extends Component
+{
+    use EditsVisitors;
+
+    #[Url(except: '')]
+    public string $day = '';
+
+    public string $find = '';
+
+    public function mount(): void
+    {
+        abort_unless(app(Visitors::class)->isFrontDesk(auth()->user()), 403);
+        $this->normaliseDay();
+    }
+
+    public function go(string $when): void
+    {
+        $this->normaliseDay();
+        $date = CarbonImmutable::createFromFormat('Y-m-d', $this->day, Zone::tz());
+        $this->day = match ($when) {
+            'prev' => $date->subDay()->format('Y-m-d'),
+            'next' => $date->addDay()->format('Y-m-d'),
+            default => Zone::now()->format('Y-m-d'),
+        };
+    }
+
+    public function arrived(int $id, ?string $badge = null): void
+    {
+        $visitor = app(Visitors::class)->checkIn(auth()->user(), Visitor::findOrFail($id), $badge);
+        $this->dispatch('toast', text: __('visitors.checked_in', ['name' => $visitor->name]));
+    }
+
+    public function left(int $id): void
+    {
+        $visitor = app(Visitors::class)->checkOut(auth()->user(), Visitor::findOrFail($id));
+        $this->dispatch('toast', text: __('visitors.checked_out', ['name' => $visitor->name]));
+    }
+
+    public function undo(int $id): void
+    {
+        app(Visitors::class)->undoCheckIn(auth()->user(), Visitor::findOrFail($id));
+    }
+
+    public function cancel(int $id): void
+    {
+        app(Visitors::class)->cancel(auth()->user(), Visitor::findOrFail($id));
+        $this->dispatch('toast', text: __('visitors.cancelled'));
+    }
+
+    public function render(Visitors $visitors)
+    {
+        abort_unless($visitors->isFrontDesk(auth()->user()), 403);
+        $this->normaliseDay();
+
+        $term = trim($this->find);
+        $all = Visitor::onDay($this->day)->live()->with('host:id,name')->inDayOrder()
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%$term%")->orWhere('company', 'like', "%$term%")
+                ->orWhereHas('host', fn ($h) => $h->where('name', 'like', "%$term%"))))->get();
+
+        return view('livewire.visitors.desk', [
+            'expected' => $all->filter(fn (Visitor $v) => $v->arrived_at === null)->values(),
+            'onSite' => $all->filter(fn (Visitor $v) => $v->arrived_at !== null && $v->left_at === null)->values(),
+            'gone' => $all->filter(fn (Visitor $v) => $v->left_at !== null)->values(),
+            'isToday' => $this->day === Zone::now()->format('Y-m-d'), 'hosts' => $this->hostChoices(),
+            'dayLabel' => CarbonImmutable::createFromFormat('Y-m-d', $this->day, Zone::tz())->locale(app()->getLocale())->isoFormat('dddd D MMMM'),
+        ])->title(__('visitors.desk.title'));
+    }
+
+    private function normaliseDay(): void
+    {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->day) || ! checkdate((int) substr($this->day, 5, 2), (int) substr($this->day, 8, 2), (int) substr($this->day, 0, 4))) {
+            $this->day = Zone::now()->format('Y-m-d');
+        }
+    }
+}

@@ -35,7 +35,7 @@ class SetupSecurityTest extends TestCase
 
         $this->post('/setup', ['demo' => 1, 'token' => $code])->assertRedirect('/login');
 
-        $this->assertSame(5, User::count());
+        $this->assertSame(6, User::count());
         $this->assertFileDoesNotExist($token->path());
     }
 

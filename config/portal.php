@@ -5,6 +5,7 @@ use App\Modules\Boards\BoardsModule;
 use App\Modules\Core\CoreModule;
 use App\Modules\Planner\PlannerModule;
 use App\Modules\Rooms\RoomsModule;
+use App\Modules\Visitors\VisitorsModule;
 
 return [
     // Modules that plug into the Hub (permissions, pack sections, launcher tiles). See docs/MODULE_GUIDE.md.
@@ -14,6 +15,7 @@ return [
         PlannerModule::class,
         AssetsModule::class,
         BoardsModule::class,
+        VisitorsModule::class,
     ],
 
     // Code that unlocks the first-run setup screen. Leave empty to have the Hub create one in storage/app/setup-token.
@@ -35,6 +37,11 @@ return [
             'port' => env('REVERB_CLIENT_PORT'),
             'scheme' => env('REVERB_CLIENT_SCHEME'),
         ],
+    ],
+
+    // Visitors' names, companies and plates are personal data: records older than this many days are deleted every night (at least 7).
+    'visitors' => [
+        'retention_days' => (int) env('VISITORS_RETENTION_DAYS', 90),
     ],
 
     // Notifications on phones and desktops (Web Push). Needs HTTPS and the browsers' own push services (Google, Apple, Mozilla,

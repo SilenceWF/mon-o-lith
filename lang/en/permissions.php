@@ -31,5 +31,6 @@ return [
         'publish' => 'Start and run boards for the whole company (announcements)',
         'manage' => "Run any department or company board, whoever started it (never somebody's personal board)",
     ],
-    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards'],
+    'visitors' => ['use' => 'Announce visitors and see the ones they expect', 'frontdesk' => 'Run the front desk: see every visitor, check people in and out, announce visitors for anyone'],
+    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards', 'visitors' => 'Visitors'],
 ];

@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class Screen extends Model
 {
     /** What a screen can show, in the order they are offered. */
-    public const SLIDES = ['rooms_now', 'rooms_today', 'announcements', 'equipment'];
+    public const SLIDES = ['rooms_now', 'rooms_today', 'announcements', 'equipment', 'visitors'];
 
     public const MIN_SECONDS = 5;
 

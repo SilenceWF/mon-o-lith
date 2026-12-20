@@ -3,3 +3,9 @@
   description: { el: "Μπορεί να ανοίξει τον κατάλογο ανθρώπων.", en: "Can open the people directory." }
   color: "#0891B2"
   permissions: [users.view]
+
+- key: reception
+  name: { el: "Υποδοχή", en: "Front desk" }
+  description: { el: "Υποδέχεται τους επισκέπτες: βλέπει όλους τους επισκέπτες και δηλώνει άφιξη και αναχώρηση.", en: "Welcomes visitors: sees every visitor and checks people in and out." }
+  color: "#D97706"
+  permissions: [visitors.use, visitors.frontdesk]

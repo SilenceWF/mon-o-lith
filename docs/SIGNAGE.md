@@ -16,6 +16,7 @@ needs a browser.
 | Today in the rooms | the rest of today for every room as a free/busy strip with a "now" line. Never titles or names. |
 | Announcements | the company-wide boards (pinned first), as pictures, with their title and description. Personal and department boards are never shown. |
 | Equipment | free of total for each kind: laptops, projectors, company cars. |
+| Visitors | a welcome for today's visitors, by name and company only (never who they visit). See [VISITORS.md](VISITORS.md). |
 
 A slide with nothing to show (no company board yet, no equipment) is skipped, not shown empty. A display can be limited to one
 area of rooms ("Ground floor only") and set to Greek or English independent of the company's default.

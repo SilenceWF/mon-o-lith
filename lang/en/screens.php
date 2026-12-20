@@ -11,6 +11,11 @@ return [
         'rooms_now' => 'Meeting rooms now',
         'rooms_today' => 'Today in the rooms',
         'announcements' => 'Announcements',
+        'visitors' => 'Visitors',
         'equipment' => 'Equipment',
     ],
+    'welcome' => 'Welcome',
+    'visitor_here' => 'Welcome!',
+    'visitor_at' => 'expected at :time',
+    'visitor_today' => 'expected today',
 ];

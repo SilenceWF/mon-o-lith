@@ -11,6 +11,7 @@ use App\Models\Screen;
 use App\Services\Boards\BoardPreview;
 use App\Services\Rooms\Availability;
 use App\Services\Rooms\Zone;
+use App\Services\Visitors\Visitors;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -19,7 +20,7 @@ use Livewire\Component;
  * A wall display (digital signage). Reached through a signed link that also carries the screen's secret (Screen::displayUrl()),
  * checked again on every refresh, so a link that was handed out can be revoked. Needs no sign-in, which is why it shows only
  * what is safe on a wall: free or busy (meeting titles only when the screen and the room both allow it), the company-wide
- * boards, and how many pieces of equipment are free. The slides are all drawn at once and turned by the browser, so only
+ * boards, how many pieces of equipment are free, and the names and companies of today's visitors (never who they visit). The slides are all drawn at once and turned by the browser, so only
  * one request every half minute is made, however many slides there are.
  */
 #[Layout('livewire.screens.layout')]
@@ -63,6 +64,7 @@ class Show extends Component
                 'rooms_today' => $rooms->isEmpty() ? null : ['rooms' => $rooms->take(8), 'statuses' => $statuses, 'strips' => $rooms->take(8)->mapWithKeys(fn (Room $r) => [$r->id => $availability->dayStrip($r)])->all()],
                 'announcements' => $this->announcements(),
                 'equipment' => $this->equipment(),
+                'visitors' => ($list = app(Visitors::class)->welcomeList()) ? ['visitors' => $list] : null,
                 default => null,
             };
             if ($data) { // a slide with nothing to show is skipped, not shown empty

@@ -401,6 +401,7 @@ return [
             'rooms_today' => 'The rest of today in every room, as a strip.',
             'announcements' => 'The company-wide boards, pinned ones first.',
             'equipment' => 'How many laptops, projectors and cars are free.',
+            'visitors' => "Names and companies of today's visitors (never who they visit).",
         ],
         'seconds' => 'Seconds per slide',
         'every' => ':seconds s per slide',

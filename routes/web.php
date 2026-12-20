@@ -58,3 +58,6 @@ require __DIR__.'/palette.php';
 
 // Wall displays.
 require __DIR__.'/screens.php';
+
+// Visitors at the front desk.
+require __DIR__.'/visitors.php';

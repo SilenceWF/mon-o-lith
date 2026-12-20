@@ -549,7 +549,7 @@ class AppearanceTest extends TestCase
         Livewire::test(Appearance::class)->call('choose', 'gradient', 'dusk')->assertDispatched('stage-changed');
 
         $this->assertSame('dusk', session('background.key'));
-        $this->assertSame(0, User::count() - 5, 'no account was touched');
+        $this->assertSame(0, User::count() - 6, 'no account was touched');
     }
 
     public function test_the_panel_ignores_choices_that_are_not_offered(): void

@@ -35,7 +35,7 @@ class NavigationTest extends TestCase
         $this->assertSame(['workspace', 'company'], array_keys($nav['groups']), 'workspace first, then company');
         $this->assertContains('rooms.index', array_map(fn ($i) => $i->route, $nav['groups']['workspace']));
         $this->assertContains('planner.todos', array_map(fn ($i) => $i->route, $nav['groups']['workspace']));
-        $this->assertSame(['assets.index'], array_map(fn ($i) => $i->route, $nav['groups']['company']));
+        $this->assertSame(['assets.index', 'visitors.index'], array_map(fn ($i) => $i->route, $nav['groups']['company']));
     }
 
     public function test_visitors_only_get_what_is_public_and_empty_groups_do_not_appear(): void

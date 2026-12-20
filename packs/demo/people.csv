@@ -4,3 +4,4 @@ name,email,roles,departments,job_title,password
 Κώστας Αλεξίου,employee@helios-foods.example,employee,logistics*,Logistics Coordinator,password
 Γιώργος Μαυρίδης,operator@helios-foods.example,employee,warehouse,Warehouse Operator,password
 Μαρία Νικολάου,auditor@helios-foods.example,auditor,quality,Internal Auditor,password
+Σοφία Παπαδοπούλου,reception@helios-foods.example,employee;reception,logistics,Receptionist,password

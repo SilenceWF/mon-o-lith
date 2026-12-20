@@ -16,3 +16,6 @@ Schedule::command('assets:remind-overdue')->everyFifteenMinutes()->withoutOverla
 
 // Boards: forget deleted items that every browser has had time to hear about.
 Schedule::command('boards:prune')->dailyAt('03:30')->withoutOverlapping();
+
+// Visitors: delete records older than the retention period (personal data).
+Schedule::command('visitors:purge')->dailyAt('03:45')->withoutOverlapping();

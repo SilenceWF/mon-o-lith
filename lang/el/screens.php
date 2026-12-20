@@ -11,6 +11,11 @@ return [
         'rooms_now' => 'Αίθουσες σύσκεψης τώρα',
         'rooms_today' => 'Σήμερα στις αίθουσες',
         'announcements' => 'Ανακοινώσεις',
+        'visitors' => 'Επισκέπτες',
         'equipment' => 'Εξοπλισμός',
     ],
+    'welcome' => 'Καλώς ήρθατε',
+    'visitor_here' => 'Καλώς ήρθατε!',
+    'visitor_at' => 'αναμένεται στις :time',
+    'visitor_today' => 'αναμένεται σήμερα',
 ];

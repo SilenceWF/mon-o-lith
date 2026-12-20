@@ -13,7 +13,7 @@
                     @include('partials.logo', ['size' => 'h-[3rem]'])
                     <div class="min-w-0">
                         <p class="eyebrow !text-ink/70">{{ $screen->name }}</p>
-                        <h1 class="truncate text-[1.6rem] font-extrabold leading-tight" x-text="@js(['rooms_now' => __('screens.slides.rooms_now'), 'rooms_today' => __('screens.slides.rooms_today'), 'announcements' => __('screens.slides.announcements'), 'equipment' => __('screens.slides.equipment')])[$root.querySelectorAll('[data-slide]')[i]?.dataset.slide] || @js(__('screens.title'))"></h1>
+                        <h1 class="truncate text-[1.6rem] font-extrabold leading-tight" x-text="@js(['rooms_now' => __('screens.slides.rooms_now'), 'rooms_today' => __('screens.slides.rooms_today'), 'announcements' => __('screens.slides.announcements'), 'equipment' => __('screens.slides.equipment'), 'visitors' => __('screens.slides.visitors')])[$root.querySelectorAll('[data-slide]')[i]?.dataset.slide] || @js(__('screens.title'))"></h1>
                     </div>
                 </div>
                 <div class="text-end" x-data="{ now: new Date() }" x-init="setInterval(() => now = new Date(), 1000)">
