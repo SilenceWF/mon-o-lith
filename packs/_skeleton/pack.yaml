@@ -21,6 +21,14 @@ locales: [en]               # languages offered in the interface: el, en
 default_locale: en
 timezone: Europe/Athens     # times are stored in UTC and shown in this timezone
 
+# Optional: where people start off for each kind of notification (each person changes it on their own page, see docs/NOTIFICATIONS.md).
+# Kinds: reminder, booking_update, checkin_reminder, booking_released, visitor_arrived, asset_overdue, asset_deadline, board_comment, announcement.
+# Channels: bell, push (phone), mail (only booking_update has one). Essential kinds always reach the bell.
+# notifications:
+#   defaults:
+#     board_comment: { push: true }
+#     booking_update: { mail: false }
+
 branding:
   logo: branding/logo.svg            # optional; svg or png. Shown on the glass header in the light theme.
   logo_dark: branding/logo-dark.svg  # optional; shown in the dark theme. A wordmark that reads on light glass often vanishes on dark glass.

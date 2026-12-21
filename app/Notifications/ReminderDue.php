@@ -6,19 +6,22 @@ use App\Mail\Planner\ReminderMail;
 use App\Models\Reminder;
 use App\Support\MailStatus;
 use Illuminate\Mail\Mailable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 /** A reminder came due: shown in the bell, and by email when the person asked for it and the Hub may send email. */
-class ReminderDue extends Notification
+class ReminderDue extends HubNotification
 {
+    public const KIND = 'reminder';
+
     public function __construct(public Reminder $reminder) {}
 
-    /** @return string[] */
+    /** The person's own choices for the bell and the phone; the email is what they asked for on this reminder, when the Hub can send one. */
     public function via(object $notifiable): array
     {
-        return ['database'] + ($this->reminder->send_email && $notifiable->email && app(MailStatus::class)->canSend() ? [1 => 'mail'] : []);
+        $channels = parent::via($notifiable);
+
+        return $this->reminder->send_email && $notifiable->email && app(MailStatus::class)->canSend() ? array_values(array_unique([...$channels, 'mail'])) : $channels;
     }
 
     /** @return array<string, mixed> */

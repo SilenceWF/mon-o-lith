@@ -25,5 +25,6 @@
                 <li class="px-3 py-6 text-center text-sm text-ink/70">{{ __('ui.notifications.none') }}</li>
             @endforelse
         </ul>
+        <a href="{{ route('notifications.settings') }}" wire:navigate class="mt-1 flex min-h-11 items-center gap-2 rounded-xl border-t border-line/70 px-3 text-sm font-bold hover:bg-soft/80">{!! icon_svg('bx-slider', 'size-4') !!}{{ __('notifications.menu') }}</a>
     </div>
 </div>

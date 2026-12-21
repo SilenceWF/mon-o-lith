@@ -3,18 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\Announcement;
-use Illuminate\Notifications\Notification;
 
 /** A notice that asked to be announced by the bell (and the phones) has started. */
-class AnnouncementPosted extends Notification
+class AnnouncementPosted extends HubNotification
 {
-    public function __construct(public Announcement $announcement) {}
+    public const KIND = 'announcement';
 
-    /** @return string[] */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
+    public function __construct(public Announcement $announcement) {}
 
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array

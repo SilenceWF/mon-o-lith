@@ -5,11 +5,14 @@ namespace App\Services\Rooms;
 use App\Mail\Rooms\BookingNotice;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\BookingUpdate;
+use App\Services\Notifications\Kinds;
+use App\Services\Notifications\Preferences;
 use App\Support\MailStatus;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-/** Emails about bookings. Only when the server can really send (Admin → Settings → email); never stops a booking. */
+/** Tells people about bookings: the owner by bell, phone or email as they chose, the deciders by email. Never stops a booking. */
 class Notifier
 {
     public function __construct(private MailStatus $status) {}
@@ -19,16 +22,20 @@ class Notifier
      */
     public function booking(string $kind, Booking $booking, ?string $note = null, ?User $actor = null): void
     {
-        if (! $this->status->canSend()) {
-            return;
-        }
-
         try {
+            // The person the booking is for hears about it the way they chose (bell, phone, email: see Preferences),
+            // except for a cancellation they made themselves.
             $owner = $booking->owner;
-            if ($owner?->email && ! ($kind === 'cancelled' && $actor && $actor->id === $owner->id)) {
-                Mail::to($owner->email)->send(new BookingNotice($kind, $booking, $note, $owner->preferredLocale()));
+            if ($owner && ! ($kind === 'cancelled' && $actor && $actor->id === $owner->id)) {
+                $owner->notify(new BookingUpdate($kind, $booking, $note));
+                if ($this->status->canSend() && filled($owner->email) && app(Preferences::class)->wants($owner, BookingUpdate::KIND, Kinds::MAIL)) {
+                    Mail::to($owner->email)->send(new BookingNotice($kind, $booking, $note, $owner->preferredLocale()));
+                }
             }
-            // The people who decide (and the room's contact) hear about requests and cancellations.
+            if (! $this->status->canSend()) {
+                return;
+            }
+            // The people who decide (and the room's contact) hear about requests and cancellations, by email.
             $copy = match ($kind) {
                 'pending' => $this->deciders($booking),
                 'cancelled' => array_filter([$booking->room->admin_email]),

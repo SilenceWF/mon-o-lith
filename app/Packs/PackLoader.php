@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Services\Audit;
 use App\Services\ModuleTiles;
+use App\Services\Notifications\Kinds;
 use App\Services\Roles;
 use App\Services\Roster;
 use App\Support\Icons;
@@ -293,6 +294,7 @@ class PackLoader
         $this->settings->set('locales', array_values($m['locales'] ?? ['el', 'en']));
         $this->settings->set('default_locale', $m['default_locale'] ?? ($m['locales'][0] ?? 'el'));
         $this->settings->set('timezone', $m['timezone'] ?? 'Europe/Athens');
+        $this->settings->set('notifications', ['defaults' => (array) ($m['notifications']['defaults'] ?? [])]);
         $this->settings->set('location', isset($m['location']['latitude'], $m['location']['longitude']) ? ['latitude' => (float) $m['location']['latitude'], 'longitude' => (float) $m['location']['longitude']] : null);
         $this->settings->set('branding', array_filter($files + [
             'font' => $m['branding']['font'] ?? 'commissioner',
@@ -377,6 +379,7 @@ class PackLoader
             $this->errors[] = 'pack.yaml: branding.style must be one of: '.implode(', ', Styles::KEYS).'.';
         }
         $this->validateGlass((array) ($m['branding']['glass'] ?? []));
+        $this->validateNotifications($m['notifications'] ?? []);
         $this->validateBackgrounds((array) ($m['branding']['backgrounds'] ?? []), $pack['dir']);
 
         $departmentKeys = $this->validateDepartments($pack['departments']);
@@ -407,6 +410,41 @@ class PackLoader
             return;
         }
         $this->errors[] = "people.csv: no administrator. Add at least one person with the role 'admin' (for example: Jane Doe,jane@company.com,admin,,IT Manager,); without one nobody could sign in.";
+    }
+
+    /** `notifications.defaults.<kind>.<bell|push|mail>: true|false`: where the company starts people off (they can change it on their own page). */
+    private function validateNotifications(mixed $notifications): void
+    {
+        if (! is_array($notifications)) {
+            $this->errors[] = 'pack.yaml: notifications must be a map with a "defaults" entry.';
+
+            return;
+        }
+        foreach (array_diff(array_keys($notifications), ['defaults']) as $unknown) {
+            $this->errors[] = "pack.yaml: notifications.$unknown is not known (only 'defaults').";
+        }
+        $defaults = $notifications['defaults'] ?? [];
+        if (! is_array($defaults)) {
+            $this->errors[] = 'pack.yaml: notifications.defaults must be a map of kinds.';
+
+            return;
+        }
+        foreach ($defaults as $kind => $channels) {
+            if (! Kinds::has((string) $kind)) {
+                $this->errors[] = "pack.yaml: notifications.defaults.$kind is not a kind of notification (".implode(', ', array_keys(Kinds::all())).').';
+
+                continue;
+            }
+            foreach ((array) $channels as $channel => $on) {
+                if (! in_array($channel, Kinds::CHANNELS, true) || ! Kinds::offers((string) $kind, (string) $channel)) {
+                    $this->errors[] = "pack.yaml: notifications.defaults.$kind.$channel: '$kind' cannot be sent by '$channel' (it offers: ".implode(', ', array_filter(Kinds::CHANNELS, fn ($c) => Kinds::offers((string) $kind, $c))).').';
+                } elseif (! is_bool($on)) {
+                    $this->errors[] = "pack.yaml: notifications.defaults.$kind.$channel must be true or false.";
+                } elseif ($channel === Kinds::BELL && ! $on && Kinds::get((string) $kind)['essential']) {
+                    $this->errors[] = "pack.yaml: notifications.defaults.$kind.bell cannot be false: '$kind' is essential and always reaches the bell.";
+                }
+            }
+        }
     }
 
     private function validateGlass(array $glass): void

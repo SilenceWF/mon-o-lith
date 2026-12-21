@@ -8,6 +8,22 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.7 (2026-12-21)
+
+### Added
+- **Notification settings** (*Notification settings* under the bell and in the personal menu): for each kind of notice (reminders, room bookings, check-in, rooms given
+  away, arrived visitors, overdue equipment, deadlines, board comments, announcements) every person chooses the **bell**, the **phone** and, for bookings, **email**.
+  What costs somebody something (a room given away, overdue equipment, deadlines, their own reminders) always stays in the bell.
+- **Pause the phone** (1 h, 4 h, until tomorrow morning) and **quiet hours** (also over midnight). They hold back only the phone: nothing is lost, it waits in the bell.
+- **Company defaults in the pack:** `notifications.defaults.<kind>.<bell|push|mail>` says where people start; checked by `pack:validate`.
+- **Room booking decisions also in the bell:** approved, rejected or cancelled by someone else (before, only email).
+- [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)
+
+### Changed
+- **Comments on boards are no longer pushed to phones unless a person asks for it** (they stay in the bell). The company can change the start in the pack.
+- The booking email to the owner can now be switched off by the owner; with it off they still see the decision in the bell. The people who decide still get theirs.
+- Phones are reached through a proper notification channel instead of a listener (`App\Notifications\HubNotification`, `PushChannel`); custom notifications should extend it.
+
 ## 0.1.6 (2026-12-21)
 
 ### Added

@@ -3,18 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\Booking;
-use Illuminate\Notifications\Notification;
 
 /** Nobody checked in, so the booking was cancelled and the room is free again. */
-class BookingReleased extends Notification
+class BookingReleased extends HubNotification
 {
-    public function __construct(public Booking $booking) {}
+    public const KIND = 'booking_released';
 
-    /** @return string[] */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
+    public function __construct(public Booking $booking) {}
 
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array

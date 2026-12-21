@@ -32,6 +32,8 @@ no session to use).
 
 ## For administrators
 
+Which notices arrive on the phone, and when it may buzz, is each person's own choice: [NOTIFICATIONS.md](NOTIFICATIONS.md).
+
 Notifications need two things:
 
 1. **HTTPS.** Browsers only allow notifications on secure sites (and `localhost`). Set `APP_URL=https://…` and put the Hub

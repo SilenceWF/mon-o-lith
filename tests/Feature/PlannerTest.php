@@ -9,6 +9,7 @@ use App\Livewire\Planner\Todos as TodosPage;
 use App\Models\Reminder;
 use App\Models\Todo;
 use App\Models\User;
+use App\Notifications\Channels\PushChannel;
 use App\Notifications\ReminderDue;
 use App\Services\Planner\Reminders;
 use App\Services\Rooms\Zone;
@@ -142,11 +143,11 @@ class PlannerTest extends TestCase
         $doesNot = $this->reminder($me, '2026-12-14 08:00', ['send_email' => false]);
 
         $this->mock(MailStatus::class, fn ($m) => $m->shouldReceive('canSend')->andReturn(true));
-        $this->assertSame(['database', 'mail'], (new ReminderDue($wants))->via($me));
-        $this->assertSame(['database'], (new ReminderDue($doesNot))->via($me));
+        $this->assertSame(['database', PushChannel::class, 'mail'], (new ReminderDue($wants))->via($me));
+        $this->assertSame(['database', PushChannel::class], (new ReminderDue($doesNot))->via($me));
 
         $this->mock(MailStatus::class, fn ($m) => $m->shouldReceive('canSend')->andReturn(false));
-        $this->assertSame(['database'], (new ReminderDue($wants))->via($me), 'sending is not switched on');
+        $this->assertSame(['database', PushChannel::class], (new ReminderDue($wants))->via($me), 'sending is not switched on');
     }
 
     public function test_the_scheduled_command_runs(): void

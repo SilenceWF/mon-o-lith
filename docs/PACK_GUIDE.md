@@ -59,6 +59,7 @@ name: { el: "Ποιότητα", en: "Quality" }
 | `company.visitor_info` | | Optional notes for visitors, per language, e.g. `{ el: "…", en: "Visitors' entrance is on the side street." }`. |
 | `company.visitor_briefing` | | Optional site-safety briefing for visitors, per language (max 1500 characters each), shown on the ticket with an "I have read it" button. Empty means no briefing. See [VISITORS.md](VISITORS.md). |
 | `company.privacy_contact` | | Plain text, e.g. an email: who to ask about personal data (your DPO). Shown on the privacy notice. Falls back to `contact_email`. See [PRIVACY.md](PRIVACY.md). |
+| `notifications.defaults` | | Optional: where people start off for each kind of notification, `{ <kind>: { bell|push|mail: true|false } }`. See [NOTIFICATIONS.md](NOTIFICATIONS.md). |
 | `locales` | ✓ | Interface languages offered, e.g. `[el, en]`. |
 | `default_locale` | | Defaults to the first of `locales`. |
 | `timezone` | | Defaults to `Europe/Athens`. Times are stored in UTC and shown (and recurring bookings computed) in this timezone. |

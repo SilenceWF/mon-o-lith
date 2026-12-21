@@ -4,18 +4,13 @@ namespace App\Notifications;
 
 use App\Models\AssetDeadline;
 use App\Services\Rooms\Zone;
-use Illuminate\Notifications\Notification;
 
 /** "The Fiat Panda's KTEO is due in 7 days": in the bell (and pushed to phones) of the people who look after the item. */
-class AssetDeadlineDue extends Notification
+class AssetDeadlineDue extends HubNotification
 {
-    public function __construct(public AssetDeadline $deadline) {}
+    public const KIND = 'asset_deadline';
 
-    /** @return string[] */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
+    public function __construct(public AssetDeadline $deadline) {}
 
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array

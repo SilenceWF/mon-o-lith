@@ -20,7 +20,7 @@ return [
     'retention' => ['visitors' => 'Visitor records', 'notifications' => 'Notifications in the bell', 'devices' => 'Unused notification devices', 'leavers' => 'People who left: anonymise after'],
     'inventory' => [
         'account' => [
-            'name' => 'Your account', 'what' => 'Name, work email, job title, department, roles, language and appearance choices, time of last sign-in.',
+            'name' => 'Your account', 'what' => 'Name, work email, job title, department, roles, language, appearance and notification choices, time of last sign-in.',
             'why' => 'To sign you in and show you what you may use.', 'keep' => 'For as long as you work here, and as long as the account exists.', 'until' => 'While you work here; anonymised :months months after you leave.',
         ],
         'bookings' => [

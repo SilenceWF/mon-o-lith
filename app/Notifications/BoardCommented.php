@@ -4,19 +4,14 @@ namespace App\Notifications;
 
 use App\Models\Board;
 use App\Models\BoardComment;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
 /** Somebody commented on a board you started, or answered your comment: in the bell, and pushed to your phone. */
-class BoardCommented extends Notification
+class BoardCommented extends HubNotification
 {
-    public function __construct(public Board $board, public BoardComment $comment) {}
+    public const KIND = 'board_comment';
 
-    /** @return string[] */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
+    public function __construct(public Board $board, public BoardComment $comment) {}
 
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array

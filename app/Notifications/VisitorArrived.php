@@ -3,18 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\Visitor;
-use Illuminate\Notifications\Notification;
 
 /** Someone the person was expecting has been checked in at the front desk: shown in the bell (and pushed to their devices). */
-class VisitorArrived extends Notification
+class VisitorArrived extends HubNotification
 {
-    public function __construct(public Visitor $visitor) {}
+    public const KIND = 'visitor_arrived';
 
-    /** @return string[] */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
+    public function __construct(public Visitor $visitor) {}
 
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array

@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\SetupController;
 use App\Livewire\Home;
+use App\Livewire\NotificationSettings;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/brand/logo', [BrandController::class, 'logo'])->name('brand.logo');
@@ -73,3 +74,6 @@ require __DIR__.'/privacy.php';
 
 // The visitor's ticket.
 require __DIR__.'/visitor_ticket.php';
+
+// What the Hub tells a person, and how (bell, phone, email).
+Route::livewire('/notifications/settings', NotificationSettings::class)->middleware('auth')->name('notifications.settings');
