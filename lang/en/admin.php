@@ -508,6 +508,7 @@ return [
             'rooms:extend-series' => 'Extend repeating bookings',
             'boards:prune' => 'Tidy deleted board items',
             'visitors:purge' => 'Delete old visitor records',
+            'presence:purge' => 'Delete "where I work" entries of past days',
             'assets:remind-deadlines' => 'Insurance, KTEO and service alerts',
             'privacy:prune' => 'Delete old notifications and unused devices',
             'rooms:release-no-shows' => 'Release unused rooms',

@@ -12,6 +12,7 @@ use App\Services\Backup\Restore;
 use App\Services\Health\SchedulerHealth;
 use App\Services\Privacy\Anonymiser;
 use App\Services\Privacy\ErasureLedger;
+use App\Services\Rooms\Zone;
 use App\Services\Visitors\Visitors;
 use App\Support\Settings;
 use App\Support\SystemCheck;
@@ -187,13 +188,13 @@ class BackupTest extends TestCase
     public function test_a_restore_brings_back_exactly_the_state_of_the_backup(): void
     {
         $visitors = app(Visitors::class);
-        $before = $visitors->register($this->host(), ['name' => 'Before Backup', 'expected_on' => now()->format('Y-m-d')]);
+        $before = $visitors->register($this->host(), ['name' => 'Before Backup', 'expected_on' => Zone::now()->format('Y-m-d')]);
         $backup = $this->backup()->create(password: 'pw');
         $usersThen = User::count();
         $auditThen = AuditLog::count();
 
         // what happens afterwards
-        $visitors->register($this->host(), ['name' => 'After Backup', 'expected_on' => now()->format('Y-m-d')]);
+        $visitors->register($this->host(), ['name' => 'After Backup', 'expected_on' => Zone::now()->format('Y-m-d')]);
         $this->host()->update(['name' => 'Renamed After']);
         User::where('email', 'auditor@helios-foods.example')->delete();
         File::put($this->tmp.'/storage/app/private/boards/picture.png', 'CHANGED');
@@ -240,7 +241,7 @@ class BackupTest extends TestCase
     public function test_erasures_made_after_the_backup_happen_again_after_a_restore(): void
     {
         $leaver = $this->makeUser(['employee'], ['name' => 'Leaving Larry', 'email' => 'larry@company.example', 'is_active' => false]);
-        $visitor = app(Visitors::class)->register($this->host(), ['name' => 'Erase Me', 'expected_on' => now()->format('Y-m-d')]);
+        $visitor = app(Visitors::class)->register($this->host(), ['name' => 'Erase Me', 'expected_on' => Zone::now()->format('Y-m-d')]);
         $backup = $this->backup()->create();
 
         // after the backup: Larry is anonymised, the visitor asks to be forgotten

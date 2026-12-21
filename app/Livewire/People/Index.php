@@ -3,7 +3,9 @@
 namespace App\Livewire\People;
 
 use App\Models\Department;
+use App\Models\Presence as Status;
 use App\Models\User;
+use App\Services\Presence\Presence;
 use App\Services\QuickActions\When;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -19,6 +21,10 @@ class Index extends Component
     #[Url(as: 'dept', except: '')]
     public string $department = '';
 
+    /** office | remote | away: only people who said so for today. Needs the presence feature. */
+    #[Url(as: 'where', except: '')]
+    public string $where = '';
+
     public int $limit = self::PAGE;
 
     public function mount(): void
@@ -32,6 +38,11 @@ class Index extends Component
     }
 
     public function updatedDepartment(): void
+    {
+        $this->limit = self::PAGE;
+    }
+
+    public function updatedWhere(): void
     {
         $this->limit = self::PAGE;
     }
@@ -64,7 +75,15 @@ class Index extends Component
             })->values();
         }
 
+        // What people said about today (only if the viewer takes part: a company that does not use it never sees it).
+        $takesPart = (bool) auth()->user()?->can('presence.use');
+        $said = $takesPart ? app(Presence::class)->forPeople($people->pluck('id')->all()) : [];
+        if ($takesPart && in_array($this->where, Status::STATUSES, true)) {
+            $people = $people->filter(fn (User $u) => ($said[$u->id] ?? null) === $this->where)->values();
+        }
+
         return view('livewire.people.index', [
+            'said' => $said, 'takesPart' => $takesPart,
             'people' => $people->take($this->limit), 'total' => $people->count(), 'departments' => $departments,
             'byId' => $departments->keyBy('id'),
         ])->title(__('people.title'));

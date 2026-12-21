@@ -33,5 +33,6 @@ return [
         'manage' => "Run any department or company board, whoever started it (never somebody's personal board)",
     ],
     'visitors' => ['use' => 'Announce visitors and see the ones they expect', 'frontdesk' => 'Run the front desk: see every visitor, check people in and out, announce visitors for anyone'],
-    'groups' => ['hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards', 'visitors' => 'Visitors'],
+    'presence' => ['use' => 'Say where you work each day (office, remote, away) and see what colleagues said'],
+    'groups' => ['presence' => 'Where I work', 'hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards', 'visitors' => 'Visitors'],
 ];

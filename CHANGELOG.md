@@ -8,6 +8,19 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.8 (2026-12-22)
+
+### Added
+- **Where I work:** a voluntary "in the office / remote / away" that each person sets for themselves, for today and up to two weeks ahead (`/presence`, and one tap
+  on the home page). Colleagues see a small tag for today on the **Colleagues** page, can filter by where people are, and the home page counts how many said
+  they are in the office. [docs/PRESENCE.md](docs/PRESENCE.md)
+- New permission `presence.use` (employee, manager and auditor by default; run `php artisan migrate` and `php artisan hub:sync-roles`). Nobody holding it means the feature is invisible.
+- Built to be harmless on purpose: only you can set it, saying nothing is never shown as absent, nothing is detected, no history (each day is deleted overnight by
+  `presence:purge`), no report or per-person count, nothing in the audit trail. It is in the privacy notice (consent, until the end of the day) and in *My data*.
+
+### Fixed
+- The backup tests used the UTC date where the company's local date is meant, so they failed between 22:00 and 24:00 UTC (after midnight in Athens). Only tests were affected.
+
 ## 0.1.7 (2026-12-21)
 
 ### Added

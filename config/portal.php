@@ -4,6 +4,7 @@ use App\Modules\Assets\AssetsModule;
 use App\Modules\Boards\BoardsModule;
 use App\Modules\Core\CoreModule;
 use App\Modules\Planner\PlannerModule;
+use App\Modules\Presence\PresenceModule;
 use App\Modules\Rooms\RoomsModule;
 use App\Modules\Visitors\VisitorsModule;
 
@@ -16,6 +17,7 @@ return [
         AssetsModule::class,
         BoardsModule::class,
         VisitorsModule::class,
+        PresenceModule::class,
     ],
 
     // Code that unlocks the first-run setup screen. Leave empty to have the Hub create one in storage/app/setup-token.

@@ -43,6 +43,10 @@ return [
             'name' => 'Visitors', 'what' => 'Name, company, phone, email, purpose, car plate and notes of people you expect, who hosts them, when they came and whether they read the site safety briefing.',
             'why' => 'To welcome visitors, to send them an invitation, and to keep the building safe.', 'email_keep' => 'The email address is removed after the day of the visit.',
         ],
+        'presence' => [
+            'name' => 'Where you work', 'what' => 'Only if you choose to: for the days you pick, whether you are in the office, remote or away.',
+            'why' => 'So that colleagues know where to find you. Nothing is detected, nobody can set it for you, and saying nothing never means absent.', 'keep' => 'Until the end of the day it is for; deleted overnight. No history.',
+        ],
         'notifications' => [
             'name' => 'Notifications', 'what' => 'The messages in your bell (reminders, arrivals, deadlines), and which banner notices you closed.',
             'why' => 'To tell you what needs your attention.',

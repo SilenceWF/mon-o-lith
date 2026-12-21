@@ -107,7 +107,7 @@ class Restore
             $this->settings->flush();
             Cache::flush();
             $replayed = $this->replayErasures();
-            foreach (['privacy:prune', 'visitors:purge', 'privacy:anonymise-leavers'] as $job) {
+            foreach (['privacy:prune', 'visitors:purge', 'presence:purge', 'privacy:anonymise-leavers'] as $job) {
                 Artisan::call($job);
             }
             $this->settings->flush();
