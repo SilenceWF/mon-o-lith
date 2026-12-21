@@ -1,9 +1,16 @@
 # Changelog
 
-All notable changes. The Hub follows [Semantic Versioning](https://semver.org) from the first tagged release. Until then, `git pull`
-and `php artisan migrate` bring you up to date (see "Updating an existing Hub" in the README). Dates are the date the change was made.
+All notable changes. The Hub follows [Semantic Versioning](https://semver.org). To update, `git pull` (or check out a tag), `composer install`,
+`php artisan migrate` and `php artisan hub:sync-roles` (see "Updating an existing Hub" in the README). Before 1.0, a minor version
+(0.2, 0.3 …) may change things; read this file first.
 
 ## Unreleased
+
+Nothing yet.
+
+## 0.1.0 (2026-12-21)
+
+The first tagged release: a complete, running Hub for a company, in English and Greek.
 
 ### Added
 - **Privacy tools (GDPR):** retention periods an administrator can change (visitors, notifications, unused notification devices),
