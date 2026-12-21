@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Health\SchedulerHealth;
+use App\Support\Version;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,7 @@ class HealthController extends Controller
             'scheduler' => ['status' => $scheduler->status(), 'last_heartbeat' => $scheduler->lastBeat()?->toIso8601String()],
             'late' => $tasks->whereIn('state', ['late', 'never'])->pluck('task')->values(),
             'failed' => $tasks->where('state', 'failed')->pluck('task')->values(),
+            'version' => Version::current(),
             'time' => now()->toIso8601String(),
         ], $overall === 'down' || $overall === 'never' && $request->boolean('strict') ? 503 : 200, ['Cache-Control' => 'no-store']);
     }

@@ -1,5 +1,7 @@
 # Your company on the Hub in 30 minutes
 
+[Ελληνικά](QUICKSTART.el.md)
+
 This is the shortest honest path from "I cloned it" to "my colleagues can sign in". Nothing here needs a developer after the
 first step. Allow about 30 minutes for a first try on your own computer, and an afternoon to put it on a server.
 

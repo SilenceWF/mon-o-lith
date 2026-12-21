@@ -165,7 +165,7 @@ class HealthTest extends TestCase
         $this->beat(5);
         $this->ran('reminders:dispatch', 5);
         $this->withToken('secret-token-123')->getJson('/health')->assertOk()->assertJsonPath('status', 'ok')->assertJsonPath('database', 'ok')
-            ->assertJsonPath('scheduler.status', 'ok')->assertJsonStructure(['late', 'failed', 'time', 'scheduler' => ['last_heartbeat']]);
+            ->assertJsonPath('scheduler.status', 'ok')->assertJsonStructure(['late', 'failed', 'time', 'version', 'scheduler' => ['last_heartbeat']]);
         $this->getJson('/health?token=secret-token-123')->assertOk(); // monitors that cannot send headers
 
         $this->ran('boards:prune', 60, 'failed');

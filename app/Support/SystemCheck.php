@@ -41,7 +41,7 @@ class SystemCheck
     }
 
     /** Every check, for the Settings page. */
-    public function report(): array
+    public function report(bool $cli = false): array
     {
         $db = DB::connection();
         $driver = $db->getDriverName();
@@ -53,7 +53,7 @@ class SystemCheck
                 'detail' => $this->loaded($ext) ? '' : __('admin.system.needed_for.'.(self::EXTENSIONS[$ext] ?? 'core'))];
         }
         $https = str_starts_with((string) config('app.url'), 'https://');
-        $secure = request()->isSecure();
+        $secure = $cli ? $https : request()->isSecure(); // a command line cannot see how the browser connects
         $rows[] = ['key' => 'https', 'label' => __('admin.system.https'), 'ok' => $https && $secure, 'optional' => ! $https,
             'detail' => match (true) {
                 $https && $secure => config('app.url'),

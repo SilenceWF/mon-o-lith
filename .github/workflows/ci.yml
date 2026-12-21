@@ -35,5 +35,6 @@ jobs:
       - name: Validate public packs
         run: |
           touch database/database.sqlite
+          php artisan migrate --force
           php artisan pack:install packs/_skeleton --validate-only
           php artisan pack:install packs/demo --validate-only
