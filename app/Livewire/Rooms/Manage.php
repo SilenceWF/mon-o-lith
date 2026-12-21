@@ -19,6 +19,9 @@ class Manage extends Component
 {
     public const SLOTS = [5, 10, 15, 20, 30, 60];
 
+    /** Minutes people have to check in after a booking starts; 0 = the room does not ask. */
+    public const CHECKIN = [0, 5, 10, 15, 20, 30, 45, 60];
+
     #[Url]
     public string $tab = 'rooms';
 
@@ -64,7 +67,7 @@ class Manage extends Component
         $this->f = [
             'name_el' => '', 'name_en' => '', 'desc_el' => '', 'desc_en' => '', 'area_id' => RoomArea::orderBy('sort_order')->value('id'), 'capacity' => 8, 'equipment' => '',
             'department_id' => null, 'requires_approval' => false, 'admin_email' => '', 'open_time' => '07:00', 'close_time' => '19:00', 'slot_minutes' => 30,
-            'max_duration_minutes' => null, 'min_notice_minutes' => 0, 'max_advance_days' => null, 'is_active' => true, 'display_titles' => false, 'blocked' => [],
+            'max_duration_minutes' => null, 'min_notice_minutes' => 0, 'checkin_minutes' => 0, 'max_advance_days' => null, 'is_active' => true, 'display_titles' => false, 'blocked' => [],
         ];
     }
 
@@ -79,7 +82,7 @@ class Manage extends Component
             'name_el' => $room->name['el'] ?? '', 'name_en' => $room->name['en'] ?? '', 'desc_el' => $room->description['el'] ?? '', 'desc_en' => $room->description['en'] ?? '',
             'area_id' => $room->area_id, 'capacity' => $room->capacity, 'equipment' => implode(', ', (array) $room->equipment), 'department_id' => $room->department_id,
             'requires_approval' => $room->requires_approval, 'admin_email' => (string) $room->admin_email, 'open_time' => $room->open_time, 'close_time' => $room->close_time,
-            'slot_minutes' => $room->slot_minutes, 'max_duration_minutes' => $room->max_duration_minutes, 'min_notice_minutes' => $room->min_notice_minutes,
+            'slot_minutes' => $room->slot_minutes, 'max_duration_minutes' => $room->max_duration_minutes, 'min_notice_minutes' => $room->min_notice_minutes, 'checkin_minutes' => $room->checkin_minutes,
             'max_advance_days' => $room->max_advance_days, 'is_active' => $room->is_active, 'display_titles' => $room->display_titles,
             'blocked' => $room->blockedTypes->pluck('id')->map(fn ($i) => (string) $i)->all(),
         ];
@@ -94,7 +97,7 @@ class Manage extends Component
             'f.department_id' => 'nullable|exists:departments,id', 'f.requires_approval' => 'boolean', 'f.admin_email' => 'nullable|email|max:190',
             'f.open_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'], 'f.close_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/', 'after:f.open_time'],
             'f.slot_minutes' => 'required|in:'.implode(',', self::SLOTS), 'f.max_duration_minutes' => 'nullable|integer|min:1|max:1440',
-            'f.min_notice_minutes' => 'nullable|integer|min:0|max:100000', 'f.max_advance_days' => 'nullable|integer|min:1|max:3650',
+            'f.min_notice_minutes' => 'nullable|integer|min:0|max:100000', 'f.max_advance_days' => 'nullable|integer|min:1|max:3650', 'f.checkin_minutes' => 'required|in:'.implode(',', self::CHECKIN),
             'f.is_active' => 'boolean', 'f.display_titles' => 'boolean', 'f.blocked' => 'array', 'f.blocked.*' => 'exists:booking_types,id',
         ], attributes: $this->labels());
         $f = $data['f'];
@@ -111,7 +114,7 @@ class Manage extends Component
             'equipment' => array_values(array_filter(array_map('trim', explode(',', (string) ($f['equipment'] ?? ''))))), 'department_id' => $f['department_id'] ?: null,
             'requires_approval' => (bool) $f['requires_approval'], 'admin_email' => $f['admin_email'] ? strtolower($f['admin_email']) : null,
             'open_time' => $f['open_time'], 'close_time' => $f['close_time'], 'slot_minutes' => $f['slot_minutes'], 'max_duration_minutes' => $f['max_duration_minutes'] ?: null,
-            'min_notice_minutes' => (int) ($f['min_notice_minutes'] ?? 0), 'max_advance_days' => $f['max_advance_days'] ?: null,
+            'min_notice_minutes' => (int) ($f['min_notice_minutes'] ?? 0), 'checkin_minutes' => (int) $f['checkin_minutes'], 'max_advance_days' => $f['max_advance_days'] ?: null,
             'is_active' => (bool) $f['is_active'], 'display_titles' => (bool) $f['display_titles'],
         ]);
         $isNew = ! $room->exists;
@@ -307,7 +310,7 @@ class Manage extends Component
     {
         return [
             'f.capacity' => __('rooms.fields.capacity'), 'f.open_time' => __('rooms.manage.open'), 'f.close_time' => __('rooms.manage.close'), 'f.admin_email' => __('rooms.fields.admin_email'),
-            'f.slot_minutes' => __('rooms.manage.slot'), 'f.max_duration_minutes' => __('rooms.manage.max_duration'), 'f.min_notice_minutes' => __('rooms.manage.min_notice'), 'f.max_advance_days' => __('rooms.manage.max_advance'),
+            'f.slot_minutes' => __('rooms.manage.slot'), 'f.max_duration_minutes' => __('rooms.manage.max_duration'), 'f.min_notice_minutes' => __('rooms.manage.min_notice'), 'f.max_advance_days' => __('rooms.manage.max_advance'), 'f.checkin_minutes' => __('rooms.manage.checkin'),
         ];
     }
 

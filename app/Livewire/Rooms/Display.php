@@ -4,7 +4,9 @@ namespace App\Livewire\Rooms;
 
 use App\Models\Booking;
 use App\Models\Room;
+use App\Services\Assets\Qr;
 use App\Services\Rooms\Availability;
+use App\Services\Rooms\CheckIns;
 use App\Services\Rooms\Zone;
 use Illuminate\Http\Request;
 use Livewire\Attributes\Layout;
@@ -33,7 +35,7 @@ class Display extends Component
         $this->key = (string) $request->query('k');
     }
 
-    public function render(Availability $availability)
+    public function render(Availability $availability, CheckIns $checkIns, Qr $qr)
     {
         $room = Room::find($this->roomId);
         if (! $room || ! $room->is_active || ! hash_equals((string) $room->display_secret, $this->key)) {
@@ -49,12 +51,19 @@ class Display extends Component
             $next = Booking::where('room_id', $room->id)->holding()->where('starts_at', '>', $now)->orderBy('starts_at')->first(['title', 'starts_at', 'ends_at']);
         }
 
+        // Rooms that ask for check-in show the sticker on the screen too, and say when a meeting that has not been checked in will be released.
+        $door = $room->checkinOn() && $qr->available() ? $qr->svg($room->doorUrl(), 220, __('rooms.checkin.stickers.qr_alt', ['room' => $room->label()])) : null;
+        $waitingUntil = null;
+        if ($room->checkinOn() && ($live = $checkIns->current($room)) && $live->starts_at->isPast() && ($deadline = $live->checkInDeadline())) {
+            $waitingUntil = Zone::local($deadline)->format('H:i');
+        }
+
         // The rest of today as busy stretches along the opening hours: no titles unless this room allows them.
         $strip = $availability->dayStrip($room);
 
         return view('livewire.rooms.display', [
             'room' => $room, 'status' => $status, 'titles' => $titles, 'current' => $current, 'next' => $next, 'bars' => $strip['bars'],
-            'nowPercent' => $strip['now'], 'tz' => Zone::tz(),
+            'nowPercent' => $strip['now'], 'tz' => Zone::tz(), 'door' => $door, 'waitingUntil' => $waitingUntil,
         ]);
     }
 }

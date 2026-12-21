@@ -44,6 +44,16 @@
                     </div>
                     <div class="mt-1 flex justify-between text-sm font-semibold text-ink/60"><span>{{ $room->open_time }}</span><span>{{ $room->close_time }}</span></div>
                 </div>
+
+                @if ($door)
+                    <div class="mt-6 flex items-center gap-5">
+                        <div class="w-28 shrink-0 rounded-xl bg-white p-1.5 sm:w-36 [&_svg]:h-auto [&_svg]:w-full">{!! $door !!}</div>
+                        <div class="min-w-0">
+                            <p class="text-xl font-extrabold sm:text-2xl">{{ __('rooms.checkin.display.scan') }}</p>
+                            @if ($waitingUntil)<p class="mt-1 text-lg font-bold text-warn">{{ __('rooms.checkin.display.waiting', ['time' => $waitingUntil]) }}</p>@endif
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     @endif

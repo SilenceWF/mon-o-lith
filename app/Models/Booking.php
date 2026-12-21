@@ -26,7 +26,7 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
-            'starts_at' => 'datetime', 'ends_at' => 'datetime', 'decided_at' => 'datetime',
+            'starts_at' => 'datetime', 'ends_at' => 'datetime', 'decided_at' => 'datetime', 'checked_in_at' => 'datetime', 'checkin_reminded_at' => 'datetime', 'released_at' => 'datetime',
             'series_exception' => 'boolean',
         ];
     }
@@ -83,6 +83,31 @@ class Booking extends Model
     public function isTentative(): bool
     {
         return $this->status === self::TENTATIVE;
+    }
+
+    public function isCheckedIn(): bool
+    {
+        return $this->checked_in_at !== null;
+    }
+
+    public function wasReleased(): bool
+    {
+        return $this->released_at !== null;
+    }
+
+    /**
+     * Until when someone has to check in (the room's grace period after the start; a booking made late counts from when it was made),
+     * or null when this booking is not asked to. Only confirmed bookings in rooms with check-in on are.
+     */
+    public function checkInDeadline(): ?CarbonImmutable
+    {
+        $room = $this->room;
+        if (! $room || ! $room->checkinOn() || $this->status !== self::CONFIRMED || $this->checked_in_at !== null || $this->released_at !== null) {
+            return null;
+        }
+        $from = $this->created_at && $this->created_at->greaterThan($this->starts_at) ? $this->created_at : $this->starts_at;
+
+        return CarbonImmutable::instance($from)->addMinutes($room->checkin_minutes);
     }
 
     public function isRecurring(): bool

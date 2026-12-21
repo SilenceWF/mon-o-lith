@@ -29,9 +29,12 @@
         <h3 class="eyebrow mb-2 mt-4 !text-ink/70">{{ __('rooms.widget.mine_today') }}</h3>
         <ul class="space-y-1.5">
             @foreach ($mine as $b)
-                <li><a href="{{ route('rooms.index', ['date' => $b->localStart()->format('Y-m-d')]) }}" wire:navigate wire:key="mine-{{ $b->id }}" class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface/60">
-                    <span class="font-extrabold tabular-nums">{{ $b->localStart()->format('H:i') }}</span><span class="truncate font-semibold">{{ $b->title }}</span><span class="ms-auto shrink-0 text-sm text-ink/65">{{ $b->room->label() }}</span>
-                </a></li>
+                <li wire:key="mine-{{ $b->id }}" class="flex items-center gap-2">
+                    <a href="{{ route('rooms.index', ['date' => $b->localStart()->format('Y-m-d')]) }}" wire:navigate class="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-surface/60">
+                        <span class="font-extrabold tabular-nums">{{ $b->localStart()->format('H:i') }}</span><span class="truncate font-semibold">{{ $b->title }}</span><span class="ms-auto shrink-0 text-sm text-ink/65">{{ $b->room->label() }}</span>
+                    </a>
+                    @if ($b->checkInDeadline() && $checkIns->windowOpen($b))<button type="button" class="btn-primary btn-sm shrink-0" wire:click="checkIn({{ $b->id }})">{!! icon_svg('bx-log-in', 'size-4') !!}{{ __('rooms.checkin.button') }}</button>@endif
+                </li>
             @endforeach
         </ul>
     @endif

@@ -506,6 +506,7 @@ return [
             'visitors:purge' => 'Delete old visitor records',
             'assets:remind-deadlines' => 'Insurance, KTEO and service alerts',
             'privacy:prune' => 'Delete old notifications and unused devices',
+            'rooms:release-no-shows' => 'Release unused rooms',
             'hub:backup' => 'Nightly backup',
             'privacy:anonymise-leavers' => 'Anonymise people who left',
         ],

@@ -68,6 +68,30 @@ Only people who may edit the booking see the handles, and the server checks ever
 sheet (opening hours, notice, clashes, approval). Only time and room change. One occurrence of a repeating booking moves
 on its own. Past bookings are locked except for room managers.
 
+## Check-in: giving back rooms nobody uses
+
+The classic problem: a room is booked, nobody comes, and the people who need a room find it taken. A room can **ask for a check-in**
+(*Rooms → Rooms → Check-in*, or `checkin_minutes` in `rooms.yaml`; `0` = off, the default; 5 to 60 minutes otherwise).
+
+* **Who checks in:** whoever arrives. Ten minutes before the start, **Check in** appears in *My bookings*, on the home page and on the
+  **door page**: a QR sticker next to the door that opens it. Anyone who may book that room can check in (the person it is for, who made it,
+  a colleague who gets there first), and it is recorded who did.
+* **If nobody does:** at the start the person it is for gets a reminder ("check in before 10:15, or the room is given away"). When the
+  grace period is over, the booking is **released**: it is cancelled (it stays in the history as *Released: nobody came*), the person is
+  told, and the room is free for anyone. One occurrence of a repeating booking is released on its own; the others stay.
+* **A booking made after it began** gets its grace from the moment it was made, so booking a room "now" does not release it at once.
+  Bookings waiting for approval are not asked to check in, and rooms with check-in off never release anything.
+* **Walk-in:** scanning the sticker of a **free** room offers to take it from now for 30, 60 or 90 minutes (what fits before the next
+  meeting and closing time, and the room's maximum). It needs no check-in. Rooms that ask for notice (`min_notice_minutes`) cannot be
+  taken on the spot, except by people who manage them.
+* **The stickers:** *Rooms → Door stickers* (permission `rooms.manage`) prints one QR code per room. The code is a secret: *New code*
+  makes the printed ones stop working (if one was photographed and passed around). A tablet at the door ([above](#the-wall-display))
+  shows the same QR code and, while a meeting is waiting to be checked in, until when.
+* **The job:** `rooms:release-no-shows` runs every minute from the scheduler (see [HEALTH.md](HEALTH.md)); the Health page lists it
+  and shows it *switched off* while no room asks for check-in.
+
+Why a sticker and not only a button? The sticker is proof that somebody is at the door, and a free room can be taken with the same scan.
+
 ## Repeating bookings
 
 The rule: every *n* days / weeks / months / years; for weeks, on chosen weekdays; for months, on the same day number
@@ -122,6 +146,7 @@ areas:
       - key: boardroom
         name: { el: "Αίθουσα διοίκησης", en: "Boardroom" }
         description: { en: "Needs approval from Quality" }
+        checkin_minutes: 15       # optional: release the booking when nobody checked in within 15 minutes (0 = off)
         capacity: 16
         equipment: [projector, video-conference]
         department: quality          # key from departments.yaml; scoped roles apply to this room
@@ -163,4 +188,4 @@ Rooms start clean: old MRBS bookings are not imported, by decision. Set up the r
 
 ## Tables
 
-`room_areas`, `rooms`, `booking_types`, `room_blocked_types`, `booking_series`, `bookings` (times in UTC). Back them up with the database.
+`room_areas`, `rooms` (with the check-in grace period and the secret code on the door sticker), `booking_types`, `room_blocked_types`, `booking_series`, `bookings` (times in UTC; when it was checked in and by whom, or released). Back them up with the database.

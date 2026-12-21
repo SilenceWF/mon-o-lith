@@ -7,7 +7,8 @@
 #   description, capacity, equipment [list of short names], department (key from departments.yaml: its
 #   department-scoped managers approve here), requires_approval, admin_email, hours {open, close} (local time),
 #   slot_minutes (5, 10, 15, 20, 30 or 60), max_duration_minutes, min_notice_minutes, max_advance_days,
-#   blocked_types, color, display_titles (the wall display may show meeting titles), active
+#   blocked_types, color, display_titles (the wall display may show meeting titles), active,
+#   checkin_minutes (0 = off; 5-60: a booking is released when nobody checked in that many minutes after it started, see docs/ROOMS.md)
 booking_types:
   - { key: internal, name: { en: "Internal" }, color: "#96CC66" }
   - { key: external, name: { en: "External" }, color: "#6ED9C3", external: true }

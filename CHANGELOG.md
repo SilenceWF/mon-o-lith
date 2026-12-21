@@ -8,6 +8,17 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.3 (2026-12-21)
+
+### Added
+- **Room check-in and no-show release.** A room can ask for a check-in (*Rooms → Rooms → Check-in*, or `checkin_minutes` in `rooms.yaml`): from
+  ten minutes before the start, someone confirms the meeting is on (a **Check in** button in My bookings and on the home page, or the **QR sticker
+  on the door**); if nobody does within the grace period the booking is released, the booker is told, and the room is free again. A reminder
+  comes when the meeting starts. Bookings made late get their grace from when they were made; one occurrence of a series is released on its own.
+- **Door stickers** (*Rooms → Door stickers*): one printable QR code per room with a secret that can be replaced. Scanning a **free** room offers a
+  walk-in booking from now (30, 60 or 90 minutes, what fits). The tablet at the door shows the same QR code and the wait.
+- `rooms:release-no-shows` (every minute) in the scheduler and on the Health page. [docs/ROOMS.md](docs/ROOMS.md)
+
 ## 0.1.2 (2026-12-21)
 
 ### Added

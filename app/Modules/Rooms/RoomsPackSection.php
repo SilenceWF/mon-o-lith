@@ -100,6 +100,9 @@ class RoomsPackSection implements PackSection
                 $e[] = "$where: $k must be a whole number of at least $min.";
             }
         }
+        if (isset($r['checkin_minutes']) && (! is_int($r['checkin_minutes']) || ! in_array($r['checkin_minutes'], [0, 5, 10, 15, 20, 30, 45, 60], true))) {
+            $e[] = "$where: checkin_minutes must be one of: 0 (off), 5, 10, 15, 20, 30, 45, 60.";
+        }
         if (isset($r['department']) && ! in_array($r['department'], $departments, true)) {
             $e[] = "$where: unknown department '{$r['department']}'.";
         }
@@ -146,7 +149,7 @@ class RoomsPackSection implements PackSection
                     'requires_approval' => (bool) ($r['requires_approval'] ?? false), 'admin_email' => isset($r['admin_email']) ? strtolower((string) $r['admin_email']) : null,
                     'open_time' => $r['hours']['open'] ?? '07:00', 'close_time' => $r['hours']['close'] ?? '19:00',
                     'slot_minutes' => (int) ($r['slot_minutes'] ?? 30), 'max_duration_minutes' => $r['max_duration_minutes'] ?? null,
-                    'min_notice_minutes' => (int) ($r['min_notice_minutes'] ?? 0), 'max_advance_days' => $r['max_advance_days'] ?? null,
+                    'min_notice_minutes' => (int) ($r['min_notice_minutes'] ?? 0), 'checkin_minutes' => (int) ($r['checkin_minutes'] ?? 0), 'max_advance_days' => $r['max_advance_days'] ?? null,
                     'color' => isset($r['color']) ? strtoupper($r['color']) : null, 'display_titles' => (bool) ($r['display_titles'] ?? false),
                     'is_active' => (bool) ($r['active'] ?? true), 'sort_order' => $j + 1,
                 ]);

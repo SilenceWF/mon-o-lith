@@ -30,5 +30,8 @@ Schedule::command('privacy:anonymise-leavers')->dailyAt('04:15')->withoutOverlap
 // A backup every night (only when BACKUP_ENABLED=true; see docs/BACKUP.md).
 Schedule::command('hub:backup')->dailyAt('01:30')->withoutOverlapping(120)->when(fn () => (bool) config('portal.backup.enabled'));
 
+// Rooms that ask for check-in: remind, then give the room away when nobody came.
+Schedule::command('rooms:release-no-shows')->everyMinute()->withoutOverlapping(5);
+
 // Proof that the scheduler works: Administration → Health reads it.
 Schedule::command('hub:heartbeat')->everyMinute();

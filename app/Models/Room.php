@@ -16,7 +16,7 @@ class Room extends Model implements DepartmentScoped
 {
     protected $guarded = ['id'];
 
-    protected $hidden = ['display_secret'];
+    protected $hidden = ['display_secret', 'door_token'];
 
     protected function casts(): array
     {
@@ -82,6 +82,32 @@ class Room extends Model implements DepartmentScoped
     public function closeMinutes(): int
     {
         return Zone::minutes($this->close_time);
+    }
+
+    public function checkinOn(): bool
+    {
+        return $this->checkin_minutes > 0;
+    }
+
+    /** What the QR sticker on the door carries (made the first time it is needed). */
+    public function doorToken(): string
+    {
+        if (blank($this->door_token)) {
+            $this->forceFill(['door_token' => Str::lower(Str::random(16))])->saveQuietly();
+        }
+
+        return $this->door_token;
+    }
+
+    /** A new code: the stickers printed so far stop working. */
+    public function rotateDoorToken(): void
+    {
+        $this->forceFill(['door_token' => Str::lower(Str::random(16))])->save();
+    }
+
+    public function doorUrl(): string
+    {
+        return route('rooms.door', ['token' => $this->doorToken()]);
     }
 
     public function regenerateDisplaySecret(): void

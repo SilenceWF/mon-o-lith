@@ -2,6 +2,7 @@
 
 namespace App\Services\Health;
 
+use App\Models\Room;
 use App\Models\SchedulerRun;
 use App\Services\EntraSync;
 use Illuminate\Console\Scheduling\Event;
@@ -32,6 +33,7 @@ class SchedulerHealth
         'privacy:anonymise-leavers' => 86400,
         'assets:remind-deadlines' => 86400,
         'hub:backup' => 86400,
+        'rooms:release-no-shows' => 60,
     ];
 
     /** The scheduler as a whole is "late" after this many seconds without a heartbeat, and "down" after the second figure. */
@@ -101,7 +103,8 @@ class SchedulerHealth
         $rows = [];
         foreach (self::TASKS as $task => $every) {
             $run = $runs[$task] ?? null;
-            $optional = ($task === 'entra:sync' && ! $this->entraOn()) || ($task === 'hub:backup' && ! config('portal.backup.enabled'));
+            $optional = ($task === 'entra:sync' && ! $this->entraOn()) || ($task === 'hub:backup' && ! config('portal.backup.enabled'))
+                || ($task === 'rooms:release-no-shows' && ! Room::where('checkin_minutes', '>', 0)->exists());
             $last = $run?->succeeded_at;
             $age = $last ? $last->diffInSeconds(now(), true) : null;
             $state = match (true) {

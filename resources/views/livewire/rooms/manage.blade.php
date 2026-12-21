@@ -138,6 +138,14 @@
                             <div><label class="label" for="m-notice">{{ __('rooms.manage.min_notice') }}</label><input id="m-notice" type="number" min="0" class="field" wire:model="f.min_notice_minutes"></div>
                             <div><label class="label" for="m-adv">{{ __('rooms.manage.max_advance') }}</label><input id="m-adv" type="number" min="1" class="field" wire:model="f.max_advance_days" placeholder="—"></div>
                         </div>
+                        <div>
+                            <label class="label" for="m-checkin">{{ __('rooms.manage.checkin') }}</label>
+                            <select id="m-checkin" class="field" wire:model="f.checkin_minutes">
+                                @foreach (\App\Livewire\Rooms\Manage::CHECKIN as $m)<option value="{{ $m }}">{{ $m === 0 ? __('rooms.manage.checkin_off') : __('rooms.manage.checkin_after', ['minutes' => $m]) }}</option>@endforeach
+                            </select>
+                            <span class="hint">{{ __('rooms.manage.checkin_hint') }}</span>
+                            <x-directory.error for="f.checkin_minutes" />
+                        </div>
                         @if ($types->isNotEmpty())
                             <fieldset>
                                 <legend class="label">{{ __('rooms.fields.invalid_types') }}</legend>
