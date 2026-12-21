@@ -70,7 +70,8 @@ remain, no longer tied to a name. The act is recorded in the audit trail (by num
    whether the legal bases suggested there fit.
 4. For the application log, rotate it: set `LOG_CHANNEL=daily` and `LOG_DAILY_DAYS=14` in `.env` (the log can contain
    addresses and names when something fails).
-5. Back-ups hold deleted data until they expire. Keep their retention in line with your policy.
+5. **Backups** hold deleted data until they expire: keep `BACKUP_KEEP` in line with your policy and encrypt them (`BACKUP_PASSWORD`).
+   A restore repeats the erasures made since the backup (anonymised people, erased visitors) so they do not come back; see [BACKUP.md](BACKUP.md).
 
 ## Not covered
 

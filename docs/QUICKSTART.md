@@ -89,7 +89,7 @@ php artisan pack:install packs/acme
    (Administration → Microsoft 365). It stays off until an administrator switches sending on.
 5. **Privacy:** fill in *Data protection contact* in Administration → Settings, and have your data protection officer read
    **Administration → Privacy and data** ([PRIVACY.md](PRIVACY.md)).
-6. **Back up** the database and `storage/app/` together, and your `packs/acme` folder.
+6. **Back up:** set `BACKUP_ENABLED=true` and `BACKUP_PASSWORD=…` (and `BACKUP_COPY_TO` for a second copy) in `.env`, then try `php artisan hub:backup` and a `hub:restore --dry-run`. One encrypted zip holds the database, the uploads and your pack. [BACKUP.md](BACKUP.md)
 7. Run `php artisan hub:doctor`: it checks PHP, extensions, `.env`, the database, folders, the scheduler, mail and sign-in, and says what to fix. It exits with an error code when something is broken, so a deployment script can use it (`--json` for monitoring, `--strict` to fail on warnings too).
 
 ## 5. Tell people

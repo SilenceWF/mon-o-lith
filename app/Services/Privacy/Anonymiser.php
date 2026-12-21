@@ -26,17 +26,21 @@ use InvalidArgumentException;
  */
 class Anonymiser
 {
-    public function __construct(private Boards $boards) {}
+    public function __construct(private Boards $boards, private ErasureLedger $ledger) {}
 
     public function can(User $user): bool
     {
         return ! $user->is_active && ! $user->isAnonymised();
     }
 
-    /** @throws InvalidArgumentException */
-    public function anonymise(User $user, ?User $by = null): User
+    /**
+     * @param  bool  $replay  repeating an erasure that had already happened (after a restore): the person may look active in the restored data
+     *
+     * @throws InvalidArgumentException
+     */
+    public function anonymise(User $user, ?User $by = null, bool $replay = false): User
     {
-        if ($user->is_active) {
+        if ($user->is_active && ! $replay) {
             throw new InvalidArgumentException(__('privacy.errors.active'));
         }
         if ($user->isAnonymised()) {
@@ -78,7 +82,10 @@ class Anonymiser
             File::delete($path);
         }
 
-        Audit::log('privacy.anonymised', $user, [], $by);
+        if (! $replay) {
+            $this->ledger->record(ErasureLedger::USER, $user->id);
+        }
+        Audit::log('privacy.anonymised', $user, $replay ? ['replayed' => true] : [], $by);
 
         return $user->fresh();
     }

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Visitor;
 use App\Services\Audit;
 use App\Services\Privacy\Anonymiser;
+use App\Services\Privacy\ErasureLedger;
 use App\Services\Privacy\Offboarding;
 use App\Support\Privacy as Retention;
 use App\Support\PrivacyInventory;
@@ -86,6 +87,7 @@ class Privacy extends Component
     {
         $this->allow('settings.manage');
         Visitor::findOrFail($id)->delete();
+        app(ErasureLedger::class)->record(ErasureLedger::VISITOR, $id);
         Audit::log('privacy.visitor_erased', null, ['visitor' => $id]);
         $this->notify(__('privacy.admin.visitor_erased'));
     }

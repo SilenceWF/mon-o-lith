@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Services\Assets\Qr;
+use App\Services\Backup\Backup;
 use App\Services\Health\SchedulerHealth;
 use App\Services\Push\Push;
 use Illuminate\Support\Facades\DB;
@@ -85,6 +86,17 @@ class SystemCheck
             $exposed => __('admin.system.database_exposed', ['path' => $db->getConfig('database')]),
             $driver === 'sqlite' => 'SQLite · '.$db->getConfig('database'),
             default => strtoupper($driver).' · '.$db->getConfig('host').' / '.$db->getConfig('database'),
+        }];
+        $backup = app(Backup::class);
+        $age = $backup->ageDays();
+        $stale = (int) config('portal.backup.stale_days', 3);
+        $encrypted = filled(config('portal.backup.password'));
+        $rows[] = ['key' => 'backup', 'label' => __('admin.system.backup'), 'ok' => $age !== null && $age <= $stale && $encrypted, 'optional' => true, 'detail' => match (true) {
+            $age === null && ! config('portal.backup.enabled') => __('admin.system.backup_off'),
+            $age === null => __('admin.system.backup_none'),
+            $age > $stale => __('admin.system.backup_old', ['days' => (int) floor($age)]),
+            ! $encrypted => __('admin.system.backup_plain'),
+            default => __('admin.system.backup_ok', ['when' => now()->subDays($age)->diffForHumans()]),
         }];
         $mail = app(MailStatus::class);
         $rows[] = ['key' => 'mail', 'label' => __('admin.system.mail'), 'ok' => $mail->canSend(), 'optional' => true,

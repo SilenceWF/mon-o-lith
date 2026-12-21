@@ -212,6 +212,12 @@ lets everybody download their own data (**/me/data**) and publishes a plain priv
 numbers, not names or emails, and shortened IP addresses. The law gives principles, not fixed periods: the defaults are conservative
 choices for your data protection officer to confirm. [docs/PRIVACY.md](docs/PRIVACY.md)
 
+## Backups
+
+`php artisan hub:backup` makes one encrypted zip with the database, the uploaded files and your pack (nightly if you set `BACKUP_ENABLED=true`);
+**Administration → Backups** lists them; `php artisan hub:restore <file>` puts one back, also on a new server, and repeats the erasures made
+since, so deleted people do not come back. Try a restore before you need one. [docs/BACKUP.md](docs/BACKUP.md)
+
 ## Updating an existing Hub
 
 ```bash
@@ -234,6 +240,7 @@ Do not skip `composer install`: updates add libraries (QR codes, push notificati
 | `php artisan pack:new <name>` | Start a new company pack from the skeleton |
 | `php artisan pack:install <folder or zip>` | Install or update a company pack (idempotent) |
 | `php artisan pack:install <path> --validate-only` | Check a pack and list every problem |
+| `php artisan hub:backup` / `hub:restore <file>` | Back up (database, files, pack) / restore, see [docs/BACKUP.md](docs/BACKUP.md) |
 | `php artisan hub:doctor` | Check this installation (PHP, `.env`, database, folders, scheduler, mail, sign-in) and say what to fix |
 | `php artisan hub:sync-roles` | Give new permissions their default grants after an update |
 | `php artisan entra:sync [--dry-run]` | Sync the roster with Microsoft 365 |

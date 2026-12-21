@@ -40,6 +40,16 @@ return [
     ],
 
     // Visitors' names, companies and plates are personal data: records older than this many days are deleted every night (at least 7).
+    // Backups (php artisan hub:backup): one zip with the database, the uploaded files and the company pack. See docs/BACKUP.md.
+    'backup' => [
+        'enabled' => (bool) env('BACKUP_ENABLED', false),        // the nightly job; the command always works
+        'dir' => env('BACKUP_DIR') ?: storage_path('app/backups'),
+        'copy_to' => env('BACKUP_COPY_TO'),                      // a second folder (a network share, another disk) each backup is copied to
+        'password' => env('BACKUP_PASSWORD'),                    // encrypts the archive (AES-256); strongly recommended: it holds personal data
+        'keep' => (int) env('BACKUP_KEEP', 14),                  // how many backups to keep
+        'stale_days' => 3,                                        // hub:doctor and Health warn when the newest is older
+    ],
+
     'visitors' => [
         'retention_days' => (int) env('VISITORS_RETENTION_DAYS', 90),
         // How many invitation emails one person can send per day (so the Hub cannot be used to mail strangers in bulk).

@@ -27,5 +27,8 @@ Schedule::command('assets:remind-deadlines')->dailyAt('07:30')->withoutOverlappi
 Schedule::command('privacy:prune')->dailyAt('04:00')->withoutOverlapping();
 Schedule::command('privacy:anonymise-leavers')->dailyAt('04:15')->withoutOverlapping();
 
+// A backup every night (only when BACKUP_ENABLED=true; see docs/BACKUP.md).
+Schedule::command('hub:backup')->dailyAt('01:30')->withoutOverlapping(120)->when(fn () => (bool) config('portal.backup.enabled'));
+
 // Proof that the scheduler works: Administration → Health reads it.
 Schedule::command('hub:heartbeat')->everyMinute();

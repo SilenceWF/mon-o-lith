@@ -23,8 +23,8 @@ For the IT department. It shows:
   run yet* (a fresh install). The reason and what to check are written next to it.
 * **Each job**: what it does, when it last finished, how long it took, and whether that is in order. A job is *late* when it has
   not finished for several times its usual interval, and *failed* when its last run ended in an error (the message is shown).
-  Microsoft 365 sync shows *switched off* until you turn it on.
-* **The server**: the same checks as Settings → System check (PHP extensions, HTTPS, storage, database, mail, push and QR libraries).
+  Microsoft 365 sync and the nightly backup show *switched off* until you turn them on.
+* **The server**: the same checks as Settings → System check (PHP extensions, HTTPS, storage, database, mail, push and QR libraries), and whether a recent, encrypted backup exists ([BACKUP.md](BACKUP.md)).
 
 The page refreshes itself every 15 seconds. People with access to Administration → Settings see a **banner on every page** while
 the scheduler is not running, so it cannot go unnoticed.

@@ -8,6 +8,22 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.2 (2026-12-21)
+
+### Added
+- **Backup and restore.** `php artisan hub:backup` makes one zip with the database (as plain JSON per table, so it moves between SQLite and
+  MySQL), the uploaded files, your company pack and a manifest with a checksum of every entry; the new archive is read back and checked
+  before it is reported as done. `BACKUP_PASSWORD` encrypts it (AES-256), `BACKUP_COPY_TO` makes a second copy, `BACKUP_KEEP` says how many to
+  keep, `BACKUP_ENABLED=true` runs it every night at 01:30. `.env` is only included with `--with-env` and only in an encrypted archive.
+- `php artisan hub:restore <file>` checks the archive (`--dry-run` changes nothing), refuses one from another version, takes a safety backup
+  of what is there, rebuilds the tables, loads the rows and files, verifies the audit trail and puts the Hub back online. It works on an
+  empty database, so it also restores onto a new server. The old `.env` is never applied by itself.
+- **Erasures survive a restore.** Anonymised people and erased visitors are written to a small list of numbers (no personal data) outside the
+  database; a restore repeats them and runs the retention jobs, so people deleted since the backup do not come back.
+- **Administration → Backups:** the list, *Back up now*, download (recorded in the audit trail). Restoring stays on the command line.
+- The Health page and `hub:doctor` warn when the newest backup is older than 3 days, missing, or not encrypted; Health lists the nightly job.
+- [docs/BACKUP.md](docs/BACKUP.md), including a restore drill.
+
 ## 0.1.1 (2026-12-21)
 
 ### Added
