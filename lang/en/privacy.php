@@ -17,7 +17,7 @@ return [
         'necessary' => 'Strictly necessary for the service to work',
     ],
     'cols' => ['what' => 'What', 'why' => 'Why', 'basis' => 'Legal basis', 'retention' => 'Kept for'],
-    'retention' => ['visitors' => 'Visitor records', 'notifications' => 'Notifications in the bell', 'devices' => 'Unused notification devices', 'leavers' => 'People who left: anonymise after'],
+    'retention' => ['visitors' => 'Visitor records', 'onboarding' => 'Finished new-starter checklists', 'notifications' => 'Notifications in the bell', 'devices' => 'Unused notification devices', 'leavers' => 'People who left: anonymise after'],
     'inventory' => [
         'account' => [
             'name' => 'Your account', 'what' => 'Name, work email, job title, department, roles, language, appearance and notification choices, time of last sign-in.',
@@ -42,6 +42,10 @@ return [
         'visitors' => [
             'name' => 'Visitors', 'what' => 'Name, company, phone, email, purpose, car plate and notes of people you expect, who hosts them, when they came and whether they read the site safety briefing.',
             'why' => 'To welcome visitors, to send them an invitation, and to keep the building safe.', 'email_keep' => 'The email address is removed after the day of the visit.',
+        ],
+        'onboarding' => [
+            'name' => 'New-starter checklist', 'what' => 'The steps made for your first days (what to do, who does it, by when) and what was ticked, by whom and when. Equipment and rooms are only linked, not copied.',
+            'why' => 'So that nothing is forgotten when somebody joins: a laptop, a welcome meeting, the paperwork. It is not an assessment of anyone.', 'keep' => 'Deleted :days days after it was finished (or after the first day, if it never was).',
         ],
         'presence' => [
             'name' => 'Where you work', 'what' => 'Only if you choose to: for the days you pick, whether you are in the office, remote or away.',

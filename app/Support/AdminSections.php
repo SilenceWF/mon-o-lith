@@ -17,6 +17,7 @@ class AdminSections
             'apps' => ['route' => 'admin.apps', 'label' => 'admin.nav.apps', 'icon' => 'bx-grid-alt', 'permission' => 'apps.manage'],
             'entra' => ['route' => 'admin.entra', 'label' => 'admin.nav.entra', 'icon' => 'bx-refresh', 'permission' => 'directory.sync'],
             'announcements' => ['route' => 'admin.announcements', 'label' => 'admin.nav.announcements', 'icon' => 'bxs-megaphone', 'permission' => 'announcements.manage'],
+            'onboarding' => ['route' => 'admin.onboarding', 'label' => 'admin.nav.onboarding', 'icon' => 'bx-user-plus', 'permission' => 'onboarding.manage'],
             'privacy' => ['route' => 'admin.privacy', 'label' => 'admin.nav.privacy', 'icon' => 'bx-lock-alt', 'permission' => 'settings.manage'],
             'backups' => ['route' => 'admin.backups', 'label' => 'admin.nav.backups', 'icon' => 'bx-archive', 'permission' => 'settings.manage'],
             'health' => ['route' => 'admin.health', 'label' => 'admin.nav.health', 'icon' => 'bx-pulse', 'permission' => 'settings.manage'],

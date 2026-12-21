@@ -1,0 +1,27 @@
+---
+# New-starter checklists (optional). Templates are matched by key when the pack is installed again and replaced as a whole;
+# templates made on the administration page (Administration → New starters) are never touched.
+# One template applies to everybody, or to the department named by `department` (a key from departments.yaml). Starting a checklist
+# for a person copies the templates that apply to them.
+#
+# steps    title   what to do (a plain text, or one per language)   detail  more words (optional)
+#          owner   starter (the new colleague) | manager | role:<role key>     default: starter
+#          day     days from the first day: 0 is the first day, -3 three days before, 5 a week in
+#          equipment  key of an equipment category: the step is done by itself once the person holds one
+#          room    key of a room: a button books it (time "10:00", minutes 60); leave out to find a room by hand
+#          url     an https link, e.g. the induction course in your training system
+templates:
+  - key: everyone
+    name: { en: "Every new colleague" }
+    steps:
+      - title: { en: "Sign the contract and hand in the documents" }
+        owner: role:admin
+        day: -3
+      - title: { en: "Hand over a laptop" }
+        owner: role:admin
+        equipment: laptops
+        day: 0
+      - title: { en: "Induction course in the training system" }
+        owner: starter
+        day: 3
+        url: https://training.example.com/induction

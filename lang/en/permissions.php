@@ -33,6 +33,7 @@ return [
         'manage' => "Run any department or company board, whoever started it (never somebody's personal board)",
     ],
     'visitors' => ['use' => 'Announce visitors and see the ones they expect', 'frontdesk' => 'Run the front desk: see every visitor, check people in and out, announce visitors for anyone'],
+    'onboarding' => ['use' => 'See and tick the new-starter steps that are yours, and your own first-days checklist', 'manage' => 'Run new-starter checklists: write the templates, start a checklist for anybody, see them all'],
     'presence' => ['use' => 'Say where you work each day (office, remote, away) and see what colleagues said'],
-    'groups' => ['presence' => 'Where I work', 'hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards', 'visitors' => 'Visitors'],
+    'groups' => ['onboarding' => 'New starters', 'presence' => 'Where I work', 'hub' => 'Hub', 'rooms' => 'Meeting rooms', 'planner' => 'Planner', 'assets' => 'Equipment and vehicles', 'boards' => 'Boards', 'visitors' => 'Visitors'],
 ];

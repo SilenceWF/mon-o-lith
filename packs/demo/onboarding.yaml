@@ -1,0 +1,41 @@
+# What a new colleague of the fictional Helios Foods needs. One template for everybody and one for the warehouse.
+# owner: starter | manager | role:<role key>.  day: days from the first day (negative: before).
+# equipment: key of an equipment category (the step is done by itself once the person holds one).  room: key of a room (a button books it).
+templates:
+  - key: everyone
+    name: { el: "Κάθε νέος συνάδελφος", en: "Every new colleague" }
+    steps:
+      - title: { el: "Υπογραφή σύμβασης και παράδοση εγγράφων", en: "Sign the contract and hand in the documents" }
+        detail: { el: "Ταυτότητα, ΑΜΚΑ, ΑΦΜ και στοιχεία τραπεζικού λογαριασμού.", en: "ID, social security and tax numbers, and bank details." }
+        owner: role:hr
+        day: -3
+      - title: { el: "Παράδοση φορητού υπολογιστή", en: "Hand over a laptop" }
+        detail: { el: "Καταγράψτε την παράδοση στον Εξοπλισμό στο όνομα του νέου συναδέλφου.", en: "Record the hand-over in Equipment in the new colleague's name." }
+        owner: role:admin
+        equipment: laptops
+        day: 0
+      - title: { el: "Συνάντηση καλωσορίσματος", en: "Welcome meeting" }
+        owner: manager
+        room: room-2a
+        time: "10:00"
+        minutes: 30
+        day: 0
+      - title: { el: "Μάθημα εισαγωγής στο σύστημα εκπαίδευσης", en: "Induction course in the training system" }
+        detail: { el: "Η παρακολούθηση καταγράφεται στο σύστημα εκπαίδευσης, όχι εδώ.", en: "Attendance is recorded in the training system, not here." }
+        owner: starter
+        day: 3
+        url: https://training.example.com/induction
+      - title: { el: "Γεύμα με την ομάδα", en: "Lunch with the team" }
+        owner: manager
+        day: 1
+
+  - key: warehouse
+    name: { el: "Νέοι στην αποθήκη", en: "New in the warehouse" }
+    department: warehouse
+    steps:
+      - title: { el: "Ξενάγηση ασφάλειας στην αποθήκη", en: "Safety walk-through of the warehouse" }
+        owner: manager
+        day: 0
+      - title: { el: "Παράδοση ατομικού εξοπλισμού προστασίας", en: "Hand over personal protective equipment" }
+        owner: role:hr
+        day: 0

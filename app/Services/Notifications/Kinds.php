@@ -36,6 +36,7 @@ final class Kinds
             'booking_update' => ['group' => 'rooms', 'bell' => true, 'push' => true, 'mail' => true, 'essential' => false, 'needs' => 'rooms.book'],
             'checkin_reminder' => ['group' => 'rooms', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => false, 'needs' => 'rooms.book'],
             'booking_released' => ['group' => 'rooms', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => true, 'needs' => 'rooms.book'],
+            'onboarding_task' => ['group' => 'me', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => false, 'needs' => 'onboarding.use'],
             'visitor_arrived' => ['group' => 'visitors', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => false, 'needs' => 'visitors.use'],
             'asset_overdue' => ['group' => 'equipment', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => true, 'needs' => 'assets.use'],
             'asset_deadline' => ['group' => 'equipment', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => true, 'needs' => 'assets.manage'],

@@ -48,6 +48,9 @@ require __DIR__.'/planner.php';
 // "Where I work" (voluntary office / remote / away).
 require __DIR__.'/presence.php';
 
+// New-starter checklists.
+require __DIR__.'/onboarding.php';
+
 // Equipment and vehicles.
 require __DIR__.'/assets.php';
 

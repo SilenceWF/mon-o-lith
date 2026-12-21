@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Onboarding\Onboardings;
 use App\Support\Privacy;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,8 @@ class PrivacyPrune extends Command
         $devices = DB::table('push_subscriptions')->where('updated_at', '<', $cutoff)->where(fn ($q) => $q->whereNull('last_used_at')->orWhere('last_used_at', '<', $cutoff))->delete();
         // An announcement that ended long ago is not needed any more (and takes with it who closed it).
         $announcements = DB::table('announcements')->whereNotNull('ends_at')->where('ends_at', '<', now()->subDays($privacy->value('notifications')))->delete();
-        $this->info("Deleted $notifications notification(s), $devices unused device(s) and $announcements old announcement(s).");
+        $checklists = app(Onboardings::class)->purge();
+        $this->info("Deleted $notifications notification(s), $devices unused device(s), $announcements old announcement(s) and $checklists old new-starter checklist(s).");
 
         return self::SUCCESS;
     }

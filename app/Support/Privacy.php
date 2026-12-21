@@ -18,6 +18,7 @@ class Privacy
         'visitors' => ['default' => 90, 'min' => 7, 'max' => 365, 'unit' => 'days'],
         'notifications' => ['default' => 90, 'min' => 7, 'max' => 730, 'unit' => 'days'],
         'devices' => ['default' => 90, 'min' => 30, 'max' => 365, 'unit' => 'days'],
+        'onboarding' => ['default' => 180, 'min' => 30, 'max' => 730, 'unit' => 'days'],
         'leavers' => ['default' => 12, 'min' => 0, 'max' => 120, 'unit' => 'months'],
     ];
 

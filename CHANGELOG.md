@@ -8,6 +8,20 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.9 (2026-12-22)
+
+### Added
+- **New-starter checklists** ([docs/ONBOARDING.md](docs/ONBOARDING.md)): *Administration → New starters* holds templates (one for everybody, one per department) made of steps; starting a
+  checklist for a person (*New starters* page) copies the templates that apply to them, with a due day for every step. Each step belongs to the new colleague, their manager or whoever
+  holds a role (HR, IT…). People see what waits for them on the page and on the home page, and everybody is told **once**, when the checklist starts, how many steps are theirs.
+- **Linked to equipment and rooms:** an equipment step is done by itself once the person holds an item of that kind (taken or handed over in Equipment); a room step has a button that
+  books the room for that day and time, and is open again if the booking is cancelled.
+- **In the company pack:** `onboarding.yaml` (templates matched by key, validated by `pack:validate`); the demo pack has two templates and an HR role.
+- New permissions `onboarding.use` (employee, manager, auditor by default) and `onboarding.manage` (nobody by default but administrators and the demo's HR role): run
+  `php artisan migrate` and `php artisan hub:sync-roles`. New notification kind *New-starter steps* (see notification settings).
+- Finished checklists are deleted 180 days after they were finished (30–730, *Administration → Privacy and data*), unfinished ones 180 days after their first day; they are in the privacy notice, in
+  *My data* (your own checklist) and are deleted when a person is anonymised. Policy reading and training are **not** recorded here: a step can link to the training system.
+
 ## 0.1.8 (2026-12-22)
 
 ### Added

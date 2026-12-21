@@ -9,3 +9,9 @@
   description: { el: "Υποδέχεται τους επισκέπτες: βλέπει όλους τους επισκέπτες και δηλώνει άφιξη και αναχώρηση.", en: "Welcomes visitors: sees every visitor and checks people in and out." }
   color: "#D97706"
   permissions: [visitors.use, visitors.frontdesk]
+
+- key: hr
+  name: { el: "Ανθρώπινο δυναμικό", en: "Human resources" }
+  description: { el: "Τρέχει τις λίστες νέων υπαλλήλων: γράφει τα πρότυπα και ξεκινά λίστα για οποιονδήποτε.", en: "Runs new-starter checklists: writes the templates and starts one for anybody." }
+  color: "#DB2777"
+  permissions: [onboarding.use, onboarding.manage, directory.browse]

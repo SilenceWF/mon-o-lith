@@ -24,6 +24,7 @@ return [
     ],
     'kinds' => [
         'reminder' => ['name' => 'My reminders', 'hint' => 'When a reminder you set comes due. Emails only for reminders where you asked for one.'],
+        'onboarding_task' => ['name' => 'New-starter steps', 'hint' => 'When a new colleague\'s checklist is started and some of its steps are yours.'],
         'booking_update' => ['name' => 'My room bookings', 'hint' => 'Approved, rejected or cancelled by someone else. The email also confirms a booking you made, with a calendar entry.'],
         'checkin_reminder' => ['name' => 'Check in to the room', 'hint' => 'A nudge when your meeting has started and nobody checked in yet.'],
         'booking_released' => ['name' => 'Room given away', 'hint' => 'Nobody checked in, so the booking was cancelled and the room is free again.'],

@@ -14,6 +14,7 @@ packs/my-company/
 ├── people.csv         roster; at least one company-wide administrator unless the Hub already has one
 ├── rooms.yaml         optional: meeting rooms (see docs/ROOMS.md)
 ├── assets.yaml        optional: equipment and vehicles (see docs/EQUIPMENT.md)
+├── onboarding.yaml    optional: new-starter checklists (see docs/ONBOARDING.md)
 └── branding/
     ├── logo.svg            optional
     ├── logo-dark.svg       optional: the logo for the dark theme
@@ -215,6 +216,12 @@ Installing again **adds** roles and departments to people but never removes any;
 ## rooms.yaml
 
 Areas, rooms and booking types of the Meeting Rooms module. See [ROOMS.md](ROOMS.md).
+
+## onboarding.yaml
+
+Templates for new-starter checklists: one for everybody and one per department, each a list of steps with an owner (the new colleague, their
+manager or a role), a day relative to the first day, and optionally an equipment category (done when the person holds one), a room (a button books it) or a link.
+See [ONBOARDING.md](ONBOARDING.md).
 
 ## Modules and pack files
 

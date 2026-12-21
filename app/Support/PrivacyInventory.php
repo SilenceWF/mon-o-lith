@@ -24,6 +24,7 @@ class PrivacyInventory
             ['key' => 'equipment', 'basis' => 'legitimate', 'retention' => __('privacy.inventory.equipment.keep')],
             ['key' => 'boards', 'basis' => 'legitimate', 'retention' => __('privacy.inventory.boards.keep')],
             ['key' => 'visitors', 'basis' => 'legitimate', 'retention' => $days('visitors').'. '.__('privacy.inventory.visitors.email_keep')],
+            ['key' => 'onboarding', 'basis' => 'contract', 'retention' => __('privacy.inventory.onboarding.keep', ['days' => $p->value('onboarding')])],
             ['key' => 'presence', 'basis' => 'consent', 'retention' => __('privacy.inventory.presence.keep')],
             ['key' => 'notifications', 'basis' => 'legitimate', 'retention' => $days('notifications')],
             ['key' => 'devices', 'basis' => 'consent', 'retention' => __('privacy.inventory.devices.keep', ['count' => $p->value('devices')])],
