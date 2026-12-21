@@ -51,6 +51,11 @@ The legal bases it lists are *suggestions*; your DPO decides.
 | "Delete me" (erasure, art. 17) | Deactivate the person (**Administration → People**), then **Anonymise** on the Privacy page. Or wait: it happens by itself after the period. It cannot be undone. |
 | People who leave | Deactivating (or the Entra sync doing it) starts the clock. Reactivating stops it. |
 
+**Before you anonymise:** under *People who left*, each person shows what they still hold: equipment on loan, visitors they announced, room
+bookings still to come, shared boards they own. The same reminder appears when you deactivate somebody, and the confirmation of
+**Anonymise** repeats it. Nothing blocks you (a legal request must not wait for a laptop), but visitors they hosted are deleted with them
+and an open equipment loan stays open under "Former employee" until someone records the return.
+
 **What anonymising does:** the account stays as "Former employee 123" with no email, job title, profile, language or
 sign-in; the person's to-dos, reminders, notification devices, notifications, sessions, board presence, group and
 department links, hosted visitors and personal boards are deleted. Bookings, equipment history and shared boards

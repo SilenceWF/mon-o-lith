@@ -8,6 +8,26 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.1 (2026-12-21)
+
+### Added
+- **`php artisan hub:doctor`:** checks the installation from the command line (PHP and extensions, `.env`, application key, folders, built
+  assets, database and pending migrations, company pack, scheduler, mail, sign-in, monitoring, logs) and says how to fix each problem.
+  Exit code 1 when something is broken (`--strict` also for warnings, `--json` for monitoring).
+- **Leaver checklist:** on *Privacy and data*, each person who left shows what they still hold (equipment on loan, visitors they announced,
+  room bookings to come, shared boards). Deactivating a person and the *Anonymise* confirmation say the same.
+- **Greek quickstart** ([docs/QUICKSTART.el.md](docs/QUICKSTART.el.md)).
+- The version (from this file) is shown by `hub:doctor` and `/health`.
+- CI can be started by hand (`workflow_dispatch`).
+
+### Changed
+- A visitor's ticket page now uses a clean page (logo, language, ticket) instead of the whole app around it. Signed-in staff keep the app.
+- `/health` answers before a company pack is installed (monitoring no longer gets a redirect to the setup screen).
+
+### Fixed
+- CI never ran the code: the repository uses SHA-256 object ids, which `actions/checkout@v4` cannot fetch, and the pack validation step ran on
+  an empty database. Both fixed; the first green run is on this version.
+
 ## 0.1.0 (2026-12-21)
 
 The first tagged release: a complete, running Hub for a company, in English and Greek.

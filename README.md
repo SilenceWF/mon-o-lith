@@ -234,6 +234,7 @@ Do not skip `composer install`: updates add libraries (QR codes, push notificati
 | `php artisan pack:new <name>` | Start a new company pack from the skeleton |
 | `php artisan pack:install <folder or zip>` | Install or update a company pack (idempotent) |
 | `php artisan pack:install <path> --validate-only` | Check a pack and list every problem |
+| `php artisan hub:doctor` | Check this installation (PHP, `.env`, database, folders, scheduler, mail, sign-in) and say what to fix |
 | `php artisan hub:sync-roles` | Give new permissions their default grants after an update |
 | `php artisan entra:sync [--dry-run]` | Sync the roster with Microsoft 365 |
 | `php artisan user:password <email>` | Set a local-login password |

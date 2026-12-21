@@ -10,7 +10,7 @@ first step. Allow about 30 minutes for a first try on your own computer, and an 
 ## 0. What you need
 
 * A computer or server with **PHP 8.3** (extensions `intl`, `zip`, `xml`, `gd`, `mbstring`, `fileinfo`, `pdo_sqlite` or `pdo_mysql`),
-  **Composer** and **Node 20+**. After installing, **Administration → Settings → System check** lists anything missing.
+  **Composer** and **Node 20+**. After installing, `php artisan hub:doctor` (or **Administration → Settings → System check**) lists anything missing.
 * The names of your **departments**, the people who should be **administrators**, your **logo** (SVG or PNG) and a list of
   **rooms** if you want room booking. All of it can be changed later in the Hub.
 
@@ -90,6 +90,7 @@ php artisan pack:install packs/acme
 5. **Privacy:** fill in *Data protection contact* in Administration → Settings, and have your data protection officer read
    **Administration → Privacy and data** ([PRIVACY.md](PRIVACY.md)).
 6. **Back up** the database and `storage/app/` together, and your `packs/acme` folder.
+7. Run `php artisan hub:doctor`: it checks PHP, extensions, `.env`, the database, folders, the scheduler, mail and sign-in, and says what to fix. It exits with an error code when something is broken, so a deployment script can use it (`--json` for monitoring, `--strict` to fail on warnings too).
 
 ## 5. Tell people
 
@@ -111,6 +112,6 @@ Your pack and your data are untouched. The README's "Updating an existing Hub" s
 
 ## Stuck?
 
-* **Administration → Settings → System check** says what is missing on the server.
+* `php artisan hub:doctor`, and **Administration → Settings → System check**, say what is missing on the server.
 * `storage/logs/laravel.log` says what went wrong.
 * Search the issues, then open one: <https://github.com/SilenceWF/mon-o-lith/issues>. Please never paste real people's data.

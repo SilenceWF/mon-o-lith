@@ -232,6 +232,7 @@ php artisan optimize:clear
 | `php artisan pack:new <όνομα>` | Δημιουργία νέου πακέτου εταιρείας από το skeleton |
 | `php artisan pack:install <φάκελος ή zip>` | Εγκατάσταση ή ενημέρωση πακέτου εταιρείας (idempotent) |
 | `php artisan pack:install <path> --validate-only` | Έλεγχος πακέτου με λίστα όλων των προβλημάτων |
+| `php artisan hub:doctor` | Έλεγχος της εγκατάστασης (PHP, `.env`, βάση, φάκελοι, scheduler, email, σύνδεση) με οδηγίες για ό,τι πρέπει να διορθωθεί |
 | `php artisan hub:sync-roles` | Προεπιλεγμένα δικαιώματα για τα νέα δικαιώματα μετά από ενημέρωση |
 | `php artisan entra:sync [--dry-run]` | Συγχρονισμός της λίστας με το Microsoft 365 |
 | `php artisan user:password <email>` | Ορισμός κωδικού τοπικής σύνδεσης |

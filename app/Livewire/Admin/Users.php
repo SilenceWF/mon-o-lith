@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\Privacy\Offboarding;
 use App\Services\Roles;
 use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
@@ -243,7 +244,14 @@ class Users extends Component
 
         $user->forceFill(['is_active' => $becomes, 'deactivated_by_sync_at' => $becomes ? null : $user->deactivated_by_sync_at])->save();
         Audit::log($becomes ? 'user.reactivated' : 'user.deactivated', $user, ['source' => 'admin']);
-        $this->notify(__($becomes ? 'directory.users.reactivated' : 'directory.users.deactivated', ['name' => $user->name]));
+        $message = __($becomes ? 'directory.users.reactivated' : 'directory.users.deactivated', ['name' => $user->name]);
+        if (! $becomes) {
+            $items = app(Offboarding::class)->for($user);
+            if (Offboarding::needsAction($items)) {
+                $message .= ' '.__('privacy.offboarding.heads_up', ['what' => Offboarding::sentence($items)]);
+            }
+        }
+        $this->notify($message);
     }
 
     // ── Rules that protect administrators ────────────────────────────────────────────
