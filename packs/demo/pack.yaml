@@ -17,6 +17,9 @@ company:
   visitor_info:
     el: "Η είσοδος επισκεπτών είναι από την οδό Παραδείγματος. Υπάρχει θέση στάθμευσης επισκεπτών δίπλα στην πύλη."
     en: "The visitors' entrance is on Example Street. Visitor parking is next to the gate."
+  visitor_briefing:
+    el: "Σε περίπτωση συναγερμού ακολουθήστε τις πράσινες πινακίδες προς την έξοδο και συγκεντρωθείτε στον χώρο στάθμευσης. Φοράτε πάντα το εισιτήριο ή την κονκάρδα. Μην μπαίνετε στην παραγωγή χωρίς συνοδό και προστατευτικό εξοπλισμό."
+    en: "In an alarm, follow the green signs to the exit and gather in the car park. Wear your badge at all times. Do not enter the production area without an escort and protective equipment."
 
 locales: [el, en]
 default_locale: el

@@ -8,6 +8,23 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.6 (2026-12-21)
+
+### Added
+- **Passes for several days:** *Expect a visitor* has a *Last day* (and *Monday to Friday only*): a contractor gets **one ticket and one QR code for
+  the whole pass**, the host sees one card with the days left, the front desk checks them in day by day. A pass is edited (extended, shortened) and
+  cancelled as a whole ("Cancel the rest"); it counts once towards the limit of 100, and covers at most 62 days. Forgetting a visitor
+  removes every day of their pass.
+- **Visitor badges:** *Badge* on the front desk and *Print all badges* for the day open a print page (90 × 60 mm card, or an A4 sheet) with name,
+  company, host, the day or range, the badge number, the short code and the QR code of the ticket. Never plate, phone or notes.
+- **Site safety briefing** (optional, off until written): a text per language in *Administration → Settings → Company* (`company.visitor_briefing`),
+  shown on the ticket with an "I have read the briefing" button, or marked as given at the front desk. A changed text asks again. Only that, when and how it
+  was acknowledged is kept, with the visit. It is a site-safety briefing, not a policy acknowledgement (those stay in the training system).
+
+### Changed
+- Migration `0001_08_17`: pass columns and briefing columns on `visitors`; the ticket token is no longer unique (the days of a pass share it).
+- Search, the privacy search and the leaver checklist show a pass once.
+
 ## 0.1.5 (2026-12-21)
 
 ### Added

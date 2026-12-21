@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Visitor;
 use App\Services\Assets\Qr;
 use App\Services\Rooms\Zone;
+use App\Services\Visitors\Briefing;
 use App\Services\Visitors\Invitations;
 use App\Services\Visitors\Visitors;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class VisitorTicketController extends Controller
 {
-    public function show(Request $request, string $token, Visitors $visitors, Invitations $invitations, Qr $qr): Response
+    public function show(Request $request, string $token, Visitors $visitors, Invitations $invitations, Qr $qr, Briefing $briefing): Response
     {
         $visitor = $this->find($token);
         $this->useVisitorsLanguage($request, $visitor);
@@ -38,6 +39,8 @@ class VisitorTicketController extends Controller
             'isToday' => $visitor->expected_on->format('Y-m-d') === $today,
             'when' => $visitor->expected_on->copy()->locale(app()->getLocale())->isoFormat('dddd D MMMM YYYY'),
             'address' => loc(setting('company.address')), 'info' => loc(setting('company.visitor_info')),
+            'briefing' => $briefing->text(), 'briefingStatus' => $briefing->status($visitor),
+            'first' => $visitor->isPass() ? $visitor->days()->min('expected_on') : null,
             'title' => __('visitors.ticket.title'), 'noindex' => true,
         ])->withHeaders(['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex, nofollow, noarchive', 'Referrer-Policy' => 'no-referrer']);
     }
@@ -51,11 +54,21 @@ class VisitorTicketController extends Controller
         return redirect()->route('visitors.ticket', $token)->with('status', __('visitors.checked_in', ['name' => $visitor->name]));
     }
 
+    /** The visitor says they have read the safety briefing. The secret address is the proof of who they are. */
+    public function briefing(Request $request, string $token, Briefing $briefing): RedirectResponse
+    {
+        $visitor = $this->find($token);
+        abort_if($visitor->cancelled_at !== null || ! $briefing->exists(), 404);
+        $briefing->acknowledge($visitor, 'self');
+
+        return redirect()->route('visitors.ticket', $token); // the page itself says when it was read
+    }
+
     private function find(string $token): Visitor
     {
         abort_unless(preg_match('/^[A-Za-z0-9]{'.Visitor::TOKEN_LENGTH.'}$/', $token) === 1, 404);
 
-        return Visitor::where('token', $token)->firstOrFail();
+        return Visitor::ticketRow($token) ?? abort(404);
     }
 
     /** A visitor who has not chosen a language sees the page in the language of their invitation. */

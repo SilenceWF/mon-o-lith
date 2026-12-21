@@ -40,7 +40,7 @@ return [
             'why' => 'To work together on boards.', 'keep' => 'Personal boards are deleted when you are anonymised; shared boards and comments stay without your name.',
         ],
         'visitors' => [
-            'name' => 'Visitors', 'what' => 'Name, company, phone, email, purpose, car plate and notes of people you expect, who hosts them and when they came.',
+            'name' => 'Visitors', 'what' => 'Name, company, phone, email, purpose, car plate and notes of people you expect, who hosts them, when they came and whether they read the site safety briefing.',
             'why' => 'To welcome visitors, to send them an invitation, and to keep the building safe.', 'email_keep' => 'The email address is removed after the day of the visit.',
         ],
         'notifications' => [

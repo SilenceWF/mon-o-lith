@@ -51,7 +51,8 @@ class Invitations
         if (! $this->mail->canSend()) {
             throw ValidationException::withMessages(['email' => __('visitors.invite.errors.mail_off')]);
         }
-        $sentToday = Visitor::where('host_id', $visitor->host_id)->where('invited_at', '>=', Zone::now()->startOfDay()->utc())->count();
+        // A pass for many days is one invitation.
+        $sentToday = Visitor::where('host_id', $visitor->host_id)->where('invited_at', '>=', Zone::now()->startOfDay()->utc())->get(['id', 'pass_id'])->unique(fn (Visitor $v) => $v->pass_id ?? 'v'.$v->id)->count();
         if ($sentToday >= $this->dailyLimit() && ! ($visitor->invited_at && $visitor->invited_at->gte(Zone::now()->startOfDay()->utc()))) {
             throw ValidationException::withMessages(['email' => __('visitors.invite.errors.limit', ['max' => $this->dailyLimit()])]);
         }
@@ -63,7 +64,8 @@ class Invitations
             report($e);
             throw ValidationException::withMessages(['email' => __('visitors.invite.errors.failed')]);
         }
-        $visitor->forceFill(['invited_at' => now()])->saveQuietly();
+        $visitor->days()->update(['invited_at' => now()]);
+        $visitor->refresh();
         Audit::log('visitor.invited', $visitor, ['by' => $by->id]);
 
         return $visitor;
@@ -79,11 +81,11 @@ class Invitations
             return null;
         }
         if (preg_match('~(?:^|/)v/([A-Za-z0-9]{'.Visitor::TOKEN_LENGTH.'})(?:[/?#]|$)~', $input, $m) || preg_match('/^([A-Za-z0-9]{'.Visitor::TOKEN_LENGTH.'})$/', $input, $m)) {
-            return Visitor::where('token', $m[1])->first();
+            return Visitor::ticketRow($m[1]);
         }
         $code = strtoupper(preg_replace('/[\s-]+/', '', $input));
         if (preg_match('/^['.Visitor::CODE_ALPHABET.']{6}$/', $code)) {
-            return Visitor::where('code', $code)->orderByDesc('expected_on')->first();
+            return Visitor::pick(Visitor::where('code', $code)->get(), Zone::now()->format('Y-m-d'));
         }
 
         return null;

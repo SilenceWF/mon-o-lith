@@ -23,6 +23,7 @@
                     @unless ($isToday)<span class="tag !bg-warn/15 !text-warn">{{ __('visitors.ticket.not_today') }}</span>@endunless
                 </p>
                 <dl class="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[8rem_1fr]">
+                    @if ($briefingStatus !== 'none')<dt class="font-bold text-ink/70">{{ __('visitors.briefing.title') }}</dt><dd>{{ __('visitors.briefing.tag_'.($briefingStatus === 'missing' ? 'no' : ($briefingStatus === 'old' ? 'old' : 'ok'))) }}@if ($visitor->briefing_via) · {{ __('visitors.briefing.via_'.$visitor->briefing_via) }}@endif</dd>@endif
                     @if ($visitor->host)<dt class="font-bold text-ink/70">{{ __('visitors.fields.host') }}</dt><dd>{{ $visitor->host->name }}</dd>@endif
                     @if ($visitor->plate)<dt class="font-bold text-ink/70">{{ __('visitors.fields.plate') }}</dt><dd>{{ $visitor->plate }}</dd>@endif
                     @if ($visitor->phone)<dt class="font-bold text-ink/70">{{ __('visitors.fields.phone') }}</dt><dd>{{ $visitor->phone }}</dd>@endif
@@ -50,6 +51,7 @@
             @else
                 <section class="glass mt-5 !rounded-2xl p-5" aria-label="{{ __('visitors.ticket.title') }}">
                     <p class="text-lg font-extrabold capitalize">{{ $when }}@if ($visitor->expected_time) · {{ $visitor->expected_time }}@endif</p>
+                    @if ($first && $visitor->pass_until)<p class="mt-0.5 font-semibold">{{ __('visitors.badges.valid_range', ['from' => \Carbon\Carbon::parse($first)->locale(app()->getLocale())->isoFormat('D MMM'), 'until' => $visitor->pass_until->locale(app()->getLocale())->isoFormat('D MMM')]) }}</p>@endif
                     @if ($visitor->host)<p class="mt-0.5 text-ink/80">{{ __('visitors.ticket.visiting', ['host' => $visitor->host->name]) }}</p>@endif
                     @if ($status === 'arrived')
                         <p class="mt-3 font-semibold text-ok" role="status">{{ __('visitors.ticket.checked_in') }}</p>
@@ -69,6 +71,18 @@
                         @if (filled($info))<p class="mt-2 whitespace-pre-line text-ink/85">{{ $info }}</p>@endif
                     </section>
                 @endif
+            @endif
+            @if ($state === 'valid' && $briefingStatus !== 'none')
+                <section class="glass mt-4 !rounded-2xl p-5" aria-labelledby="tk-brief">
+                    <h2 id="tk-brief" class="text-lg font-extrabold">{{ __('visitors.briefing.title') }}</h2>
+                    <p class="mt-1 whitespace-pre-line">{{ $briefing }}</p>
+                    @if ($briefingStatus === 'read')
+                        <p class="mt-3 flex items-center gap-1.5 font-semibold text-ok">{!! icon_svg('bx-check-circle', 'size-5') !!}{{ __('visitors.briefing.thanks', ['when' => local_dt($visitor->briefing_ack_at, 'd/m/Y H:i')]) }}</p>
+                    @else
+                        @if ($briefingStatus === 'old')<p class="mt-2 font-semibold text-warn">{{ __('visitors.briefing.old') }}</p>@endif
+                        <form method="POST" action="{{ route('visitors.ticket.briefing', $visitor->token) }}" class="mt-3">@csrf<button class="btn-primary">{!! icon_svg('bx-check', 'size-5') !!}{{ __('visitors.briefing.read') }}</button></form>
+                    @endif
+                </section>
             @endif
             <p class="mt-5 text-sm text-ink/70">{{ __('visitors.ticket.privacy') }} <a class="underline" href="{{ route('privacy') }}">{{ __('privacy.notice.eyebrow') }}</a></p>
         @endif

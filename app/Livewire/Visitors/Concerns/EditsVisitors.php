@@ -43,6 +43,14 @@ trait EditsVisitors
 
     public string $time = '';
 
+    /** The last day of a pass for several days (empty: one day). */
+    public string $until = '';
+
+    public bool $weekdaysOnly = false;
+
+    /** A pass that has already begun keeps its first day. */
+    public bool $dateLocked = false;
+
     public ?int $hostId = null;
 
     /** Front desk only: a walk-in is written down and checked in at once. */
@@ -53,7 +61,7 @@ trait EditsVisitors
         $service = app(Visitors::class);
         abort_unless($service->canUse(auth()->user()), 403);
         $this->resetErrorBag();
-        $this->reset('name', 'company', 'phone', 'email', 'inviteLocale', 'sendInvite', 'purpose', 'plate', 'notes', 'time', 'arrivedNow', 'editId');
+        $this->reset('name', 'company', 'phone', 'email', 'inviteLocale', 'sendInvite', 'purpose', 'plate', 'notes', 'time', 'until', 'weekdaysOnly', 'dateLocked', 'arrivedNow', 'editId');
         $this->inviteLocale = (string) (auth()->user()->locale ?: setting('default_locale', config('app.locale')));
         $this->date = Zone::now()->format('Y-m-d');
         $this->hostId = auth()->id();
@@ -74,6 +82,13 @@ trait EditsVisitors
             $this->date = $visitor->expected_on->format('Y-m-d');
             $this->time = (string) $visitor->expected_time;
             $this->hostId = $visitor->host_id;
+            if ($visitor->isPass()) {
+                $days = $visitor->days()->live()->orderBy('expected_on')->get();
+                $this->until = $visitor->pass_until?->format('Y-m-d') ?? '';
+                $this->weekdaysOnly = (bool) $visitor->weekdays_only;
+                $this->date = $days->first()->expected_on->format('Y-m-d');
+                $this->dateLocked = $days->contains(fn (Visitor $v) => $v->arrived_at !== null || $v->expected_on->format('Y-m-d') < Zone::now()->format('Y-m-d'));
+            }
         }
         $this->sheet = true;
     }
@@ -93,12 +108,13 @@ trait EditsVisitors
         $data = $this->validate([
             'name' => ['required', 'string', 'max:160'], 'company' => ['nullable', 'string', 'max:160'], 'phone' => ['nullable', 'string', 'max:40'], 'email' => ['nullable', 'email:rfc', 'max:190'], 'inviteLocale' => ['nullable', 'string', 'max:8'],
             'purpose' => ['nullable', 'string', 'max:200'], 'plate' => ['nullable', 'string', 'max:20'], 'notes' => ['nullable', 'string', 'max:1000'],
-            'date' => ['required', 'date_format:Y-m-d'], 'time' => ['nullable', 'date_format:H:i'], 'hostId' => ['nullable', 'integer'],
+            'date' => ['required', 'date_format:Y-m-d'], 'time' => ['nullable', 'date_format:H:i'], 'hostId' => ['nullable', 'integer'], 'until' => ['nullable', 'date_format:Y-m-d'],
         ], [], [
-            'name' => __('visitors.fields.name'), 'email' => __('visitors.fields.email'), 'company' => __('visitors.fields.company'), 'date' => __('visitors.fields.date'), 'time' => __('visitors.fields.time'),
+            'name' => __('visitors.fields.name'), 'email' => __('visitors.fields.email'), 'company' => __('visitors.fields.company'), 'date' => __('visitors.fields.date'), 'time' => __('visitors.fields.time'), 'until' => __('visitors.fields.until'),
         ]);
         $input = ['name' => $data['name'], 'company' => $data['company'] ?? null, 'phone' => $data['phone'] ?? null, 'email' => $data['email'] ?? null, 'locale' => $data['inviteLocale'] ?? null, 'purpose' => $data['purpose'] ?? null,
-            'plate' => $data['plate'] ?? null, 'notes' => $data['notes'] ?? null, 'expected_on' => $data['date'], 'expected_time' => $data['time'] ?? null, 'host_id' => $data['hostId'] ?? null];
+            'plate' => $data['plate'] ?? null, 'notes' => $data['notes'] ?? null, 'expected_on' => $data['date'], 'expected_time' => $data['time'] ?? null, 'host_id' => $data['hostId'] ?? null,
+            'until' => $data['until'] ?? null, 'weekdays_only' => $this->weekdaysOnly];
 
         if ($this->editId) {
             $visitor = $service->update($me, Visitor::findOrFail($this->editId), $input);

@@ -86,9 +86,12 @@ class Privacy extends Component
     public function eraseVisitor(int $id): void
     {
         $this->allow('settings.manage');
-        Visitor::findOrFail($id)->delete();
-        app(ErasureLedger::class)->record(ErasureLedger::VISITOR, $id);
-        Audit::log('privacy.visitor_erased', null, ['visitor' => $id]);
+        $ids = Visitor::findOrFail($id)->days()->pluck('id')->all();
+        Visitor::whereIn('id', $ids)->delete();
+        foreach ($ids as $each) {
+            app(ErasureLedger::class)->record(ErasureLedger::VISITOR, $each);
+        }
+        Audit::log('privacy.visitor_erased', null, ['visitor' => $id, 'days' => count($ids)]);
         $this->notify(__('privacy.admin.visitor_erased'));
     }
 
@@ -108,7 +111,7 @@ class Privacy extends Component
         $visitorTerm = trim($this->findVisitor);
         $like = '%'.addcslashes($visitorTerm, '%_\\').'%';
         $visitors = mb_strlen($visitorTerm) < 3 ? collect() : Visitor::with('host:id,name')->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('company', 'like', $like)->orWhere('email', 'like', $like))
-            ->orderByDesc('expected_on')->limit(10)->get();
+            ->orderByDesc('expected_on')->limit(60)->get()->unique(fn (Visitor $v) => $v->pass_id ?? 'v'.$v->id)->take(10)->values();
 
         $leavers = User::where('is_active', false)->whereNull('anonymised_at')->orderBy('deactivated_at')->limit(100)->get(['id', 'name', 'email', 'deactivated_at', 'is_active', 'anonymised_at']);
 

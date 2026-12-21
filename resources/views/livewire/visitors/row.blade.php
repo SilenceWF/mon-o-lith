@@ -8,11 +8,17 @@
             <span class="truncate text-lg font-extrabold">{{ $v->name }}</span>
             <span @class(['tag', '!bg-ok/15 !text-ok' => $status === 'arrived', '!bg-bad/15 !text-bad' => $missed, 'opacity-80' => $status === 'left'])>{{ $missed ? __('visitors.status.missed') : __('visitors.status.'.$status) }}</span>
             @if ($v->badge)<span class="tag">{{ __('visitors.badge', ['badge' => $v->badge]) }}</span>@endif
+            @if ($v->isPass())<span class="tag" title="{{ __('visitors.pass.title') }}">{{ __('visitors.pass.tag') }}</span>@endif
+            @php($bs = $actions === 'desk' && isset($briefing) && in_array($status, ['expected', 'arrived']) ? $briefing->status($v) : 'none')
+            @if ($bs !== 'none')<span @class(['tag', '!bg-ok/15 !text-ok' => $bs === 'read', '!bg-warn/15 !text-warn' => $bs !== 'read'])>{{ __('visitors.briefing.tag_'.($bs === 'missing' ? 'no' : ($bs === 'old' ? 'old' : 'ok'))) }}</span>@endif
             @if ($v->invited_at && $status === 'expected')<span class="tag" title="{{ __('visitors.invite.sent_on', ['when' => local_dt($v->invited_at, 'd/m/Y H:i')]) }}">{{ __('visitors.invite.tag') }}</span>@endif
         </p>
         <p class="truncate text-sm text-ink/75">
             {{ collect([$v->company, $v->purpose])->filter()->implode(' · ') }}
         </p>
+        @if ($v->isPass() && $v->pass_until)
+            <p class="truncate text-sm font-semibold text-ink/70">{{ __('visitors.pass.range', ['from' => $v->getAttribute('pass_first') ? \Carbon\Carbon::parse($v->getAttribute('pass_first'))->locale(app()->getLocale())->isoFormat('D MMM') : '…', 'until' => $v->pass_until->locale(app()->getLocale())->isoFormat('D MMM')]) }}@if ($v->getAttribute('pass_left') !== null) · {{ trans_choice('visitors.pass.left', $v->getAttribute('pass_left'), ['count' => $v->getAttribute('pass_left')]) }}@endif @if ($v->weekdays_only) · {{ __('visitors.pass.weekdays') }}@endif</p>
+        @endif
         <p class="truncate text-sm font-semibold text-ink/70">
             {{ collect([
                 $v->expected_time,
@@ -31,6 +37,12 @@
         @endif
     </div>
     <div class="flex flex-wrap items-center gap-1">
+        @if ($actions === 'desk' && in_array($status, ['expected', 'arrived']))
+            <a class="btn-ghost btn-sm" href="{{ route('visitors.badge', $v) }}" target="_blank" rel="noopener">{!! icon_svg('bx-printer', 'size-4') !!}{{ __('visitors.badges.button') }}</a>
+        @endif
+        @if (in_array($bs ?? 'none', ['missing', 'old']))
+            <button type="button" class="btn-ghost btn-sm" wire:click="briefed({{ $v->id }})">{!! icon_svg('bx-check-shield', 'size-4') !!}{{ __('visitors.briefing.given') }}</button>
+        @endif
         @if ($actions === 'desk')
             @if ($status === 'expected')
                 <button type="button" class="btn-primary btn-sm" wire:click="arrived({{ $v->id }})">{!! icon_svg('bx-log-in', 'size-4') !!}{{ __('visitors.btn_arrived') }}</button>
@@ -39,9 +51,13 @@
                 <button type="button" class="btn-ghost btn-sm" wire:click="undo({{ $v->id }})" wire:confirm="{{ __('visitors.undo_confirm') }}">{{ __('visitors.undo') }}</button>
             @endif
         @endif
-        @if (in_array($status, ['expected']))
-            <button type="button" class="btn-ghost btn-sm" wire:click="openSheet({{ $v->id }})">{{ __('visitors.edit_short') }}</button>
-            <button type="button" class="btn-ghost btn-sm !text-bad" wire:click="cancel({{ $v->id }})" wire:confirm="{{ __('visitors.cancel_confirm', ['name' => $v->name]) }}">{{ __('visitors.cancel') }}</button>
+        @if (in_array($status, ['expected']) || ($actions === 'host' && $v->isPass() && $v->getAttribute('pass_left')))
+            <button type="button" class="btn-ghost btn-sm" wire:click="openSheet({{ $v->id }})">{{ $v->isPass() && $actions === 'host' ? __('visitors.pass.edit') : __('visitors.edit_short') }}</button>
+            @if ($actions === 'host' && $v->isPass())
+                <button type="button" class="btn-ghost btn-sm !text-bad" wire:click="cancelPass({{ $v->id }})" wire:confirm="{{ __('visitors.pass.cancel_confirm', ['name' => $v->name]) }}">{{ __('visitors.pass.cancel') }}</button>
+            @else
+                <button type="button" class="btn-ghost btn-sm !text-bad" wire:click="cancel({{ $v->id }})" wire:confirm="{{ __('visitors.cancel_confirm', ['name' => $v->name]) }}">{{ $v->isPass() ? __('visitors.pass.cancel_day') : __('visitors.cancel') }}</button>
+            @endif
         @endif
     </div>
 </li>

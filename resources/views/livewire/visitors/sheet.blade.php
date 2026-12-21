@@ -17,7 +17,7 @@
             </div>
             <div>
                 <label class="label" for="v-date">{{ __('visitors.fields.date') }}</label>
-                <input id="v-date" type="date" class="field" wire:model="date" required>
+                <input id="v-date" type="date" class="field" wire:model="date" required @disabled($dateLocked)>
                 <x-directory.error for="date" />
             </div>
             <div>
@@ -25,6 +25,15 @@
                 <input id="v-time" type="time" class="field" wire:model="time">
                 <x-directory.error for="time" />
             </div>
+            @if (! $editId || $until !== '')
+                <div>
+                    <label class="label" for="v-until">{{ __('visitors.fields.until') }}</label>
+                    <input id="v-until" type="date" class="field" wire:model="until">
+                    <span class="hint">{{ __('visitors.pass.hint') }}</span>
+                    <x-directory.error for="until" />
+                </div>
+                <label class="flex min-h-11 items-center justify-between gap-3 self-start rounded-xl border border-line bg-surface/60 px-3 sm:mt-6"><span class="font-semibold">{{ __('visitors.pass.weekdays_only') }}</span><input type="checkbox" class="switch" wire:model="weekdaysOnly"></label>
+            @endif
             <div class="sm:col-span-2">
                 <label class="label" for="v-purpose">{{ __('visitors.fields.purpose') }}</label>
                 <input id="v-purpose" class="field" wire:model="purpose" maxlength="200" autocomplete="off" placeholder="{{ __('visitors.fields.purpose_hint') }}">

@@ -190,7 +190,8 @@ class Search
         if (! $desk) {
             $query->hostedBy($user);
         }
-        $found = $query->get()->filter(fn (Visitor $v) => $this->matches($v->name.' '.$v->company, $terms))->map(fn (Visitor $v) => ['name' => $v->name, 'row' => $v]);
+        $found = $query->get()->groupBy(fn (Visitor $v) => $v->pass_id ?? 'v'.$v->id)->map(fn ($days) => Visitor::pick($days, $today))
+            ->filter(fn (Visitor $v) => $this->matches($v->name.' '.$v->company, $terms))->map(fn (Visitor $v) => ['name' => $v->name, 'row' => $v])->values();
 
         return $this->best($found, $terms)->map(function ($r) use ($desk, $today) {
             $v = $r['row'];

@@ -74,6 +74,15 @@
                     </div>
                     <span class="hint">{{ __('admin.settings.visitor_info_hint') }}</span>
                 </fieldset>
+                <fieldset class="sm:col-span-2">
+                    <legend class="label">{{ __('admin.settings.visitor_briefing') }}</legend>
+                    <div class="grid gap-2">
+                        @foreach ($locales as $l)
+                            <div class="flex items-start gap-2"><span class="tag mt-2 w-9 justify-center uppercase">{{ $l }}</span><div class="min-w-0 flex-1"><label class="sr-only" for="vb-{{ $l }}">{{ __('admin.settings.visitor_briefing') }} ({{ strtoupper($l) }})</label><textarea id="vb-{{ $l }}" wire:model="visitorBriefing.{{ $l }}" class="field !min-h-24 py-2" maxlength="1500" rows="4"></textarea></div></div>
+                        @endforeach
+                    </div>
+                    <span class="hint">{{ __('admin.settings.visitor_briefing_hint') }}</span>
+                </fieldset>
 
                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm sm:col-span-2">
                     <dt class="text-muted">{{ __('admin.settings.languages') }}</dt><dd class="font-semibold uppercase">{{ implode(' · ', $locales) }} <span class="font-normal text-muted normal-case">({{ __('admin.settings.default') }}: {{ strtoupper((string) setting('default_locale')) }})</span></dd>

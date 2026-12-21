@@ -346,6 +346,8 @@ return [
         'visitor_address_hint' => 'Shown on visitors\' tickets and invitations: where to go.',
         'visitor_info' => 'Information for visitors',
         'visitor_info_hint' => 'Optional, per language: parking for visitors, which entrance, what to bring. Shown on tickets and invitations.',
+        'visitor_briefing' => 'Safety briefing for visitors',
+        'visitor_briefing_hint' => 'Optional, per language: the short site-safety rules (exits, protective equipment, areas that are off limits). Visitors confirm on their ticket that they read it, or the front desk marks it as given. Leave empty to switch the briefing off. This is site safety, not a policy acknowledgement.',
         'privacy_contact' => 'Data protection contact',
         'privacy_contact_hint' => 'Shown on the privacy notice for questions about personal data, for example your data protection officer. Empty: the contact email is used.',
         'hub_name' => 'Name of the Hub',

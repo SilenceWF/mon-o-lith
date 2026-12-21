@@ -16,7 +16,7 @@ in **Administration → Privacy and data**.
 
 | What | Default | Range | Why |
 |---|---|---|---|
-| Visitor records (name, company, phone, plate…) | 90 days after the visit | 7–365 | Needed to welcome the visitor and for building safety, not for long. The invitation email address is removed the day after the visit. |
+| Visitor records (name, company, phone, plate, whether the site safety briefing was read…) | 90 days after the visit | 7–365 | Needed to welcome the visitor and for building safety, not for long. The invitation email address is removed the day after the visit. |
 | Notifications in the bell | 90 days | 7–730 | Convenience only. |
 | Notification devices not used | 90 days | 30–365 | A browser that has not used the Hub in months is gone. Active devices renew themselves. |
 | People who left: anonymised after | 12 months | 0–120 (`0` = never automatically) | Time for handovers, final reconciliations and last questions. |

@@ -42,7 +42,7 @@ class Offboarding
         }
 
         $loans = AssetLoan::open()->whereIn('user_id', $ids)->with('asset:id,name')->get()->groupBy('user_id');
-        $visitors = Visitor::live()->whereIn('host_id', $ids)->whereNull('arrived_at')->whereDate('expected_on', '>=', Zone::now()->format('Y-m-d'))->get(['id', 'host_id', 'name', 'company'])->groupBy('host_id');
+        $visitors = Visitor::live()->whereIn('host_id', $ids)->whereNull('arrived_at')->whereDate('expected_on', '>=', Zone::now()->format('Y-m-d'))->get(['id', 'host_id', 'name', 'company', 'pass_id'])->groupBy('host_id')->map(fn ($rows) => $rows->unique(fn ($v) => $v->pass_id ?? 'v'.$v->id)->values());
         $bookings = Booking::holding()->whereIn('user_id', $ids)->where('starts_at', '>', now())->get(['id', 'user_id', 'title', 'starts_at'])->groupBy('user_id');
         $boards = Board::active()->whereIn('owner_id', $ids)->where('scope', '!=', Board::PERSONAL)->get(['id', 'owner_id', 'title'])->groupBy('owner_id');
 

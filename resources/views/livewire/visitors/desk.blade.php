@@ -11,6 +11,7 @@
                 <button type="button" class="btn-ghost btn-sm" wire:click="go('today')" @disabled($isToday)>{{ __('visitors.desk.today') }}</button>
                 <button type="button" class="icon-btn" wire:click="go('next')" aria-label="{{ __('visitors.desk.next') }}">{!! icon_svg('bx-chevron-right', 'size-5') !!}</button>
             </div>
+            <a class="btn" href="{{ route('visitors.badges', ['day' => $day]) }}" target="_blank" rel="noopener">{!! icon_svg('bx-printer', 'size-5') !!}{{ __('visitors.badges.all') }}</a>
             <button type="button" class="btn-primary" wire:click="openSheet">{!! icon_svg('bx-plus', 'size-5') !!}{{ __('visitors.desk.add') }}</button>
         </div>
     </div>
@@ -30,7 +31,7 @@
                     <h2 id="dg-{{ $key }}" class="eyebrow mb-2">{{ __('visitors.desk.groups.'.$key) }} · {{ $list->count() }}</h2>
                     <ul class="space-y-2">
                         @foreach ($list as $v)
-                            @include('livewire.visitors.row', ['v' => $v, 'showHost' => true, 'actions' => 'desk', 'highlight' => $highlight])
+                            @include('livewire.visitors.row', ['v' => $v, 'showHost' => true, 'actions' => 'desk', 'highlight' => $highlight, 'briefing' => $briefing])
                         @endforeach
                     </ul>
                 </section>

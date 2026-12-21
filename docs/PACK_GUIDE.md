@@ -57,6 +57,7 @@ name: { el: "Ποιότητα", en: "Quality" }
 | `company.contact_email` | | Who people contact for help. |
 | `company.address` | | Plain text: where visitors should go. Shown on their ticket and invitation. See [VISITORS.md](VISITORS.md). |
 | `company.visitor_info` | | Optional notes for visitors, per language, e.g. `{ el: "…", en: "Visitors' entrance is on the side street." }`. |
+| `company.visitor_briefing` | | Optional site-safety briefing for visitors, per language (max 1500 characters each), shown on the ticket with an "I have read it" button. Empty means no briefing. See [VISITORS.md](VISITORS.md). |
 | `company.privacy_contact` | | Plain text, e.g. an email: who to ask about personal data (your DPO). Shown on the privacy notice. Falls back to `contact_email`. See [PRIVACY.md](PRIVACY.md). |
 | `locales` | ✓ | Interface languages offered, e.g. `[el, en]`. |
 | `default_locale` | | Defaults to the first of `locales`. |
