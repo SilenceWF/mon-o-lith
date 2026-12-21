@@ -1,4 +1,5 @@
-@extends('layouts.app')
+{{-- A visitor sees a clean page (logo, language, the ticket). Signed-in people, the front desk above all, keep the app around it. --}}
+@extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
 
 @section('content')
     @php
@@ -69,7 +70,7 @@
                     </section>
                 @endif
             @endif
-            <p class="mt-5 text-sm text-ink/70">{{ __('visitors.ticket.privacy') }}</p>
+            <p class="mt-5 text-sm text-ink/70">{{ __('visitors.ticket.privacy') }} <a class="underline" href="{{ route('privacy') }}">{{ __('privacy.notice.eyebrow') }}</a></p>
         @endif
     </div>
 @endsection

@@ -88,7 +88,22 @@ class VisitorInvitationTest extends TestCase
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->assertSame('noindex, nofollow, noarchive', $response->headers->get('X-Robots-Tag'));
         $this->assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
-        $this->assertStringContainsString($v->token, $response->getContent(), 'the QR code carries the same address');
+        $expected = app(Qr::class)->svg(route('visitors.ticket', $v->token), 260, 'QR code for the front desk');
+        $this->assertStringContainsString($expected, $response->getContent(), 'the QR code carries the ticket address');
+    }
+
+    public function test_a_visitor_gets_a_clean_page_and_staff_keep_the_app_around_it(): void
+    {
+        $host = $this->host();
+        $v = $this->announce($host, ['locale' => 'en']);
+
+        $guest = $this->get('/v/'.$v->token)->assertOk()->assertSee('Vera Visitor')->assertSee('Privacy')->getContent();
+        foreach (['hub:palette', 'hub:signin', 'dock-panel', 'class="tabbar"'] as $shell) {
+            $this->assertStringNotContainsString($shell, $guest, "the visitor does not need $shell");
+        }
+
+        $staff = $this->actingAs($host)->get('/v/'.$v->token)->assertOk()->getContent();
+        $this->assertStringContainsString('hub:palette', $staff);
     }
 
     public function test_the_ticket_speaks_the_language_of_the_invitation(): void

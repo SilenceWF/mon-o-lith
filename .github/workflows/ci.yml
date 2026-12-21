@@ -2,14 +2,22 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'claude/**']
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object ids, which actions/checkout@v4 cannot fetch (it starts a SHA-1 repository
+      # and fails with "couldn't find remote ref"). Plain git does it.
+      - name: Check out the code
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
