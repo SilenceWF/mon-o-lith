@@ -18,7 +18,7 @@ class CoreModule implements Module
         return [
             'hub' => [
                 'users.view', 'users.manage', 'roles.manage', 'departments.manage',
-                'apps.manage', 'settings.manage', 'audit.view', 'directory.sync', 'directory.browse',
+                'apps.manage', 'settings.manage', 'audit.view', 'directory.sync', 'directory.browse', 'announcements.manage',
             ],
         ];
     }
@@ -56,7 +56,7 @@ class CoreModule implements Module
             new NavItem('people.index', 'people.title', 'bx-group', ['people.*'], anyOf: ['directory.browse'], requireSignIn: true, order: 60, group: 'company'),
             // Anyone who can do something in the administration gets the entry; each page checks its own permission.
             new NavItem('admin.home', 'ui.nav.admin', 'bx-cog', ['admin.*'], order: 90, group: 'bottom', anyOf: [
-                'users.view', 'users.manage', 'roles.manage', 'departments.manage', 'apps.manage', 'settings.manage', 'audit.view', 'directory.sync',
+                'users.view', 'users.manage', 'roles.manage', 'departments.manage', 'apps.manage', 'settings.manage', 'audit.view', 'directory.sync', 'announcements.manage',
             ]),
         ];
     }

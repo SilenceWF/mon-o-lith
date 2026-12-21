@@ -34,6 +34,7 @@ class SchedulerHealth
         'assets:remind-deadlines' => 86400,
         'hub:backup' => 86400,
         'rooms:release-no-shows' => 60,
+        'announcements:publish' => 60,
     ];
 
     /** The scheduler as a whole is "late" after this many seconds without a heartbeat, and "down" after the second figure. */

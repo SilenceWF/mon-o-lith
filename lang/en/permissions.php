@@ -7,6 +7,7 @@ return [
     'apps' => ['manage' => 'Manage the launcher tiles'],
     'settings' => ['manage' => 'Change company settings, branding and the pack'],
     'audit' => ['view' => 'Read the audit trail'],
+    'announcements' => ['manage' => 'Write announcements (the banner under the header)'],
     'directory' => ['sync' => 'Run and approve the Microsoft 365 sync', 'browse' => 'Find colleagues: name, job title, department and work email'],
     'rooms' => [
         'view' => 'See meeting titles and details',

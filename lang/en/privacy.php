@@ -44,7 +44,7 @@ return [
             'why' => 'To welcome visitors, to send them an invitation, and to keep the building safe.', 'email_keep' => 'The email address is removed after the day of the visit.',
         ],
         'notifications' => [
-            'name' => 'Notifications', 'what' => 'The messages in your bell (reminders, arrivals, deadlines).',
+            'name' => 'Notifications', 'what' => 'The messages in your bell (reminders, arrivals, deadlines), and which banner notices you closed.',
             'why' => 'To tell you what needs your attention.',
         ],
         'devices' => [

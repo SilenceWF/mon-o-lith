@@ -50,6 +50,7 @@
         <main class="has-tabbar min-w-0 flex-1 py-5 sm:py-6">
             @include('partials.flash')
             @if ($me && $me->can('settings.manage'))@include('partials.health-banner')@endif
+            @if ($me)<livewire:announcements.banner />@endif
             @isset($slot){{ $slot }}@else @yield('content')@endisset
 
             <footer class="mt-10 hidden text-sm text-ink/70 md:block">

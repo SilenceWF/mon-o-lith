@@ -227,7 +227,7 @@ class BackupTest extends TestCase
         File::deleteDirectory($this->tmp.'/storage/app/private');
 
         $this->artisan('hub:restore', ['file' => $backup['name'], '--password' => 'pw', '--force' => true])
-            ->expectsOutputToContain('Restored 35 tables')->expectsOutputToContain('audit trail is intact')->expectsOutputToContain('restored.env')->assertSuccessful();
+            ->expectsOutputToContain('Restored '.count($this->zipManifest($backup['path'], 'pw')['tables']).' tables')->expectsOutputToContain('audit trail is intact')->expectsOutputToContain('restored.env')->assertSuccessful();
 
         $this->assertSame($users, User::count());
         $this->assertSame('PNG-bytes-1', File::get($this->tmp.'/storage/app/private/boards/picture.png'));

@@ -33,5 +33,8 @@ Schedule::command('hub:backup')->dailyAt('01:30')->withoutOverlapping(120)->when
 // Rooms that ask for check-in: remind, then give the room away when nobody came.
 Schedule::command('rooms:release-no-shows')->everyMinute()->withoutOverlapping(5);
 
+// Announcements that asked to ring the bell (and the phones) do it once, when they start.
+Schedule::command('announcements:publish')->everyMinute()->withoutOverlapping(5);
+
 // Proof that the scheduler works: Administration → Health reads it.
 Schedule::command('hub:heartbeat')->everyMinute();

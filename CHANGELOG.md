@@ -8,6 +8,19 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.4 (2026-12-21)
+
+### Added
+- **Announcements:** a short notice shown as a banner under the header on every page, for everybody or for chosen departments, with dates, three
+  levels (information, warning, urgent), an optional link, closable or not, and optionally also announced once by the bell and on phones.
+  *Administration → Announcements* (permission `announcements.manage`). A closed banner stays closed for that person only; old notices are
+  cleaned up with the nightly privacy job; what a person closed is part of their downloadable data. [docs/ANNOUNCEMENTS.md](docs/ANNOUNCEMENTS.md)
+- A design (not built) for letting the training system alert people through the Hub without the Hub holding any training or acknowledgement
+  data: see the end of the announcements guide.
+
+### Changed
+- Policy acknowledgements ("read and understood") are deliberately **not** in the Hub: they belong in the training system, the single record for ISO 27001.
+
 ## 0.1.3 (2026-12-21)
 
 ### Added

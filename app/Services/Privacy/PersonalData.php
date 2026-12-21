@@ -57,6 +57,8 @@ class PersonalData
             'visitors_you_hosted' => Visitor::where('host_id', $user->id)->orderBy('expected_on')->get()->map(fn (Visitor $v) => ['date' => $v->expected_on->format('Y-m-d'), 'time' => $v->expected_time, 'company' => $v->company, 'purpose' => $v->purpose])->all(),
             'notifications' => DB::table('notifications')->where('notifiable_id', $user->id)->whereIn('notifiable_type', ['user', User::class])->orderBy('created_at')->get(['data', 'created_at', 'read_at'])
                 ->map(fn ($n) => ['title' => json_decode($n->data, true)['title'] ?? null, 'text' => json_decode($n->data, true)['body'] ?? null, 'at' => $n->created_at, 'read' => $n->read_at])->all(),
+            'announcements_you_closed' => DB::table('announcement_dismissals')->join('announcements', 'announcements.id', '=', 'announcement_dismissals.announcement_id')->where('announcement_dismissals.user_id', $user->id)
+                ->orderBy('dismissed_at')->get(['announcements.title', 'announcement_dismissals.dismissed_at'])->map(fn ($r) => ['title' => loc(json_decode($r->title, true)), 'at' => $r->dismissed_at])->all(),
             'devices_for_notifications' => PushSubscription::where('user_id', $user->id)->get()->map(fn ($d) => ['browser' => $d->user_agent, 'added' => $when($d->created_at), 'last_used' => $when($d->last_used_at)])->all(),
             'activity_log' => AuditLog::where('actor_user_id', $user->id)->orderByDesc('id')->limit(2000)->get()->map(fn ($l) => ['when' => $l->created_at->copy()->setTimezone($tz)->format('Y-m-d H:i'), 'action' => $l->action, 'ip_address' => $l->ip_address])->all(),
         ];

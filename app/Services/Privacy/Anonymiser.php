@@ -60,6 +60,7 @@ class Anonymiser
             DB::table('board_presence')->where('user_id', $user->id)->delete();
             DB::table('board_reads')->where('user_id', $user->id)->delete();
             DB::table('board_members')->where('user_id', $user->id)->delete();
+            DB::table('announcement_dismissals')->where('user_id', $user->id)->delete();
             DB::table('role_user')->where('user_id', $user->id)->delete();
             DB::table('department_user')->where('user_id', $user->id)->delete();
             Visitor::where('host_id', $user->id)->delete();
