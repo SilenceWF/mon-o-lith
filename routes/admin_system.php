@@ -3,6 +3,7 @@
 // Microsoft 365 directory sync, company settings and the audit trail. Loaded inside the `admin` group
 // (see routes/web.php): prefix "admin", names "admin.*", signed-in only.
 
+use App\Http\Controllers\AuditReportController;
 use App\Http\Controllers\BackupDownloadController;
 use App\Livewire\Admin\Announcements;
 use App\Livewire\Admin\Audit;
@@ -23,3 +24,6 @@ Route::livewire('/health', Health::class)->middleware('can:settings.manage')->na
 Route::livewire('/screens', Screens::class)->middleware('can:settings.manage')->name('screens');
 Route::livewire('/settings', Settings::class)->middleware('can:settings.manage')->name('settings');
 Route::livewire('/audit', Audit::class)->middleware('can:audit.view')->name('audit');
+Route::get('/audit/report', [AuditReportController::class, 'report'])->middleware(['can:audit.view', 'throttle:20,1'])->name('audit.report');
+Route::get('/audit/access', [AuditReportController::class, 'access'])->middleware(['can:audit.view', 'throttle:20,1'])->name('audit.access');
+Route::get('/audit/access.csv', [AuditReportController::class, 'accessCsv'])->middleware(['can:audit.view', 'throttle:20,1'])->name('audit.access.csv');

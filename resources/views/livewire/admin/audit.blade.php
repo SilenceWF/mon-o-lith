@@ -33,7 +33,7 @@
             </select>
         </div>
         <div>
-            <label class="label" for="actor">{{ __('admin.audit.actor') }}</label>
+            <label class="label" for="actor">{{ __('evidence.page.person') }}</label>
             <select id="actor" wire:model.live="actor" class="field">
                 <option value="">{{ __('admin.audit.everyone') }}</option>
                 @foreach ($actors as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach
@@ -48,8 +48,17 @@
             <input id="to" type="date" wire:model.live="to" class="field">
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6">
+            <span class="text-sm font-bold text-ink/75">{{ __('evidence.page.periods') }}:</span>
+            @foreach (['this_month', 'last_month', 'last_quarter', 'this_year'] as $p)
+                <button type="button" class="chip" wire:click="period('{{ $p }}')">{{ __('evidence.page.'.$p) }}</button>
+            @endforeach
+        </div>
+        <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6">
+            <button type="button" class="btn btn-sm" wire:click="export('evidence')" wire:loading.attr="disabled" wire:target="export" title="{{ __('evidence.page.evidence_hint') }}">{!! icon_svg('bx-check-shield', 'size-4') !!}{{ __('evidence.page.evidence') }}</button>
+            <a class="btn btn-sm" href="{{ route('admin.audit.report', $query) }}" target="_blank" rel="noopener">{!! icon_svg('bx-printer', 'size-4') !!}{{ __('evidence.page.report') }}</a>
             <button type="button" class="btn btn-sm" wire:click="export('xlsx')" wire:loading.attr="disabled" wire:target="export">{!! icon_svg('bx-spreadsheet', 'size-4') !!}Excel</button>
             <button type="button" class="btn btn-sm" wire:click="export('csv')" wire:loading.attr="disabled" wire:target="export">{!! icon_svg('bx-file', 'size-4') !!}CSV</button>
+            @can('users.view')<a class="btn btn-sm" href="{{ route('admin.audit.access') }}" target="_blank" rel="noopener">{!! icon_svg('bx-id-card', 'size-4') !!}{{ __('evidence.page.access') }}</a>@endcan
             @if ($filtered)
                 <button type="button" class="btn-ghost btn-sm" wire:click="clearFilters">{!! icon_svg('bx-x', 'size-4') !!}{{ __('admin.audit.clear') }}</button>
             @endif

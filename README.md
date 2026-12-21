@@ -38,6 +38,7 @@ still changing, so please read the [changelog](CHANGELOG.md) before you update.
 - **Administration:** people (search, roles, departments, Excel import/export), departments, roles matrix, app tiles, Microsoft 365 approval queue with default mappings, settings (company, logos, e-mail, system check, pack upload), audit trail with an integrity check.
 - **Microsoft 365:** sign-in, mail through Graph, and a nightly directory sync (new people wait for approval; leavers are deactivated, with a safety brake; administrators are never touched).
 - **Privacy (GDPR):** retention periods you can change, leavers anonymised automatically, everyone can download their own data, a plain privacy notice, an audit trail without names or emails. [docs/PRIVACY.md](docs/PRIVACY.md)
+- **Audit evidence:** filter the trail by period, person and area; hand an auditor an evidence file they can verify without the Hub (`php artisan audit:verify-file`), a printable report, or an access review of who can do what. [docs/AUDIT.md](docs/AUDIT.md)
 - **Security:** server-side permission checks on every action, append-only hash-chained audit log (database triggers), encrypted sessions, no external CDNs. See [docs/SECURITY_NOTES.md](docs/SECURITY_NOTES.md).
 
 **Not yet:** a redesign of GLPI. (Meeting rooms start clean: old MRBS bookings are not imported.)
@@ -247,6 +248,7 @@ Do not skip `composer install`: updates add libraries (QR codes, push notificati
 | `php artisan entra:sync [--dry-run]` | Sync the roster with Microsoft 365 |
 | `php artisan user:password <email>` | Set a local-login password |
 | `php artisan audit:verify` | Verify the audit log hash chain |
+| `php artisan audit:verify-file <file>` | Check an exported evidence file on its own, see [docs/AUDIT.md](docs/AUDIT.md) |
 | `php artisan test` | Run the test suite |
 
 ## Tech

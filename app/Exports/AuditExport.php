@@ -70,18 +70,43 @@ class AuditExport
 
     public function csv(string $filename): StreamedResponse
     {
-        return response()->streamDownload(function () {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // so Excel reads Greek correctly
-            fputcsv($out, self::headers(), ',', '"', '');
-            foreach ($this->rows() as $row) {
-                fputcsv($out, array_map(fn ($v) => $this->safe($v), $row), ',', '"', '');
-            }
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return response()->streamDownload(fn () => $this->writeCsv(fopen('php://output', 'w')), $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** @param  resource  $out */
+    private function writeCsv($out): void
+    {
+        fwrite($out, "\xEF\xBB\xBF"); // so Excel reads Greek correctly
+        fputcsv($out, self::headers(), ',', '"', '');
+        foreach ($this->rows() as $row) {
+            fputcsv($out, array_map(fn ($v) => $this->safe($v), $row), ',', '"', '');
+        }
+        fclose($out);
+    }
+
+    /** The same file written to a temporary path (so its SHA-256 can be written into the trail before it is handed out). */
+    public function toFile(string $format): string
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'hub-audit-');
+        if ($format === 'csv') {
+            $this->writeCsv(fopen($path, 'wb'));
+        } else {
+            $this->workbook()->save($path);
+        }
+
+        return $path;
     }
 
     public function xlsx(string $filename): StreamedResponse
+    {
+        $book = $this->workbook();
+
+        return response()->streamDownload(fn () => $book->save('php://output'), $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    private function workbook(): Xlsx
     {
         $book = new Spreadsheet;
         $book->getProperties()->setTitle(__('admin.audit.title'))->setCompany((string) setting('company.legal_name', setting('company.name')));
@@ -105,9 +130,7 @@ class AuditExport
             $sheet->getColumnDimensionByColumn($c)->setAutoSize(true);
         }
 
-        return response()->streamDownload(fn () => (new Xlsx($book))->save('php://output'), $filename, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+        return new Xlsx($book);
     }
 
     /** Spreadsheet programs run text that starts with = + - @ as a formula; names and details come from users. */

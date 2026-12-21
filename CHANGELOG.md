@@ -8,6 +8,21 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.5 (2026-12-21)
+
+### Added
+- **Evidence file** from *Administration → Audit trail*: every entry of the selection with everything its hash covers (JSON lines). `php artisan audit:verify-file <file>`
+  checks it **without the database**: every hash, and the links between entries that follow each other; a change, a removed entry, a reordering or a
+  truncated file is reported. The file's SHA-256 is written into the trail, so the file handed out can be matched to the `Audit trail exported` entry.
+  A script that checks it with Python only is in [docs/AUDIT.md](docs/AUDIT.md).
+- **Printable report** of a selection (entries per area, most active people, and a statement that the whole chain was checked just now) and an
+  **access review** (everybody who can sign in, departments, roles, last sign-in, flags for 90 days without sign-in and for deactivated people who still hold
+  roles, what each role allows, a line to sign), as print-to-PDF pages and as CSV. Both are recorded in the trail.
+- **Period buttons** (this month, last month, last quarter, this year) and a **person** filter that finds what somebody did and what was done to them.
+
+### Changed
+- The Excel and CSV exports are written to a file first so that their SHA-256 is recorded in the trail too (`Audit trail exported` entries carry `sha256`).
+
 ## 0.1.4 (2026-12-21)
 
 ### Added
