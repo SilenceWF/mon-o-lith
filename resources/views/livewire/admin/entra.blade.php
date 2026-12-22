@@ -51,7 +51,8 @@
                     </div>
                 @endif
 
-                <div class="glass overflow-x-auto !rounded-2xl">
+                <div class="glass !rounded-2xl">
+                    <div class="overflow-x-auto rounded-2xl">
                     <table class="w-full text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3 [&_th]:text-start [&_th]:text-xs [&_th]:font-extrabold [&_th]:tracking-wide [&_th]:text-muted [&_th]:uppercase [&_tr:not(:last-child)]:border-b [&_tr:not(:last-child)]:border-line/60">
                         <thead>
                             <tr>
@@ -99,9 +100,11 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
                 </div>
             @else
-                <div class="glass overflow-x-auto !rounded-2xl">
+                <div class="glass !rounded-2xl">
+                    <div class="overflow-x-auto rounded-2xl">
                     <table class="w-full text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3 [&_th]:text-start [&_th]:text-xs [&_th]:font-extrabold [&_th]:tracking-wide [&_th]:text-muted [&_th]:uppercase [&_tr:not(:last-child)]:border-b [&_tr:not(:last-child)]:border-line/60">
                         <thead><tr><th>{{ __('admin.users.name') }}</th><th>{{ __('admin.entra.job_title') }}</th><th>{{ __('admin.entra.ignored_on') }}</th><th></th></tr></thead>
                         <tbody>
@@ -117,6 +120,7 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
                 </div>
             @endif
         </section>

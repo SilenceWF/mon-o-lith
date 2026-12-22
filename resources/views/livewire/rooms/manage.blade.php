@@ -20,7 +20,8 @@
         @forelse ($areas as $area)
             <section class="mt-5" wire:key="area-{{ $area->id }}">
                 <h2 class="mb-2 text-xl">{{ __('rooms.manage.rooms_in', ['area' => $area->label()]) }}</h2>
-                <div class="glass overflow-x-auto !rounded-2xl">
+                <div class="glass !rounded-2xl">
+                    <div class="overflow-x-auto rounded-2xl">
                     <table class="w-full min-w-[56rem] text-start text-[15px]">
                         <thead class="border-b border-line/70 bg-surface/40 text-xs font-extrabold uppercase tracking-wide text-ink/70">
                             <tr>
@@ -53,6 +54,7 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </section>
         @empty

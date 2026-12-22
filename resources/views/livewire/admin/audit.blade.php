@@ -67,7 +67,8 @@
     </form>
 
     {{-- The trail --}}
-    <div class="glass overflow-x-auto !rounded-2xl">
+    <div class="glass !rounded-2xl">
+        <div class="overflow-x-auto rounded-2xl">
         <table class="w-full text-sm [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_th]:px-4 [&_th]:py-3 [&_th]:text-start [&_th]:text-xs [&_th]:font-extrabold [&_th]:tracking-wide [&_th]:text-muted [&_th]:uppercase [&_tbody_tr]:border-t [&_tbody_tr]:border-line/60">
             <thead>
                 <tr>
@@ -101,6 +102,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     @if ($logs->hasPages())

@@ -93,7 +93,8 @@
         @php($vehicle = $take->isVehicle())
         <div class="fixed inset-0 z-[55] flex items-end justify-center p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="take-title" @keydown.escape.window="$wire.closeTake()">
             <div class="absolute inset-0 bg-black/35" wire:click="closeTake"></div>
-            <form wire:submit="confirmTake" class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto !rounded-3xl p-6" x-data x-trap.noscroll="true">
+            <form wire:submit="confirmTake" class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-md !rounded-3xl flex flex-col" x-data x-trap.noscroll="true">
+                <div class="min-h-0 space-y-4 overflow-y-auto p-6 rounded-3xl">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="eyebrow !text-ink/70">{{ __('assets.take_title') }}</p>
@@ -135,6 +136,7 @@
                 <div class="flex justify-end gap-2">
                     <button type="button" class="btn" wire:click="closeTake">{{ __('assets.cancel') }}</button>
                     <button class="btn-primary">{!! icon_svg('bx-check', 'size-5') !!}{{ __('assets.take_confirm') }}</button>
+                </div>
                 </div>
             </form>
         </div>

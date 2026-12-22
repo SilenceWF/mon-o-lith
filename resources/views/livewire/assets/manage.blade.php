@@ -51,7 +51,8 @@
     @if ($assetForm)
         <div class="fixed inset-0 z-[55] flex items-end justify-center p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="af-title" @keydown.escape.window="$wire.closeAsset()">
             <div class="absolute inset-0 bg-black/35" wire:click="closeAsset"></div>
-            <form wire:submit="saveAsset" class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-lg space-y-4 overflow-y-auto !rounded-3xl p-6" x-data x-trap.noscroll="true">
+            <form wire:submit="saveAsset" class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-lg !rounded-3xl flex flex-col" x-data x-trap.noscroll="true">
+                <div class="min-h-0 space-y-4 overflow-y-auto p-6 rounded-3xl">
                 <div class="flex items-start justify-between gap-3">
                     <h2 id="af-title" class="text-2xl">{{ $assetId ? __('assets.manage.edit_item') : __('assets.manage.new_item') }}</h2>
                     <button type="button" class="icon-btn shrink-0" wire:click="closeAsset" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
@@ -98,6 +99,7 @@
                     <button type="button" class="btn" wire:click="closeAsset">{{ __('assets.cancel') }}</button>
                     <button class="btn-primary">{!! icon_svg('bx-check', 'size-5') !!}{{ __('assets.manage.save') }}</button>
                 </div>
+                </div>
             </form>
         </div>
     @endif
@@ -106,7 +108,8 @@
     @if ($categoryForm)
         <div class="fixed inset-0 z-[55] flex items-end justify-center p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="cf-title" @keydown.escape.window="$wire.closeCategory()">
             <div class="absolute inset-0 bg-black/35" wire:click="closeCategory"></div>
-            <form wire:submit="saveCategory" class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-lg space-y-4 overflow-y-auto !rounded-3xl p-6" x-data x-trap.noscroll="true">
+            <form wire:submit="saveCategory" class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-lg !rounded-3xl flex flex-col" x-data x-trap.noscroll="true">
+                <div class="min-h-0 space-y-4 overflow-y-auto p-6 rounded-3xl">
                 <div class="flex items-start justify-between gap-3">
                     <h2 id="cf-title" class="text-2xl">{{ $categoryId ? __('assets.manage.edit_category') : __('assets.manage.new_category') }}</h2>
                     <button type="button" class="icon-btn shrink-0" wire:click="closeCategory" aria-label="{{ __('ui.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
@@ -142,6 +145,7 @@
                 <div class="flex justify-end gap-2">
                     <button type="button" class="btn" wire:click="closeCategory">{{ __('assets.cancel') }}</button>
                     <button class="btn-primary">{!! icon_svg('bx-check', 'size-5') !!}{{ __('assets.manage.save') }}</button>
+                </div>
                 </div>
             </form>
         </div>

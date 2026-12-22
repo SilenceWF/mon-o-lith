@@ -17,7 +17,8 @@
         <label class="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" class="size-5 accent-brand" wire:model.live="out">{{ __('assets.history.out_now') }}</label>
     </div>
 
-    <div class="glass mt-5 overflow-x-auto !rounded-2xl">
+    <div class="glass mt-5 !rounded-2xl">
+        <div class="overflow-x-auto rounded-2xl">
         <table class="w-full min-w-[44rem] text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3 [&_th]:text-start [&_th]:text-xs [&_th]:font-extrabold [&_th]:tracking-wide [&_th]:text-muted [&_th]:uppercase [&_tr:not(:last-child)]:border-b [&_tr:not(:last-child)]:border-line/60">
             <thead><tr>
                 <th>{{ __('assets.history.item') }}</th><th>{{ __('assets.history.person') }}</th><th>{{ __('assets.history.taken') }}</th><th>{{ __('assets.history.returned') }}</th><th>{{ __('assets.history.details') }}</th>
@@ -43,6 +44,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
     <div class="mt-3 flex items-center justify-between">
         <button type="button" class="btn btn-sm" wire:click="step(-1)" @disabled($page <= 1)>{{ __('assets.history.newer') }}</button>

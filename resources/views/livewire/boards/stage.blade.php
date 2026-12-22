@@ -182,7 +182,8 @@
     {{-- Keyboard help --}}
     <div class="fixed inset-0 z-[55] flex items-end justify-center p-3 sm:items-center" x-show="helpOpen" x-cloak role="dialog" aria-modal="true" aria-labelledby="bh-title" @keydown.escape.window="helpOpen = false">
         <div class="absolute inset-0 bg-black/45" @click="helpOpen = false"></div>
-        <div class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-2xl space-y-4 overflow-y-auto !rounded-3xl p-6" x-trap.noscroll="helpOpen">
+        <div class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-2xl !rounded-3xl flex flex-col" x-trap.noscroll="helpOpen">
+            <div class="min-h-0 space-y-4 overflow-y-auto p-6 rounded-3xl">
             <div class="flex items-start justify-between gap-3">
                 <h2 id="bh-title" class="text-2xl">{{ __('boards.canvas.help') }}</h2>
                 <button type="button" class="icon-btn -me-2 -mt-1" @click="helpOpen = false" aria-label="{{ __('boards.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
@@ -192,6 +193,7 @@
                     <div class="flex items-baseline justify-between gap-3 border-b border-line/50 py-1"><dt class="font-bold">{{ $what }}</dt><dd class="text-end"><kbd class="rounded bg-soft px-1.5 py-0.5 font-bold">{{ $keys }}</kbd></dd></div>
                 @endforeach
             </dl>
+            </div>
         </div>
     </div>
 </section>

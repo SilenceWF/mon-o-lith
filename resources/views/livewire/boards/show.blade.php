@@ -67,7 +67,8 @@
     @if ($sharing)
         <div class="fixed inset-0 z-[55] flex items-end justify-center p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="sh-title" @keydown.escape.window="$wire.set('sharing', false)">
             <div class="absolute inset-0 bg-black/45" wire:click="$set('sharing', false)"></div>
-            <div class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-xl space-y-5 overflow-y-auto !rounded-3xl p-6" x-data x-trap.noscroll="true">
+            <div class="glass-strong sheet-in relative max-h-[92dvh] w-full max-w-xl !rounded-3xl flex flex-col" x-data x-trap.noscroll="true">
+                <div class="min-h-0 space-y-5 overflow-y-auto p-6 rounded-3xl">
                 <div class="flex items-start justify-between gap-3">
                     <h2 id="sh-title" class="text-2xl">{{ __('boards.share') }}</h2>
                     <button type="button" class="icon-btn -me-2 -mt-1" wire:click="$set('sharing', false)" aria-label="{{ __('boards.close') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
@@ -147,6 +148,7 @@
                         @endforelse
                     </ul>
                 </section>
+                </div>
             </div>
         </div>
     @endif
