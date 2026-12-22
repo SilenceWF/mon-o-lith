@@ -1,14 +1,5 @@
 # syntax=docker/dockerfile:1
 
-# ---- Front-end assets (bundled locally: the app needs no CDN at runtime)
-FROM node:22-alpine AS assets
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts
-COPY vite.config.js ./
-COPY resources ./resources
-RUN npm run build
-
 # ---- PHP dependencies (tests and dev tooling are kept out by .dockerignore and --no-dev)
 FROM composer:2 AS vendor
 WORKDIR /app
@@ -16,6 +7,16 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
 COPY . .
 RUN composer dump-autoload --optimize --no-dev --no-scripts
+
+# ---- Front-end assets (bundled locally: the app needs no CDN at runtime).
+#      Built on the whole app tree and its PHP libraries: the JavaScript imports Livewire from vendor/, and Tailwind
+#      reads the classes used in the PHP files as well as in the views.
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY --from=vendor /app ./
+RUN npm run build
 
 # ---- Shared base: PHP with its extensions, the app and its built assets
 FROM php:8.3-fpm-alpine AS base
