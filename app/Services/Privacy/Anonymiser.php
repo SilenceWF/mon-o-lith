@@ -61,6 +61,7 @@ class Anonymiser
             DB::table('board_reads')->where('user_id', $user->id)->delete();
             DB::table('board_members')->where('user_id', $user->id)->delete();
             DB::table('announcement_dismissals')->where('user_id', $user->id)->delete();
+            DB::table('app_alerts')->where('user_id', $user->id)->delete();
             DB::table('presences')->where('user_id', $user->id)->delete();
             $own = DB::table('onboardings')->where('user_id', $user->id)->pluck('id');
             DB::table('onboarding_items')->whereIn('onboarding_id', $own)->delete();

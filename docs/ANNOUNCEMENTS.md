@@ -35,8 +35,5 @@ notice was made, changed, ended or deleted, by number, never its text.
 Acknowledgements of policies and training results belong in the training system (edu-cate-ees) and nowhere else, so that there is one record
 for the auditors. The Hub deliberately has **no** "I have read and understood" button and no per-person training status.
 
-If you want the training system to be able to *alert* people in the Hub ("You have a training due: Security awareness, by 15 January"), this is
-the smallest design, **not built yet**: one signed, token-protected call from the training system that posts a generic notice for one person
-(by email address: a title, an optional link, an end date) and one call that clears it when the training is done. The Hub would keep only that
-text until it is cleared or ends, never results or content, and the endpoint would stay off until an administrator creates a token for it.
-The training system needs a small outgoing call for this; nothing in the Hub changes for people who do not use it.
+The training system can, however, **alert** people in the Hub ("Security awareness training is due, by 15 January"): see [Connected apps](INTEGRATIONS.md).
+The Hub keeps only that notice until the training system says it is done, never results or content.

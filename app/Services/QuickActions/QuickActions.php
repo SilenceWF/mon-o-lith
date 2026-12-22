@@ -3,15 +3,21 @@
 namespace App\Services\QuickActions;
 
 use App\Models\Board;
+use App\Models\Booking;
 use App\Models\Reminder;
 use App\Models\Room;
 use App\Models\Todo;
 use App\Models\User;
 use App\Services\Boards\BoardAccess;
 use App\Services\Boards\Boards;
+use App\Services\Notifications\Digest;
+use App\Services\Notifications\Preferences;
+use App\Services\Onboarding\Onboardings;
+use App\Services\Presence\Presence;
 use App\Services\Rooms\Availability;
 use App\Services\Rooms\BookingException;
 use App\Services\Rooms\Bookings;
+use App\Services\Rooms\CheckIns;
 use App\Services\Rooms\Zone;
 use App\Services\Visitors\Visitors;
 use App\Support\Styles;
@@ -49,6 +55,28 @@ class QuickActions
         'return' => ['return', 'give back', 'check in', 'επιστροφη', 'επιστρεψε'],
     ];
 
+    /** Ways to say where one works (folded); a day may follow. */
+    private const WHERE = [
+        'office' => ['office', 'in the office', 'at the office', 'in office', 'i am in the office', 'i\'m in the office', 'γραφειο', 'στο γραφειο', 'ειμαι στο γραφειο'],
+        'remote' => ['remote', 'working remotely', 'working from home', 'wfh', 'home office', 'i am remote', 'τηλεργασια', 'εξ αποστασεωσ', 'απο το σπιτι', 'δουλευω απο το σπιτι'],
+        'away' => ['away', 'i am away', 'out of office', 'εκτοσ', 'λειπω', 'θα λειψω'],
+    ];
+
+    /** Whole lines that are commands: command => [folded phrases] */
+    private const COMMANDS = [
+        'who' => ['who is in', 'who\'s in', 'who is in the office', 'who\'s in the office', 'who is in today', 'ποιοσ ειναι στο γραφειο', 'ποιοι ειναι στο γραφειο', 'ποιοι ειναι σημερα'],
+        'checkin' => ['checkin', 'check in room', 'room check in', 'i am here', 'i\'m here', 'ειμαι εδω', 'check in αιθουσασ'],
+        'notifications' => ['notification settings', 'notifications settings', 'ρυθμισεισ ειδοποιησεων'],
+        'where' => ['where i work', 'που εργαζομαι'],
+        'starter' => ['new starter', 'start a checklist', 'νεοσ υπαλληλοσ', 'νεοσ συναδελφοσ'],
+        'resume' => ['resume', 'unmute', 'resume notifications', 'συνεχιση', 'συνεχισε τισ ειδοποιησεισ'],
+        'digest_on' => ['daily summary on', 'digest on', 'ημερησια περιληψη ναι'],
+        'digest_off' => ['daily summary off', 'digest off', 'ημερησια περιληψη οχι'],
+    ];
+
+    /** "pause", "mute 4h", "pause phone until morning", "παύση 1h" */
+    private const PAUSE = '/^(?:pause|mute|quiet|παυση|σιγαση)(?: (?:phone|notifications|κινητο|ειδοποιησεισ))?(?: (?:for )?(?<for>1h|4h|1 hour|4 hours|(?:until )?(?:tomorrow )?morning|μεχρι το πρωι))?$/u';
+
     /** Whole words that switch a setting: setting => [folded word => value] */
     private const SWITCHES = [
         'theme' => ['dark' => 'dark', 'dark mode' => 'dark', 'σκουρο' => 'dark', 'σκουρο θεμα' => 'dark', 'light' => 'light', 'light mode' => 'light', 'φωτεινο' => 'light', 'φωτεινο θεμα' => 'light', 'system theme' => 'system', 'θεμα συστηματοσ' => 'system'],
@@ -78,6 +106,17 @@ class QuickActions
             array_push($exact, $key, "style $key", "στυλ $key");
         }
         $exact[] = 'liquid glass';
+        foreach (self::WHERE as $phrases) {
+            foreach ($phrases as $phrase) {
+                $exact[] = $phrase;
+                $words[] = explode(' ', $phrase)[0];
+            }
+        }
+        foreach (self::COMMANDS as $phrases) {
+            array_push($exact, ...$phrases);
+        }
+        array_push($exact, 'pause', 'mute', 'quiet', 'παυση', 'σιγαση');
+        array_push($words, 'pause', 'mute', 'quiet', 'παυση', 'σιγαση');
         foreach (ui_locales() as $locale) {
             array_push($exact, "language $locale", "lang $locale", "γλωσσα $locale");
         }
@@ -129,6 +168,16 @@ class QuickActions
         $folded = When::fold($line);
         $now = Zone::now();
         $out = [];
+
+        // A whole line that is a command wins over the sentences below ("check in room" is not returning a room).
+        if ($this->commandFor($folded) !== null) {
+            return ($action = $this->readCommand($user, $folded)) ? [$action] : [];
+        }
+        foreach ([$this->readPause($user, $folded), $this->readWhere($user, $line, $folded, $now)] as $action) {
+            if ($action) {
+                return [$action];
+            }
+        }
 
         foreach (self::PHRASES as $kind => $phrases) {
             foreach ($phrases as $phrase) {
@@ -421,6 +470,13 @@ class QuickActions
         if (! $this->visitors->canUse($user)) {
             return null;
         }
+        $until = null;
+        if (preg_match('/^(.*?)\s+(?:until|till|εως|έως|μεχρι|μέχρι)\s+(.+)$/iu', $rest, $m)) {
+            $end = When::parse($m[2], $now);
+            if ($end['date'] !== null && trim($end['text']) === '') {
+                [$rest, $until] = [$m[1], $end['date']]; // several days: a pass
+            }
+        }
         $w = When::parse($rest, $now, true);
         $parts = preg_split('/\s+(?:from|@|από|απο)\s+|\s*,\s*|\s+-\s+/iu', $w['text'], 2) ?: [];
         $name = trim($parts[0] ?? '');
@@ -442,15 +498,150 @@ class QuickActions
         return [
             'id' => 'visitor', 'icon' => 'bx-id-card', 'run' => true, 'url' => null,
             'label' => __('ui.quick.visitor', ['name' => $name.($company !== '' ? ' · '.Str::limit($company, 60, '') : '')]),
-            'hint' => $this->day($date, $now).($time ? ' · '.$time : ''),
-            'do' => function () use ($user, $name, $company, $date, $time) {
+            'hint' => $this->day($date, $now).($until && $until > $date ? ' – '.$this->day($until, $now) : '').($time ? ' · '.$time : ''),
+            'do' => function () use ($user, $name, $company, $date, $time, $until) {
                 try {
-                    $this->visitors->register($user, ['name' => $name, 'company' => $company !== '' ? $company : null, 'expected_on' => $date, 'expected_time' => $time]);
+                    $this->visitors->register($user, ['name' => $name, 'company' => $company !== '' ? $company : null, 'expected_on' => $date, 'expected_time' => $time, 'until' => $until && $until > $date ? $until : null]);
                 } catch (ValidationException $e) {
                     throw new InvalidArgumentException((string) collect($e->errors())->flatten()->first());
                 }
 
                 return ['message' => __('ui.quick.visitor_done', ['name' => $name]), 'url' => null, 'reload' => false];
+            },
+        ];
+    }
+
+    /** "office", "remote tomorrow", "away on friday": where the person says they work that day. */
+    private function readWhere(User $user, string $line, string $folded, CarbonImmutable $now): ?array
+    {
+        if (! $user->can('presence.use')) {
+            return null;
+        }
+        foreach (self::WHERE as $status => $phrases) {
+            foreach ($phrases as $phrase) {
+                if ($folded !== $phrase && ! str_starts_with($folded, $phrase.' ')) {
+                    continue;
+                }
+                $rest = trim(mb_substr($line, mb_strlen($phrase)));
+                $w = When::parse($rest, $now);
+                if ($rest !== '' && ($w['date'] === null || $w['time'] !== null || ! in_array(trim(When::fold($w['text'])), ['', 'on', 'την', 'τη', 'το'], true))) {
+                    continue; // "office chair": not a day, so just a search
+                }
+                $date = $w['date'] ?? $now->format('Y-m-d');
+                if (! in_array($date, app(Presence::class)->days(), true)) {
+                    return null;
+                }
+                $day = $this->day($date, $now);
+
+                return [
+                    'id' => "where:$status:$date", 'icon' => ['office' => 'bx-buildings', 'remote' => 'bx-home', 'away' => 'bx-trip'][$status], 'run' => true, 'url' => null,
+                    'label' => __('ui.quick.where', ['status' => __('presence.statuses.'.$status)]), 'hint' => $day,
+                    'do' => function () use ($user, $date, $status, $day) {
+                        app(Presence::class)->set($user, $date, $status);
+
+                        return ['message' => __('ui.quick.where_done', ['status' => __('presence.statuses.'.$status), 'day' => $day]), 'url' => null, 'reload' => false];
+                    },
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    private function commandFor(string $folded): ?string
+    {
+        foreach (self::COMMANDS as $name => $phrases) {
+            if (in_array($folded, array_map(fn ($p) => When::fold($p), $phrases), true)) {
+                return $name;
+            }
+        }
+
+        return null;
+    }
+
+    private function readCommand(User $user, string $folded): ?array
+    {
+        $command = $this->commandFor($folded);
+        if ($command === null) {
+            return null;
+        }
+        $go = fn (string $id, string $icon, string $label, string $url) => [
+            'id' => $id, 'icon' => $icon, 'run' => true, 'url' => $url, 'label' => $label, 'hint' => __('ui.quick.open_page'),
+            'do' => fn () => ['message' => '', 'url' => $url, 'reload' => false],
+        ];
+
+        switch ($command) {
+            case 'who':
+                return $user->can('presence.use') && $user->can('directory.browse') ? $go('who', 'bx-group', __('ui.quick.who'), route('people.index', ['where' => 'office'])) : null;
+            case 'where':
+                return $user->can('presence.use') ? $go('where', 'bx-buildings', __('presence.title'), route('presence.index')) : null;
+            case 'notifications':
+                return $go('notifications', 'bx-slider', __('notifications.menu'), route('notifications.settings'));
+            case 'starter':
+                return app(Onboardings::class)->canManage($user) ? $go('starter', 'bx-user-plus', __('onboarding.start.button'), route('onboarding.index', ['start' => 1])) : null;
+            case 'resume':
+                if (! app(Preferences::class)->pausedUntil($user)) {
+                    return null;
+                }
+
+                return ['id' => 'resume', 'icon' => 'bx-bell', 'run' => true, 'url' => null, 'label' => __('ui.quick.resume'), 'hint' => __('ui.quick.setting'),
+                    'do' => function () use ($user) {
+                        app(Preferences::class)->pause($user, null);
+
+                        return ['message' => __('ui.quick.resumed'), 'url' => null, 'reload' => false];
+                    }];
+            case 'digest_on':
+            case 'digest_off':
+                $on = $command === 'digest_on';
+                $s = app(Digest::class)->settings($user);
+
+                return ['id' => $command, 'icon' => 'bx-envelope', 'run' => true, 'url' => null, 'label' => __($on ? 'ui.quick.digest_on' : 'ui.quick.digest_off'), 'hint' => __('ui.quick.setting'),
+                    'do' => function () use ($user, $on, $s) {
+                        app(Digest::class)->save($user, $on, $s['hour'], $s['weekdays']);
+
+                        return ['message' => __('ui.saved'), 'url' => null, 'reload' => false];
+                    }];
+            case 'checkin':
+                $checkIns = app(CheckIns::class);
+                $booking = Booking::with('room')->where('user_id', $user->id)->where('status', Booking::CONFIRMED)->whereNull('released_at')->whereNull('checked_in_at')
+                    ->whereHas('room', fn ($q) => $q->where('checkin_minutes', '>', 0))->where('ends_at', '>', now())
+                    ->where('starts_at', '<=', now()->addMinutes(CheckIns::EARLY_MINUTES))->orderBy('starts_at')->first();
+                if (! $booking || ! $checkIns->canCheckIn($user, $booking)) {
+                    return null;
+                }
+
+                return ['id' => "checkin:{$booking->id}", 'icon' => 'bx-check-circle', 'run' => true, 'url' => null, 'label' => __('ui.quick.checkin', ['room' => $booking->room->label()]), 'hint' => $booking->title,
+                    'do' => function () use ($user, $booking, $checkIns) {
+                        try {
+                            $checkIns->checkIn($user, $booking);
+                        } catch (BookingException $e) {
+                            throw new InvalidArgumentException(implode(' ', $e->messages));
+                        }
+
+                        return ['message' => __('ui.quick.checkin_done', ['room' => $booking->room->label()]), 'url' => null, 'reload' => false];
+                    }];
+        }
+
+        return null;
+    }
+
+    private function readPause(User $user, string $folded): ?array
+    {
+        if (! preg_match(self::PAUSE, $folded, $m)) {
+            return null;
+        }
+        $for = match (true) {
+            str_starts_with($m['for'] ?? '', '4') => '4h',
+            str_contains($m['for'] ?? '', 'morning') || str_contains($m['for'] ?? '', 'πρωι') => 'morning',
+            default => '1h',
+        };
+
+        return [
+            'id' => "pause:$for", 'icon' => 'bx-bell-off', 'run' => true, 'url' => null, 'label' => __('ui.quick.pause.'.$for), 'hint' => __('ui.quick.pause_hint'),
+            'do' => function () use ($user, $for) {
+                app(Preferences::class)->pause($user, $for);
+
+                return ['message' => __('ui.quick.paused', ['when' => app(Preferences::class)->pausedUntil($user->fresh())->setTimezone(Zone::tz())->format('H:i')]), 'url' => null, 'reload' => false];
             },
         ];
     }

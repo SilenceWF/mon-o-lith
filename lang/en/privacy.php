@@ -51,6 +51,10 @@ return [
             'name' => 'Where you work', 'what' => 'Only if you choose to: for the days you pick, whether you are in the office, remote or away.',
             'why' => 'So that colleagues know where to find you. Nothing is detected, nobody can set it for you, and saying nothing never means absent.', 'keep' => 'Until the end of the day it is for; deleted overnight. No history.',
         ],
+        'alerts' => [
+            'name' => 'Notices from other apps', 'what' => 'A short notice from one of the company\'s apps that something waits for you: a title, maybe a date and a link, such as \'Security awareness training is due\'. Not your results, answers or history.',
+            'why' => 'So that you do not miss what another app expects from you.', 'keep' => 'Until that app says it is done, or :days days after it last confirmed it. No history.',
+        ],
         'notifications' => [
             'name' => 'Notifications', 'what' => 'The messages in your bell (reminders, arrivals, deadlines), and which banner notices you closed.',
             'why' => 'To tell you what needs your attention.',

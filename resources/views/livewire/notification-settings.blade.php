@@ -43,6 +43,24 @@
         <p class="mt-3 text-sm text-ink/70">{{ __('notifications.calm.waits') }}</p>
     </section>
 
+    {{-- The daily summary --}}
+    <section class="glass mt-6 !rounded-2xl p-4 sm:p-5" aria-labelledby="ns-digest">
+        <h2 id="ns-digest" class="text-xl font-extrabold">{{ __('notifications.digest.title') }}</h2>
+        <p class="mt-1 text-sm text-ink/75">{{ __('notifications.digest.hint') }} @if (! $mailPossible)<strong>{{ __('notifications.mail_unavailable') }}</strong>@endif</p>
+        <div class="mt-4 flex flex-wrap items-end gap-3">
+            <label class="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-surface/60 px-3"><span class="font-semibold">{{ __('notifications.digest.on') }}</span><input type="checkbox" class="switch" wire:model.live="digestOn"></label>
+            @if ($digestOn)
+                <div>
+                    <label class="label" for="ns-hour">{{ __('notifications.digest.time') }}</label>
+                    <select id="ns-hour" class="field" wire:model.live.number="digestHour">
+                        @foreach (\App\Services\Notifications\Digest::HOURS as $h)<option value="{{ $h }}">{{ sprintf('%02d:00', $h) }}</option>@endforeach
+                    </select>
+                </div>
+                <label class="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-surface/60 px-3"><span class="font-semibold">{{ __('notifications.digest.weekdays') }}</span><input type="checkbox" class="switch" wire:model.live="digestWeekdays"></label>
+            @endif
+        </div>
+    </section>
+
     {{-- What, and how --}}
     @foreach ($groups as $group => $kinds)
         <section class="mt-7" aria-labelledby="ng-{{ $group }}">

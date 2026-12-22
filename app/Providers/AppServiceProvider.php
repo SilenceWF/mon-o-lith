@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Auth\Permissions;
 use App\Mail\GraphTransport;
+use App\Models\ConnectedApp;
 use App\Models\Department;
 use App\Models\HubApp;
 use App\Models\Role;
@@ -57,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
             'role' => Role::class,
             'app' => HubApp::class,
             'screen' => Screen::class,
+            'connected_app' => ConnectedApp::class,
         ]);
 
         $modules = $this->app->make(ModuleRegistry::class);

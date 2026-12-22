@@ -27,6 +27,10 @@ class Notifications extends Component
         $notification->markAsRead();
         $url = (string) ($notification->data['url'] ?? '');
 
+        if (($notification->data['kind'] ?? '') === 'app_alert' && preg_match('~^https?://~i', $url)) {
+            return $this->redirect($url); // the other app, at the address it signed for
+        }
+
         return preg_match('~^/(?!/)~', $url) ? $this->redirect($url, navigate: true) : null;
     }
 

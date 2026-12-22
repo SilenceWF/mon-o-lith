@@ -26,6 +26,7 @@ Schedule::command('assets:remind-deadlines')->dailyAt('07:30')->withoutOverlappi
 
 // Personal data: delete what the Hub collected once it is old, and anonymise people who left long ago.
 Schedule::command('privacy:prune')->dailyAt('04:00')->withoutOverlapping();
+Schedule::command('notifications:digest')->hourlyAt(5)->withoutOverlapping();
 Schedule::command('privacy:anonymise-leavers')->dailyAt('04:15')->withoutOverlapping();
 
 // A backup every night (only when BACKUP_ENABLED=true; see docs/BACKUP.md).

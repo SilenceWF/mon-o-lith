@@ -23,6 +23,7 @@ People find their own page under the bell (*Notification settings*) or in their 
 | `asset_deadline`: insurance, service, inspection due for items you look after | on | on |  | **yes** |
 | `board_comment`: a comment on your board or an answer to you | on | **off** (the noisy one) |  | no |
 | `announcement`: a company notice that asked to be announced | on | on |  | no |
+| `app_alert`: another app says something waits for you ([connected apps](INTEGRATIONS.md)); the notice stays in the Hub either way | on | on |  | no |
 
 A person sees only the kinds they could ever receive (no visitors section without the visitors permission).
 Kinds marked "always in the bell" cannot be switched off there: they are about something that costs somebody something
@@ -38,6 +39,13 @@ On the same page:
 
 These hold back **only the phone**. Nothing is lost or delayed: what would have buzzed waits in the bell (even when the person had
 turned the bell off for that kind). Emails are not affected.
+
+## Daily email summary
+
+Off until a person switches it on (same page, or `daily summary on` in the ⌘K box). Once a day, from the hour they choose (06:00–20:00,
+company time), and on Monday to Friday only unless they untick that: one email with what arrived in the bell since the last one and is
+still unread, and what another app says is waiting. **Nothing is sent when there is nothing to say.** It needs the Hub's email to be set
+up; if sending is off, it is tried again when it is on. The scheduler runs `notifications:digest` every hour (watched on the Health page).
 
 ## What stays the same
 
@@ -57,7 +65,7 @@ notifications:
 ```
 
 Kinds: `reminder`, `booking_update`, `checkin_reminder`, `booking_released`, `visitor_arrived`, `asset_overdue`, `asset_deadline`,
-`board_comment`, `announcement`. Channels: `bell`, `push`, `mail` (only `booking_update` has an email). A wrong name is refused by
+`board_comment`, `app_alert`, `announcement`. Channels: `bell`, `push`, `mail` (only `booking_update` has an email). A wrong name is refused by
 `php artisan pack:validate` with a message saying what is wrong, and an essential kind cannot be set to `bell: false`.
 
 ## Personal data

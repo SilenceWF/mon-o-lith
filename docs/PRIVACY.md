@@ -16,6 +16,7 @@ in **Administration → Privacy and data**.
 
 | What | Default | Range | Why |
 |---|---|---|---|
+| Notices from other apps (title, date, link; no results or history) | as long as the other app says it is open, at most 14 days after it last did | fixed | Only to remind the person. |
 | New-starter checklists (the steps made for a person and what was ticked) | 180 days after it was finished, or after the first day if never | 30–730 | A checklist is only useful while somebody joins. It is not an assessment. |
 | Visitor records (name, company, phone, plate, whether the site safety briefing was read…) | 90 days after the visit | 7–365 | Needed to welcome the visitor and for building safety, not for long. The invitation email address is removed the day after the visit. |
 | Notifications in the bell | 90 days | 7–730 | Convenience only. |

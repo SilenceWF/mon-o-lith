@@ -150,7 +150,7 @@ class Preferences
     {
         $notify = (array) $user->pref('notify', []);
         $kinds = array_filter(array_map(fn ($k) => array_filter((array) $k, fn ($v) => $v !== null), (array) ($notify['kinds'] ?? [])));
-        $clean = array_filter(['kinds' => $kinds, 'quiet' => $notify['quiet'] ?? null, 'pause_until' => $notify['pause_until'] ?? null]);
+        $clean = array_filter(['kinds' => $kinds, 'quiet' => $notify['quiet'] ?? null, 'pause_until' => $notify['pause_until'] ?? null, 'digest' => $notify['digest'] ?? null]);
         $user->setPref('notify', $clean ?: null);
     }
 }

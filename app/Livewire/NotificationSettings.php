@@ -2,11 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Services\Notifications\Digest;
 use App\Services\Notifications\Kinds;
 use App\Services\Notifications\Preferences;
 use App\Services\Push\Push;
 use App\Services\Rooms\Zone;
 use App\Support\MailStatus;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 /**
@@ -21,9 +23,43 @@ class NotificationSettings extends Component
 
     public string $quietTo = '07:00';
 
+    public bool $digestOn = false;
+
+    public int $digestHour = Digest::DEFAULT_HOUR;
+
+    public bool $digestWeekdays = true;
+
     public function mount(): void
     {
         $this->loadQuiet();
+        $this->loadDigest();
+    }
+
+    public function updatedDigestOn(): void
+    {
+        $this->saveDigest();
+    }
+
+    public function updatedDigestHour(): void
+    {
+        $this->saveDigest();
+    }
+
+    public function updatedDigestWeekdays(): void
+    {
+        $this->saveDigest();
+    }
+
+    private function saveDigest(): void
+    {
+        $this->validate(['digestHour' => ['required', 'integer', Rule::in(Digest::HOURS)]]);
+        app(Digest::class)->save(auth()->user(), $this->digestOn, $this->digestHour, $this->digestWeekdays);
+        $this->dispatch('toast', text: __('ui.saved'));
+    }
+
+    private function loadDigest(): void
+    {
+        ['on' => $this->digestOn, 'hour' => $this->digestHour, 'weekdays' => $this->digestWeekdays] = app(Digest::class)->settings(auth()->user());
     }
 
     public function toggle(string $kind, string $channel): void
@@ -71,6 +107,7 @@ class NotificationSettings extends Component
     {
         app(Preferences::class)->reset(auth()->user());
         $this->loadQuiet();
+        $this->loadDigest();
         $this->dispatch('toast', text: __('notifications.reset_done'));
     }
 

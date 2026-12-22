@@ -1,4 +1,19 @@
 <div wire:poll.visible.60s>
+    @foreach ($alerts as $alert)
+        @php($late = $alert->isOverdue($today))
+        <section wire:key="al-{{ $alert->id }}" @class(['glass mb-3 flex flex-wrap items-start gap-3 !rounded-2xl px-4 py-3', '!border-warn' => ! $late, '!border-bad' => $late])
+            role="{{ $late ? 'alert' : 'status' }}" aria-label="{{ __('integrations.banner.label', ['app' => $alert->app->name]) }}">
+            <span @class(['mt-0.5 shrink-0', 'text-warn' => ! $late, 'text-bad' => $late])>{!! icon_svg('bx-bell', 'size-6') !!}</span>
+            <div class="min-w-0 flex-1 basis-60">
+                <p class="font-extrabold">{{ $alert->heading() }}</p>
+                <p class="mt-0.5 text-sm text-ink/80">{{ $alert->app->name }}@if ($alert->due_on) · <span @class(['font-bold text-bad' => $late])>{{ __($late ? 'integrations.banner.overdue' : 'integrations.banner.due', ['date' => $alert->due_on->format('d/m/Y')]) }}</span>@endif</p>
+            </div>
+            <div class="flex shrink-0 items-center gap-1">
+                @if ($alert->url)<a class="btn btn-sm" href="{{ $alert->url }}">{{ __('integrations.banner.open') }}</a>@endif
+                <button type="button" class="icon-btn" wire:click="dismissAlert({{ $alert->id }})" aria-label="{{ __('integrations.banner.later') }}" title="{{ __('integrations.banner.later') }}">{!! icon_svg('bx-x', 'size-5') !!}</button>
+            </div>
+        </section>
+    @endforeach
     @foreach ($shown as $a)
         @php($url = \App\Models\Announcement::safeUrl($a->link_url))
         <section wire:key="an-{{ $a->id }}" @class(['glass mb-3 flex flex-wrap items-start gap-3 !rounded-2xl px-4 py-3', '!border-warn' => $a->level === 'warning', '!border-bad' => $a->level === 'urgent'])

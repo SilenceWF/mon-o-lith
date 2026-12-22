@@ -333,7 +333,7 @@ class NotificationPreferencesTest extends TestCase
     {
         $nobody = $this->makeUser([], ['locale' => 'en']);
 
-        $this->assertSame(['company' => ['announcement']], Kinds::for($nobody));
+        $this->assertSame(['company' => ['app_alert', 'announcement']], Kinds::for($nobody));
         Livewire::actingAs($nobody)->test(NotificationSettings::class)->assertSee('Announcements')->assertDontSee('A visitor has arrived')->assertDontSee('My reminders');
         $this->assertCount(count(Kinds::all()), collect(Kinds::for($this->makeUser(['admin'])))->flatten(), 'an administrator holds every permission');
     }

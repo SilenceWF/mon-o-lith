@@ -34,6 +34,13 @@ would do; **Enter** does it. Words can be English or Greek, in any case and with
 | `room tomorrow 14:00-15:30` · `αίθουσα αύριο 10:00` | opens *Find a room* already filled in |
 | `new board Q1 planning` · `νέος πίνακας Προγραμματισμός` | creates a personal board and opens it |
 | `take laptop` · `return laptop` · `παρε προβολέας` | opens Equipment with the search filled in |
+| `office` · `remote tomorrow` · `away on friday` · `γραφείο αύριο` · `τηλεργασία` | says where you work that day ([Where I work](PRESENCE.md)) |
+| `who is in` · `ποιοι είναι στο γραφείο` | the colleagues who said they are in the office today |
+| `i'm here` · `check in room` · `είμαι εδώ` | checks you in to your meeting's room |
+| `pause` · `mute 4h` · `pause phone until tomorrow morning` · `resume` · `παύση` | holds back phone notifications (they wait in the bell) |
+| `daily summary on` · `digest off` | switches the daily email summary |
+| `new starter` · `where i work` · `notification settings` | opens that page (the first only for people who run onboarding) |
+| `expect visitor Carl from Cables tomorrow until friday` | a visitor for several days (a pass) |
 | `dark` · `light` · `pastel` · `style cartoon` · `language el` · `ελληνικά` | switches theme, style or language |
 
 ## Booking and visitors, in detail
@@ -63,7 +70,7 @@ would do; **Enter** does it. Words can be English or Greek, in any case and with
 
 * Only people who may use the thing are offered it: no planner permission, no `todo`; no board permission, no `new board`.
 * Plain searching never leaves the browser. A line is sent to the server only when it starts with one of the verbs above
-  (or is a setting word such as `dark`), so ordinary typing costs nothing.
+  (or is one of the whole-line commands, such as `dark` or `who is in`), so ordinary typing costs nothing.
 * The browser only says *which* suggestion was chosen. The server reads the line again and decides what to create, so a
   forged request cannot create anything the typed line would not.
 * Limits: 500 open to-dos, 200 coming reminders per person (the same as the planner pages).

@@ -8,6 +8,20 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.11 (2026-12-22)
+
+### Added
+- **Connected apps:** the company's other apps can show a person in the Hub that something waits for them there, through a signed endpoint (`POST /integrations/alerts`), set up in
+  *Administration → Settings → Connected apps*. The notice (title, date, link) shows under the header, in My day, in the bell once and in the daily summary; *Not today* closes it until tomorrow; it
+  is deleted when the app says so, or 14 days after the app last confirmed it. The training system ([edu-cate-ees](https://github.com/SilenceWF/edu-cate-ees)) sends "training is due" notices this way.
+  [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)
+- **Daily email summary** (off until a person switches it on): once a day from their chosen hour, what arrived in the bell and is unread, and what other apps say waits; nothing when there is nothing to say.
+  Weekdays only by default. New scheduled job `notifications:digest`.
+- **More from the ⌘K box:** `office` / `remote tomorrow` / `away friday`, `who is in`, `i'm here` (room check-in), `pause` / `mute 4h` / `resume`, `daily summary on/off`, `new starter`, `where i work`,
+  `notification settings`, and `expect visitor … tomorrow until friday` (a pass for several days). English and Greek.
+- New notification kind *Notices from other apps* (bell and phone). Privacy notice, *My data*, anonymising and backups cover the notices.
+- Migration `0001_08_20` (`connected_apps`, `app_alerts`): run `php artisan migrate` after updating.
+
 ## 0.1.10 (2026-12-22)
 
 ### Added

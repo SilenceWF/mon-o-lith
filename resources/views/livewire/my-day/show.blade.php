@@ -36,7 +36,7 @@
                                     @if ($e['time']){{ $e['time'] }}@if ($e['until'])<span class="block text-xs font-semibold text-ink/65">{{ $e['until'] }}</span>@endif
                                     @else<span class="text-ink/50" aria-hidden="true">{!! icon_svg($e['icon'], 'mx-auto size-6') !!}</span>@endif
                                 </div>
-                                <a href="{{ $e['url'] }}" wire:navigate class="min-w-0 flex-1">
+                                <a href="{{ $e['url'] }}" @if (str_starts_with($e['url'], url('/'))) wire:navigate @endif class="min-w-0 flex-1">
                                     <span class="flex items-center gap-2"><span class="truncate font-bold">{{ $e['title'] }}</span>
                                         @if ($e['time'])<span class="text-brand" aria-hidden="true">{!! icon_svg($e['icon'], 'size-4') !!}</span>@endif</span>
                                     @if (! empty($e['detail']) || ! empty($e['detail2']))

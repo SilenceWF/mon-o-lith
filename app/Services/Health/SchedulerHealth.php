@@ -31,6 +31,7 @@ class SchedulerHealth
         'visitors:purge' => 86400,
         'presence:purge' => 86400,
         'privacy:prune' => 86400,
+        'notifications:digest' => 3600,
         'privacy:anonymise-leavers' => 86400,
         'assets:remind-deadlines' => 86400,
         'hub:backup' => 86400,

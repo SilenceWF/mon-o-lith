@@ -2,6 +2,7 @@
 
 namespace App\Services\Privacy;
 
+use App\Models\AppAlert;
 use App\Models\AssetLoan;
 use App\Models\AuditLog;
 use App\Models\Board;
@@ -63,6 +64,7 @@ class PersonalData
                 'first_day' => $o->start_date->format('Y-m-d'), 'finished' => $when($o->completed_at),
                 'steps' => $o->items->map(fn ($i) => ['step' => $i->label(), 'due' => $i->due_on->format('Y-m-d'), 'done' => $when($i->done_at)])->all(),
             ])->all(),
+            'notices_from_other_apps' => AppAlert::with('app:id,name')->where('user_id', $user->id)->orderBy('id')->get()->map(fn (AppAlert $a) => ['from' => $a->app?->name, 'notice' => $a->heading(), 'due' => $a->due_on?->format('Y-m-d'), 'received' => $when($a->created_at)])->all(),
             'where_you_said_you_work' => Presence::where('user_id', $user->id)->orderBy('on')->get()->map(fn (Presence $p) => ['day' => $p->on->format('Y-m-d'), 'status' => $p->status])->all(),
             'announcements_you_closed' => DB::table('announcement_dismissals')->join('announcements', 'announcements.id', '=', 'announcement_dismissals.announcement_id')->where('announcement_dismissals.user_id', $user->id)
                 ->orderBy('dismissed_at')->get(['announcements.title', 'announcement_dismissals.dismissed_at'])->map(fn ($r) => ['title' => loc(json_decode($r->title, true)), 'at' => $r->dismissed_at])->all(),

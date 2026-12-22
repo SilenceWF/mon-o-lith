@@ -9,6 +9,7 @@ use App\Models\Reminder;
 use App\Models\Todo;
 use App\Models\User;
 use App\Models\Visitor;
+use App\Services\Alerts\Alerts;
 use App\Services\Assets\Deadlines;
 use App\Services\Assets\Equipment;
 use App\Services\Rooms\Bookings;
@@ -114,12 +115,16 @@ class MyDay
 
         // What waits for my decision (only shown on today: it is not about a day).
         if ($isToday) {
+            foreach (app(Alerts::class)->openFor($me) as $alert) {
+                $decisions[] = ['kind' => 'alert', 'time' => null, 'until' => null, 'title' => $alert->heading(), 'detail' => $alert->app->name.($alert->due_on ? ' · '.__('integrations.banner.due', ['date' => $alert->due_on->format('d/m')]) : ''),
+                    'url' => $alert->url ?: route('home'), 'icon' => 'bx-bell', 'tone' => $alert->isOverdue($date) ? 'bad' : 'warn'];
+            }
             $pending = app(Bookings::class)->pendingFor($me);
             foreach ($pending->take(5) as $b) {
                 $decisions[] = ['kind' => 'approval', 'time' => null, 'until' => null, 'title' => $b->title, 'detail' => $b->owner?->name.' · '.$b->room->label().' · '.local_dt($b->starts_at, 'd/m H:i'),
                     'url' => route('rooms.approvals'), 'icon' => 'bx-check-shield', 'tone' => 'warn'];
             }
-            $more = $pending->count() - count($decisions);
+            $more = $pending->count() - count(array_filter($decisions, fn ($d) => $d['kind'] === 'approval'));
             if ($more > 0) {
                 $decisions[] = ['kind' => 'approval', 'time' => null, 'until' => null, 'title' => __('myday.more_requests', ['count' => $more]), 'detail' => null, 'url' => route('rooms.approvals'), 'icon' => 'bx-check-shield', 'tone' => 'warn'];
             }

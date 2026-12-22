@@ -196,6 +196,9 @@
             </ul>
         </section>
 
+        {{-- The company's other apps that may show notices here --}}
+        <livewire:admin.connected-apps />
+
         {{-- Company pack --}}
         @if ($canInstallPack)
             <section class="card lg:col-span-2" id="pack" aria-labelledby="pack-title">

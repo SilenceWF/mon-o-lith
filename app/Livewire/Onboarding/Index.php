@@ -21,6 +21,9 @@ class Index extends Component
     public function mount(Onboardings $onboardings): void
     {
         $this->allowed($onboardings);
+        if (request()->boolean('start') && $onboardings->canManage(auth()->user())) {
+            $this->openStart($onboardings); // "new starter" from the ⌘K box
+        }
     }
 
     private function allowed(Onboardings $onboardings): void

@@ -41,6 +41,7 @@ final class Kinds
             'asset_overdue' => ['group' => 'equipment', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => true, 'needs' => 'assets.use'],
             'asset_deadline' => ['group' => 'equipment', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => true, 'needs' => 'assets.manage'],
             'board_comment' => ['group' => 'boards', 'bell' => true, 'push' => false, 'mail' => null, 'essential' => false, 'needs' => 'boards.view'],
+            'app_alert' => ['group' => 'company', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => false, 'needs' => null],
             'announcement' => ['group' => 'company', 'bell' => true, 'push' => true, 'mail' => null, 'essential' => false, 'needs' => null],
         ];
     }
