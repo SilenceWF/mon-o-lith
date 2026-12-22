@@ -16,6 +16,19 @@ Open source under the Apache-2.0 licence, in English and Greek, for a company of
 apps and wants to run it itself: your server, your data, no subscription. It is young: complete enough to run a company on, and
 still changing, so please read the [changelog](CHANGELOG.md) before you update.
 
+## Try it in a minute
+
+You need [Docker](https://docs.docker.com/get-docker/). One command starts the Hub with a fictional company (Helios Foods), with bookings, a visitor, a banner and a new starter already in it:
+
+```bash
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/silencewf/mon-o-lith-demo
+```
+
+Open http://localhost:8000 and sign in as `admin@helios-foods.example` with the password `password` (also `manager@`, `employee@`, `auditor@`, `reception@` at the same address). It starts in English; `-e DEMO_LOCALE=el` opens it in Greek, and nothing is kept when you stop it.
+Everything in it is fictional and the password is known to everybody, so keep it on your own computer, as the command does. No Docker? [docs/INSTALL.md](docs/INSTALL.md) has the same in four lines of PHP.
+
+**For a real server:** download the **release zip** from the [releases page](https://github.com/SilenceWF/mon-o-lith/releases) (PHP 8.3 and a web server, no Composer or Node) or use the Docker image; both are explained in [docs/INSTALL.md](docs/INSTALL.md).
+
 ## Features
 
 - **One page, no refreshes:** pages change in place (the background, top bar and dock stay), and what other people change shows up by itself: a booking made by a colleague appears on your calendar within seconds.
@@ -65,9 +78,9 @@ still changing, so please read the [changelog](CHANGELOG.md) before you update.
 
 Visitors (not signed in) see the open front door: [docs/screenshots/guest-home.jpg](docs/screenshots/guest-home.jpg). Screenshots show the fictional demo company.
 
-## Quick start (local, about 2 minutes)
+## Quick start from source (local, about 2 minutes)
 
-Requirements: PHP 8.3+ with `intl`, `zip`, `xml`, `gd`, `mbstring`, `fileinfo`, `pdo_sqlite` (or `pdo_mysql`); Composer; Node 20+. **Admin → Settings → System check** lists anything missing.
+Without Composer and Node, use the release zip ([docs/INSTALL.md](docs/INSTALL.md)). From source you need PHP 8.3+ with `intl`, `zip`, `xml`, `gd`, `mbstring`, `fileinfo`, `pdo_sqlite` (or `pdo_mysql`); Composer; Node 20+. **Admin → Settings → System check** lists anything missing.
 
 ```bash
 git clone https://github.com/SilenceWF/mon-o-lith.git && cd mon-o-lith

@@ -16,6 +16,8 @@ first step. Allow about 30 minutes for a first try on your own computer, and an 
 
 ## 1. Install the Hub (5 minutes)
 
+No Composer or Node on your server? Use the **release zip** instead of the steps below: [INSTALL.md](INSTALL.md). Just curious? [The demo in one Docker command](INSTALL.md#1-try-it-in-a-minute-docker).
+
 ```bash
 git clone https://github.com/SilenceWF/mon-o-lith.git && cd mon-o-lith
 ```

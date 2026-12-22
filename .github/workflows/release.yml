@@ -1,0 +1,142 @@
+name: Release
+
+# Push a tag such as v0.1.10 (the top of CHANGELOG.md must be that version) and this builds
+#   - the release zip with its checksum (no Composer or Node needed to install it),
+#   - the Docker images ghcr.io/<owner>/mon-o-lith (production) and ghcr.io/<owner>/mon-o-lith-demo (try it in a minute),
+# and publishes a GitHub release with the zip, the checksum and the notes from the changelog.
+# Started by hand ("Run workflow") it builds and tries out all of that and publishes nothing.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 object ids, which actions/checkout cannot fetch: plain git does it (see ci.yml).
+      - name: Check out the code
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, zip, gd, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag and the changelog agree
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(sed -n 's/^## \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' CHANGELOG.md | head -n 1)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME but the newest version in CHANGELOG.md is $version." >&2
+            exit 1
+          fi
+      - name: Build and try out the zip
+        run: scripts/build-release.sh dist --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/*
+          if-no-files-found: error
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
+      - name: Build the demo image and try it
+        run: |
+          docker build --target demo -t mon-o-lith-demo:test .
+          docker run -d --name demo -p 8000:8000 mon-o-lith-demo:test
+          scripts/smoke-demo.sh http://127.0.0.1:8000 180 || { docker logs demo; exit 1; }
+          docker rm -f demo
+      - name: Build the production image
+        run: docker build -t mon-o-lith:test .
+      - name: Names for the published images
+        if: startsWith(github.ref, 'refs/tags/v')
+        id: names
+        run: |
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          version="${GITHUB_REF_NAME#v}"
+          echo "prod=ghcr.io/$owner/mon-o-lith" >> "$GITHUB_OUTPUT"
+          echo "demo=ghcr.io/$owner/mon-o-lith-demo" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+        if: startsWith(github.ref, 'refs/tags/v')
+      - uses: docker/setup-buildx-action@v3
+        if: startsWith(github.ref, 'refs/tags/v')
+      - uses: docker/login-action@v3
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the production image
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.names.outputs.prod }}:${{ steps.names.outputs.version }}
+            ${{ steps.names.outputs.prod }}:${{ steps.names.outputs.minor }}
+            ${{ steps.names.outputs.prod }}:latest
+      - name: Publish the demo image
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: demo
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.names.outputs.demo }}:${{ steps.names.outputs.version }}
+            ${{ steps.names.outputs.demo }}:latest
+
+  publish:
+    needs: [zip, images]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          unzip -p "dist/mon-o-lith-$version.zip" "mon-o-lith-$version/CHANGELOG.md" \
+            | awk -v v="## $version" 'index($0, v) == 1 {on=1; next} on && /^## / {exit} on {print}' > notes.md
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          {
+            echo
+            echo "---"
+            echo "**Install:** unzip \`mon-o-lith-$version.zip\` on a server with PHP 8.3 (no Composer or Node needed) and follow docs/INSTALL.md, or run it with Docker:"
+            echo
+            echo "- Try it in a minute (fictional company, known password, keep it off the network): \`docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/$owner/mon-o-lith-demo:$version\`"
+            echo "- Production image: \`ghcr.io/$owner/mon-o-lith:$version\` (see docker-compose.yml)"
+            echo
+            echo "Check the zip against \`mon-o-lith-$version.zip.sha256\`."
+          } >> notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "mon-o-lith ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag --latest

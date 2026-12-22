@@ -8,6 +8,22 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 Nothing yet.
 
+## 0.1.10 (2026-12-22)
+
+### Added
+- **Release zip:** `mon-o-lith-<version>.zip` (about 40 MB) with the PHP libraries and the built CSS and JavaScript inside, so a server needs **PHP 8.3 and a web server, nothing else** (no Composer, no Node), plus a
+  SHA-256 checksum. Made by `scripts/build-release.sh` from the files in git (a company pack of yours can never end up in it), which also unpacks the zip and proves it runs. [docs/INSTALL.md](docs/INSTALL.md)
+- **Docker images**, for amd64 and arm64, built when a version is tagged: `ghcr.io/<owner>/mon-o-lith` (production, what `docker-compose.yml` builds) and `ghcr.io/<owner>/mon-o-lith-demo`.
+- **Try it in a minute:** `docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/silencewf/mon-o-lith-demo` starts one container with SQLite and the fictional company, with bookings, a visitor, a contractor's pass, a banner,
+  colleagues in the office, a laptop on loan and a new starter's checklist already in it (`DEMO_LOCALE=el` for Greek). The same without Docker: `php artisan hub:demo --sample`.
+- `php artisan hub:demo` sets up the fictional company and **refuses a Hub that already has a company or people**, because the demo's people share a well-known password.
+- **Release workflow** (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` builds the zip and the images, tries the demo over HTTP and publishes a GitHub release with notes from the changelog. [docs/RELEASING.md](docs/RELEASING.md)
+- CI now also builds both images and tries the demo on every push to `main` and every pull request.
+
+### Changed
+- The Dockerfile has three stages (`base`, `demo`, `runtime`); the last one is the production image on purpose, so that a plain `docker build .` and `docker-compose.yml` never make the demo (a test guards this).
+- The README starts with "Try it in a minute"; the quick start says "from source".
+
 ## 0.1.9 (2026-12-22)
 
 ### Added

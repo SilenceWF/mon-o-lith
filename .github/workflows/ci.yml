@@ -38,3 +38,21 @@ jobs:
           php artisan migrate --force
           php artisan pack:install packs/_skeleton --validate-only
           php artisan pack:install packs/demo --validate-only
+
+  # The Docker images are built and the demo is tried out, so that a change that breaks them is noticed here and not on the day of a release.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
+      - name: Build the demo image and try it
+        run: |
+          docker build --target demo -t mon-o-lith-demo:ci .
+          docker run -d --name demo -p 8000:8000 mon-o-lith-demo:ci
+          scripts/smoke-demo.sh http://127.0.0.1:8000 180 || { docker logs demo; exit 1; }
+      - name: Build the production image
+        run: docker build -t mon-o-lith:ci .
