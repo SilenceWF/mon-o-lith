@@ -56,3 +56,31 @@ jobs:
           scripts/smoke-demo.sh http://localhost:8000 180 || { docker logs demo; exit 1; }
       - name: Build the production image
         run: docker build -t mon-o-lith:ci .
+
+  # The release zip is built (and unpacked, migrated and tried) on every push too, and kept for a week as a download:
+  # open the run on GitHub, "Artifacts". The real release is made by release.yml when a version is tagged.
+  release-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, zip, gd, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: scripts/build-release.sh dist --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-zip
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+

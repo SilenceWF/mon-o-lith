@@ -39,4 +39,4 @@ Needs git, PHP 8.3, Composer, Node and `zip`, and a clean checkout (`ALLOW_DIRTY
 
 * *"The tag is v… but the newest version in CHANGELOG.md is …"*: the changelog was not updated for the version, or the tag has a typo. Delete the tag (`git push origin :refs/tags/vX.Y.Z`), fix, tag again.
 * *The image push is refused*: the workflow needs the repository setting *Settings → Actions → General → Workflow permissions* to allow writes (the workflow asks for `packages: write` and `contents: write`).
-* A Dockerfile change that breaks the image is caught earlier: CI builds both images and tries the demo on every push to `main` and every pull request.
+* A Dockerfile change that breaks the image is caught earlier: CI builds both images and tries the demo on every push to `main` and every pull request, and builds the zip too (download it from the run's *Artifacts*, kept for a week, to try a build before tagging).
