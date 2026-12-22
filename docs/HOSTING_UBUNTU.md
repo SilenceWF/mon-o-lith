@@ -84,14 +84,18 @@ Remove what only makes sense on the Windows computer (cached settings and views 
 sudo rm -f bootstrap/cache/*.php storage/framework/views/*.php public/hot
 ```
 
-Code readable by the web server, data writable by it, nothing for anyone else:
+Owned by `root` with the web server's group, data writable by the web server, and the settings, data and company pack closed to other accounts:
 
 ```bash
-sudo chown -R root:www-data . && sudo chmod -R u=rwX,g=rX,o= .
+sudo chown -R root:www-data .
 ```
 
 ```bash
 sudo chown -R www-data:www-data storage bootstrap/cache database
+```
+
+```bash
+sudo chmod -R o= .env storage database packs
 ```
 
 Set the new address and production mode:
@@ -214,7 +218,7 @@ cd /var/www/mon-o-lith && sudo -u www-data php artisan hub:backup
 ```
 
 Then unpack the new [release zip](INSTALL.md#2-the-release-zip) next to the folder, copy over `.env`, `storage/`, `database/database.sqlite` and your
-`packs/<company>`, repeat the permission commands of step 3, run `php artisan migrate --force` and `hub:sync-roles`, and swap the folders.
+`packs/<company>`, repeat the ownership commands of step 3, run `php artisan migrate --force` and `hub:sync-roles`, and swap the folders.
 
 ## MySQL instead of SQLite
 
