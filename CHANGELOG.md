@@ -6,6 +6,9 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 ## Unreleased
 
+### Changed
+- The Connected apps card names the Hub's own address as such, and shows each app's address once it has sent a notice.
+
 ### Added
 - **Connected apps** say why they refused a call (wrong secret, switched off, clocks apart, unknown id), so a connection that does not work can be fixed without guessing. The caller is still told nothing.
 

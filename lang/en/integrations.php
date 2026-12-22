@@ -3,8 +3,9 @@
 return [
     'title' => 'Connected apps',
     'lead' => 'The company\'s other apps (training, expenses…) can tell a person here that something waits for them there. Each connection has its own secret; type the address and the secret into the other app\'s settings.',
-    'endpoint' => 'Address for the other app',
-    'endpoint_hint' => 'The Hub\'s address. The other app adds the rest itself.',
+    'endpoint' => 'This Hub\'s address (type it into the other app)',
+    'endpoint_hint' => 'From APP_URL in the Hub\'s .env. The other app\'s own address is set in that app, not here.',
+    'app_address' => 'The app is at:',
     'name' => 'Name',
     'name_hint' => 'Shown next to its notices, for example Training.',
     'key' => 'Short id',

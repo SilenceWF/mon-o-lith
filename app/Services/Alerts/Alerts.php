@@ -239,7 +239,10 @@ class Alerts
                 report($e);
             }
         }
-        $app->forceFill(['last_synced_at' => now(), 'last_result' => $result])->save();
+        // Where the app lives, as its own links say (for the card). Kept when a call lists nothing.
+        $link = collect($alerts)->pluck('url')->filter()->first();
+        $address = $link ? parse_url($link, PHP_URL_SCHEME).'://'.parse_url($link, PHP_URL_HOST).(($port = parse_url($link, PHP_URL_PORT)) ? ':'.$port : '') : ($app->last_result['address'] ?? null);
+        $app->forceFill(['last_synced_at' => now(), 'last_result' => $result + ['address' => $address]])->save();
         if ($result['created'] + $result['removed'] > 0) {
             Audit::log('integration.alerts_synced', $app, ['key' => $app->key, 'created' => $result['created'], 'removed' => $result['removed'], 'unknown' => $result['unknown']]);
         }

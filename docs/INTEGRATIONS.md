@@ -9,6 +9,9 @@ Training evidence and ISO 27001 records stay in the training system.
 
 ## Set it up (5 minutes)
 
+Two addresses are involved, each set in its own `.env` as `APP_URL`: the **Hub's** (for example `https://hub.company.local`, typed into the other
+app) and the **other app's** (for example `https://training.company.local`, where the notice's link leads).
+
 1. **In the Hub:** *Administration → Settings → Connected apps*: give a name (`Training`) and press **Connect**. Copy the secret: it is
    shown once.
 2. **In the other app** (edu-cate-ees: *Admin → Settings → Hub alerts*): type the Hub's address, the same short id (`training`) and the

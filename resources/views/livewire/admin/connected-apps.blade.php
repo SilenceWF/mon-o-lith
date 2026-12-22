@@ -29,6 +29,9 @@
                         <span @class(['tag', '!bg-ok/15 !text-ok' => $app->enabled])>{{ __($app->enabled ? 'integrations.enabled' : 'integrations.disabled') }}</span></p>
                     <p class="text-sm text-ink/75">{{ $app->last_synced_at ? __('integrations.last', ['when' => local_dt($app->last_synced_at, 'd/m/Y H:i'), 'matched' => $app->last_result['matched'] ?? 0, 'unknown' => $app->last_result['unknown'] ?? 0]) : __('integrations.never') }}
                         · {{ trans_choice('integrations.open_notices', $app->alerts_count, ['count' => $app->alerts_count]) }}</p>
+                    @if ($address = $app->last_result['address'] ?? null)
+                        <p class="text-sm text-ink/75">{{ __('integrations.app_address') }} <code class="break-all" translate="no">{{ $address }}</code></p>
+                    @endif
                     @if ($refusal = $refusals[$app->id])
                         <p class="mt-1 text-sm font-bold text-bad">{{ __('integrations.refused.'.$refusal['reason'], ['when' => local_dt($refusal['at'], 'd/m/Y H:i'), 'minutes' => $refusal['minutes']]) }}</p>
                     @endif

@@ -288,6 +288,15 @@ class ConnectedAppsTest extends TestCase
         $card()->assertDontSee('minutes apart')->assertDontSee('the secret does not match');
     }
 
+    public function test_the_card_shows_where_the_app_is_as_its_links_say(): void
+    {
+        $admin = $this->makeUser(['admin'], ['locale' => 'en']);
+        $this->send(['mode' => 'replace', 'alerts' => [$this->alert(over: ['url' => 'https://training.company.example:8443/start?x=1'])]])->assertOk()->assertJsonMissingPath('address');
+        $this->send(['mode' => 'merge', 'alerts' => []])->assertOk();
+
+        Livewire::actingAs($admin)->test(ConnectedApps::class)->assertSee('https://training.company.example:8443')->assertDontSee('/start?x=1');
+    }
+
     public function test_rotating_the_secret_stops_the_old_one(): void
     {
         $this->app_();
