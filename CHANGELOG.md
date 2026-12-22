@@ -6,10 +6,15 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.12 (2026-12-22)
+
 ### Changed
 - The Connected apps card names the Hub's own address as such, and shows each app's address once it has sent a notice.
 
 ### Added
+- **Hosting on Ubuntu** ([docs/HOSTING_UBUNTU.md](docs/HOSTING_UBUNTU.md)): nginx and PHP-FPM, including how to move a Windows (Laragon) install there as it is, with its company pack and data.
 - **Connected apps** say why they refused a call (wrong secret, switched off, clocks apart, unknown id), so a connection that does not work can be fixed without guessing. The caller is still told nothing.
 
 ### Fixed

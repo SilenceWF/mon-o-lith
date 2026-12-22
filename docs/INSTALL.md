@@ -51,7 +51,7 @@ For a server (or your own computer) with **PHP 8.3** and the extensions `intl`, 
    **For your company:** make a pack (`php artisan pack:new`, see [QUICKSTART.md](QUICKSTART.md)) and `php artisan pack:install packs/<yours>`.
 
 4. **On a server**, point the web server's document root at the `public` folder, make `storage` and `bootstrap/cache` writable by the web server's user, run `php artisan schedule:run` every minute (cron or Windows
-   Task Scheduler), set `APP_URL` in `.env` to the address people use, and use HTTPS. Windows with Laragon: [HOSTING_WINDOWS.md](HOSTING_WINDOWS.md). `php artisan hub:doctor` lists anything that is missing.
+   Task Scheduler), set `APP_URL` in `.env` to the address people use, and use HTTPS. Windows with Laragon: [HOSTING_WINDOWS.md](HOSTING_WINDOWS.md). Ubuntu with nginx, or moving a Windows install there: [HOSTING_UBUNTU.md](HOSTING_UBUNTU.md). `php artisan hub:doctor` lists anything that is missing.
 
 **Updating:** unpack the new zip next to the old one, copy over `.env`, `storage/` and `database/database.sqlite` (or keep the MySQL database), your `packs/<yours>`, then `php artisan migrate --force` and
 `php artisan hub:sync-roles`. Take a backup first (`php artisan hub:backup`, see [BACKUP.md](BACKUP.md)) and read the [changelog](../CHANGELOG.md).
