@@ -16,6 +16,20 @@ Training evidence and ISO 27001 records stay in the training system.
 
 After that the training system sends the whole list every hour, and right away when somebody finishes a step.
 
+## If the other app says the Hub refused the call
+
+Look at the connection's card in *Connected apps* and press the test button in the other app again:
+
+| The card says | Do this |
+|---|---|
+| the secret does not match | **New secret**, paste it in the other app, **save** there, test again |
+| the connection is switched off | **Switch on** |
+| the clocks are some minutes apart | set the time on both servers (NTP) |
+| a call came with an id that is not connected here | use the same short id on both sides |
+| nothing at all (still "Not heard from yet") | the other app's address points to a different Hub or copy of it |
+
+The other app is told only that it was refused; the reason is shown to administrators here and kept for a week.
+
 ## What the person sees
 
 * A notice under the header on every page: title, app, "due by …" (red once overdue) and a link. *Not today* closes it until tomorrow.

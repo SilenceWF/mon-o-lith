@@ -268,6 +268,26 @@ class ConnectedAppsTest extends TestCase
         $this->assertStringNotContainsString($secret, json_encode(AuditLog::all()->pluck('metadata')));
     }
 
+    public function test_the_card_says_why_a_call_was_refused_until_one_succeeds(): void
+    {
+        app()->setLocale('en');
+        $payload = ['mode' => 'merge', 'alerts' => []];
+        $admin = $this->makeUser(['admin'], ['locale' => 'en']);
+        $card = fn () => Livewire::actingAs($admin)->test(ConnectedApps::class);
+
+        $this->send($payload, secret: 'not-the-secret-at-all')->assertStatus(401)->assertExactJson(['error' => 'unauthorised']);
+        $card()->assertSee('the secret does not match');
+
+        $this->send($payload, at: now()->timestamp - 900)->assertStatus(401);
+        $card()->assertSee('15 minutes apart');
+
+        $this->send($payload, key: 'dryfo-learning')->assertStatus(401);
+        $card()->assertSee('with the id "dryfo-learning"');
+
+        $this->send($payload)->assertOk();
+        $card()->assertDontSee('minutes apart')->assertDontSee('the secret does not match');
+    }
+
     public function test_rotating_the_secret_stops_the_old_one(): void
     {
         $this->app_();

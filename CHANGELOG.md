@@ -6,7 +6,11 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 ## Unreleased
 
+### Added
+- **Connected apps** say why they refused a call (wrong secret, switched off, clocks apart, unknown id), so a connection that does not work can be fixed without guessing. The caller is still told nothing.
+
 ### Fixed
+- The **Copy** button for a new secret no longer shows a tick when the browser could not copy it (plain `http` on another name); it selects the text instead.
 - **Administration tabs:** the glass panel behind them stopped part-way and the last tabs floated outside it, with a scrollbar underneath. They now wrap onto a second line on wide screens, and on phones they
   swipe sideways with the current one in view.
 - The same defect in the dialogs that scroll (new board, board settings and help, equipment forms) and in the scrolling tables (audit trail, Microsoft 365 lists, equipment history, rooms): the panel now stays put

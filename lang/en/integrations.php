@@ -25,6 +25,13 @@ return [
     'last' => 'Last heard from :when: :matched people, :unknown unknown addresses.',
     'never' => 'Not heard from yet.',
     'open_notices' => '{0} no open notices|{1} :count open notice|[2,*] :count open notices',
+    'refused' => [
+        'secret' => 'Refused a call on :when: the secret does not match. Press "New secret", paste it in the other app and save it there.',
+        'disabled' => 'Refused a call on :when: this connection is switched off.',
+        'clock' => 'Refused a call on :when: the two computers\' clocks are :minutes minutes apart.',
+        'unreadable' => 'Refused a call on :when: the stored secret cannot be read (was APP_KEY changed?). Make a new one.',
+        'unknown' => 'A call came on :when with the id ":id", which is not connected here.',
+    ],
     'errors' => [
         'name' => 'Give the app a name (up to 80 characters).',
         'key' => 'The id may have lower-case letters, digits and dashes (2 to 40).',

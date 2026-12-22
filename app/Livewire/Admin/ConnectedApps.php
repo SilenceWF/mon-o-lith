@@ -61,12 +61,15 @@ class ConnectedApps extends Component
         $this->secretFor = $app->name;
     }
 
-    public function render()
+    public function render(Alerts $alerts)
     {
         $this->allow('settings.manage');
+        $apps = ConnectedApp::withCount(['alerts' => fn ($q) => $q->where('expires_at', '>', now())])->orderBy('name')->get();
 
         return view('livewire.admin.connected-apps', [
-            'apps' => ConnectedApp::withCount(['alerts' => fn ($q) => $q->where('expires_at', '>', now())])->orderBy('name')->get(),
+            'apps' => $apps,
+            'refusals' => $apps->mapWithKeys(fn (ConnectedApp $app) => [$app->id => $alerts->refusal($app)]),
+            'unknownCall' => $alerts->unknownCall(),
             'hubUrl' => rtrim((string) config('app.url'), '/'),
         ]);
     }

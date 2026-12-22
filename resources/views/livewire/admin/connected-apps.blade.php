@@ -11,10 +11,14 @@
             <p class="text-sm">{{ __('integrations.secret_once') }}</p>
             <div class="mt-2 flex flex-wrap items-center gap-2" x-data="{ copied: false }">
                 <code class="break-all rounded-lg bg-surface px-2 py-1 font-mono text-sm" translate="no" x-ref="s">{{ $secret }}</code>
-                <button type="button" class="btn btn-sm" x-on:click="navigator.clipboard?.writeText($refs.s.textContent); copied = true">{!! icon_svg('bx-copy', 'size-4') !!}{{ __('integrations.copy') }}</button>
+                <button type="button" class="btn btn-sm" x-on:click="navigator.clipboard ? navigator.clipboard.writeText($refs.s.textContent).then(() => copied = true) : getSelection().selectAllChildren($refs.s)">{!! icon_svg('bx-copy', 'size-4') !!}{{ __('integrations.copy') }}</button>
                 <span class="text-sm font-bold text-ok" x-show="copied" x-cloak>✓</span>
             </div>
         </div>
+    @endif
+
+    @if ($unknownCall)
+        <p class="mt-4 text-sm font-bold text-bad" role="status">{{ __('integrations.refused.unknown', ['when' => local_dt($unknownCall['at'], 'd/m/Y H:i'), 'id' => $unknownCall['key']]) }}</p>
     @endif
 
     <ul class="mt-4 space-y-2">
@@ -25,6 +29,9 @@
                         <span @class(['tag', '!bg-ok/15 !text-ok' => $app->enabled])>{{ __($app->enabled ? 'integrations.enabled' : 'integrations.disabled') }}</span></p>
                     <p class="text-sm text-ink/75">{{ $app->last_synced_at ? __('integrations.last', ['when' => local_dt($app->last_synced_at, 'd/m/Y H:i'), 'matched' => $app->last_result['matched'] ?? 0, 'unknown' => $app->last_result['unknown'] ?? 0]) : __('integrations.never') }}
                         · {{ trans_choice('integrations.open_notices', $app->alerts_count, ['count' => $app->alerts_count]) }}</p>
+                    @if ($refusal = $refusals[$app->id])
+                        <p class="mt-1 text-sm font-bold text-bad">{{ __('integrations.refused.'.$refusal['reason'], ['when' => local_dt($refusal['at'], 'd/m/Y H:i'), 'minutes' => $refusal['minutes']]) }}</p>
+                    @endif
                 </div>
                 <div class="flex flex-wrap gap-1">
                     <button type="button" class="btn-ghost btn-sm" wire:click="toggle({{ $app->id }})">{{ __($app->enabled ? 'integrations.turn_off' : 'integrations.turn_on') }}</button>

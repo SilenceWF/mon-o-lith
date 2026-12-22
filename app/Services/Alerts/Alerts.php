@@ -9,6 +9,7 @@ use App\Notifications\AppAlertRaised;
 use App\Services\Audit;
 use App\Services\Rooms\Zone;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,6 +32,8 @@ class Alerts
 
     /** Calls older or newer than this are refused (a captured call cannot be replayed later). */
     public const CLOCK_SKEW = 300;
+
+    private const UNKNOWN_CALL = 'integrations.unknown_call';
 
     // ── Connections ───────────────────────────────────────────────────────────────────
 
@@ -62,6 +65,7 @@ class Alerts
     {
         $secret = $this->newSecret();
         $app->forceFill(['secret' => Crypt::encryptString($secret)])->save();
+        $this->forgetRefusal($app);
         Audit::log('connected_app.secret_rotated', $app, ['key' => $app->key]);
 
         return $secret;
@@ -70,12 +74,14 @@ class Alerts
     public function setEnabled(ConnectedApp $app, bool $enabled): void
     {
         $app->update(['enabled' => $enabled]);
+        $this->forgetRefusal($app);
         Audit::log($enabled ? 'connected_app.enabled' : 'connected_app.disabled', $app, ['key' => $app->key]);
     }
 
     public function disconnect(ConnectedApp $app): void
     {
         $this->forgetNotifications($app->alerts()->get(['id', 'user_id']));
+        $this->forgetRefusal($app);
         Audit::log('connected_app.removed', $app, ['key' => $app->key]);
         $app->delete();
     }
@@ -93,25 +99,72 @@ class Alerts
         return 'sha256='.hash_hmac('sha256', $timestamp."\n".$body, $secret);
     }
 
-    /** The connection a signed call comes from, or null. The same answer for every reason, so names cannot be probed. */
+    /**
+     * The app behind a signed call, or null. The caller learns nothing about why; the reason is kept for a week so that the
+     * administrators' card can say it (refusal(), unknownCall()).
+     */
     public function authenticate(?string $key, ?string $timestamp, ?string $signature, string $body): ?ConnectedApp
     {
-        if (! $key || ! $signature || ! ctype_digit((string) $timestamp) || abs(now()->timestamp - (int) $timestamp) > self::CLOCK_SKEW) {
+        if (! $key || ! $signature || ! ctype_digit((string) $timestamp) || ! preg_match('/^[a-z0-9][a-z0-9-]{1,39}$/', $key)) {
             return null;
         }
-        $app = ConnectedApp::where('key', $key)->where('enabled', true)->first();
+        $app = ConnectedApp::where('key', $key)->first();
         if (! $app) {
+            Cache::put(self::UNKNOWN_CALL, ['key' => $key, 'at' => now()->toIso8601String()], now()->addDays(7));
+
             return null;
+        }
+        if (! $app->enabled) {
+            return $this->refuse($app, 'disabled');
+        }
+        $off = abs(now()->timestamp - (int) $timestamp);
+        if ($off > self::CLOCK_SKEW) {
+            return $this->refuse($app, 'clock', intdiv($off, 60));
         }
         try {
             $secret = Crypt::decryptString($app->secret);
         } catch (Throwable $e) {
             report($e); // APP_KEY changed: give the app a new secret
 
-            return null;
+            return $this->refuse($app, 'unreadable');
         }
+        if (! hash_equals(self::signature($secret, (int) $timestamp, $body), $signature)) {
+            return $this->refuse($app, 'secret');
+        }
+        $this->forgetRefusal($app);
 
-        return hash_equals(self::signature($secret, (int) $timestamp, $body), $signature) ? $app : null;
+        return $app;
+    }
+
+    /** Why the last call under this app's id was refused: {reason, at, minutes}, or null when the last one was fine. */
+    public function refusal(ConnectedApp $app): ?array
+    {
+        return Cache::get(self::refusalKey($app->key));
+    }
+
+    /** The last call that used an id nothing here is connected as: {key, at}. */
+    public function unknownCall(): ?array
+    {
+        $call = Cache::get(self::UNKNOWN_CALL);
+
+        return $call && ! ConnectedApp::where('key', $call['key'])->exists() ? $call : null;
+    }
+
+    private function refuse(ConnectedApp $app, string $reason, int $minutes = 0): null
+    {
+        Cache::put(self::refusalKey($app->key), ['reason' => $reason, 'at' => now()->toIso8601String(), 'minutes' => $minutes], now()->addDays(7));
+
+        return null;
+    }
+
+    private function forgetRefusal(ConnectedApp $app): void
+    {
+        Cache::forget(self::refusalKey($app->key));
+    }
+
+    private static function refusalKey(string $key): string
+    {
+        return 'integrations.refused.'.$key;
     }
 
     // ── Receiving ─────────────────────────────────────────────────────────────────────
