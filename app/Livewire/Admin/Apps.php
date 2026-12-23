@@ -108,7 +108,7 @@ class Apps extends Component
     {
         $this->allow('apps.manage');
         $app = $this->editId ? HubApp::findOrFail($this->editId) : new HubApp;
-        $kind = $app->exists ? $app->kind : $this->kind;
+        $kind = $this->kindFor($app);
 
         $names = $this->packTexts($this->names);
         if ($names === []) {
@@ -139,6 +139,7 @@ class Apps extends Component
         ]);
 
         $values = [
+            'kind' => $kind,
             'name' => $names,
             'description' => $this->packTexts($this->descriptions) ?: null,
             'icon' => $this->icon,
@@ -154,7 +155,7 @@ class Apps extends Component
         if ($app->exists) {
             $app->update($values);
         } else {
-            $app = HubApp::create($values + ['kind' => $kind, 'key' => $this->key, 'sort_order' => (int) HubApp::max('sort_order') + 1]);
+            $app = HubApp::create($values + ['key' => $this->key, 'sort_order' => (int) HubApp::max('sort_order') + 1]);
         }
 
         Audit::log($before ? 'app.updated' : 'app.created', $app, $before
@@ -232,6 +233,12 @@ class Apps extends Component
             ->all();
     }
 
+    /** A tile for a module stays one, and no other tile turns into one; "coming soon" and "link" may turn into each other. */
+    private function kindFor(HubApp $app): string
+    {
+        return $app->exists && ($app->kind === 'native' || $this->kind === 'native') ? $app->kind : $this->kind;
+    }
+
     private function resetEditor(): void
     {
         $this->reset(['editId', 'key', 'iconQuery', 'url', 'permission']);
@@ -250,7 +257,7 @@ class Apps extends Component
     /** The tile as it is being edited, built in memory, for the live preview. */
     private function preview(): HubApp
     {
-        $kind = $this->editId ? (HubApp::find($this->editId)?->kind ?? $this->kind) : $this->kind;
+        $kind = $this->kindFor($this->editId ? (HubApp::find($this->editId) ?? new HubApp) : new HubApp);
 
         return new HubApp([
             'key' => $this->key, 'kind' => $kind, 'name' => $this->packTexts($this->names) ?: ['en' => '…'],

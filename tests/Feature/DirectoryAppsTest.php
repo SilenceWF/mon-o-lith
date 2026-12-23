@@ -144,6 +144,33 @@ class DirectoryAppsTest extends TestCase
         $this->asVisitor()->get('/')->assertSee('Expenses');
     }
 
+    public function test_a_coming_soon_tile_can_become_a_link_later_and_back(): void
+    {
+        $tile = HubApp::create(['key' => 'expenses', 'kind' => 'soon', 'name' => ['en' => 'Expenses'], 'visibility' => 'public', 'sort_order' => 1]);
+        $page = $this->page();
+
+        $page->call('edit', $tile->id)->assertDontSee('Hub module')->set('kind', 'link')->call('save')->assertHasErrors('url');
+        $page->set('url', 'https://expenses.example.test')->call('save')->assertHasNoErrors();
+        $this->assertSame(['link', 'https://expenses.example.test'], [$tile->fresh()->kind, $tile->fresh()->url]);
+        $this->asVisitor()->get('/')->assertSee('https://expenses.example.test', false);
+
+        $this->actingAs($this->admin);
+        $page->call('edit', $tile->id)->set('kind', 'soon')->call('save')->assertHasNoErrors();
+        $this->assertSame(['soon', null], [$tile->fresh()->kind, $tile->fresh()->url]);
+    }
+
+    public function test_a_module_tile_stays_one_and_no_other_tile_becomes_one(): void
+    {
+        $module = HubApp::create(['key' => 'rooms', 'kind' => 'native', 'name' => ['en' => 'Rooms'], 'sort_order' => 1]);
+        $link = HubApp::create(['key' => 'wiki', 'kind' => 'link', 'name' => ['en' => 'Wiki'], 'url' => 'https://wiki.example.test', 'sort_order' => 2]);
+        $page = $this->page();
+
+        $page->call('edit', $module->id)->set('kind', 'link')->set('url', 'https://elsewhere.example.test')->call('save')->assertHasNoErrors();
+        $this->assertSame(['native', null], [$module->fresh()->kind, $module->fresh()->url]);
+        $page->call('edit', $link->id)->set('kind', 'native')->call('save')->assertHasNoErrors();
+        $this->assertSame('link', $link->fresh()->kind);
+    }
+
     public function test_a_native_tile_can_only_point_at_a_module_that_exists(): void
     {
         $this->page()->call('create')->set('kind', 'native')->set('names.en', 'Ghost')->set('key', 'ghost')->call('save')->assertHasErrors('key');

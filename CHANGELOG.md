@@ -6,7 +6,8 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+- **App tiles:** a "Coming soon" tile can now be changed into a link, and back. Its type buttons were locked, without looking locked.
 
 ## 0.1.12 (2026-12-22)
 

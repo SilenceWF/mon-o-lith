@@ -48,8 +48,9 @@
                     <span class="label">{{ __('directory.apps.kind') }}</span>
                     <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="{{ __('directory.apps.kind') }}">
                         @foreach ($kinds as $k)
-                            @continue($k === 'native' && $nativeModules === [] && $kind !== 'native')
-                            <x-directory.chip :on="$kind === $k" role="radio" aria-checked="{{ $kind === $k ? 'true' : 'false' }}" :disabled="(bool) $editId" wire:click="$set('kind', '{{ $k }}')">{{ __('directory.apps.kinds.'.$k) }}</x-directory.chip>
+                            {{-- A saved tile offers only what it may become: a module tile stays one, the others swap between link and "coming soon". --}}
+                            @continue($editId ? ($k === 'native') !== ($kind === 'native') : $k === 'native' && $nativeModules === [] && $kind !== 'native')
+                            <x-directory.chip :on="$kind === $k" role="radio" aria-checked="{{ $kind === $k ? 'true' : 'false' }}" wire:click="$set('kind', '{{ $k }}')">{{ __('directory.apps.kinds.'.$k) }}</x-directory.chip>
                         @endforeach
                     </div>
                     <span class="hint">{{ __('directory.apps.kind_hint_'.$kind) }}</span>
