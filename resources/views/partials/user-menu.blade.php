@@ -2,7 +2,7 @@
 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
     <button type="button" @click="open = !open" class="flex min-h-10 items-center gap-2 rounded-xl px-1.5 hover:bg-soft/80" :aria-expanded="open">
         <span class="avatar !size-8 !text-xs" aria-hidden="true">{{ $me->initials() }}</span>
-        <span class="sr-only max-w-40 truncate text-sm font-bold lg:not-sr-only lg:inline">{{ $me->name }}</span>
+        <span class="sr-only max-w-40 text-sm font-bold xl:not-sr-only xl:inline-block xl:truncate">{{ $me->name }}</span>
     </button>
     <div x-show="open" x-cloak x-transition.scale.95.origin.top.right.duration.150ms class="glass-strong absolute end-0 z-50 mt-2 w-72 !rounded-2xl p-2">
         <div class="px-3 py-2">
