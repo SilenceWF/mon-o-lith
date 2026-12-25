@@ -49,7 +49,7 @@
     <div class="mx-auto max-w-[1400px] px-3 sm:px-6">
         <main class="has-tabbar min-w-0 flex-1 py-5 sm:py-6">
             @include('partials.flash')
-            @if ($me && $me->can('settings.manage'))@include('partials.health-banner')@endif
+            @if (config('portal.demo.public'))@include('demo.bar')@elseif ($me && $me->can('settings.manage'))@include('partials.health-banner')@endif
             @if ($me)<livewire:announcements.banner />@endif
             @isset($slot){{ $slot }}@else @yield('content')@endisset
 

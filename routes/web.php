@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\SetupController;
 use App\Livewire\Home;
 use App\Livewire\NotificationSettings;
@@ -12,6 +13,10 @@ Route::get('/brand/logo-dark', [BrandController::class, 'logoDark'])->name('bran
 Route::get('/brand/favicon', [BrandController::class, 'favicon'])->name('brand.favicon');
 Route::post('/locale', [AuthController::class, 'locale'])->name('locale');
 Route::post('/theme', [AuthController::class, 'theme'])->name('theme');
+
+// The bar on a public demo (HUB_DEMO_PUBLIC; both answer 404 anywhere else).
+Route::post('/demo/become', [DemoController::class, 'become'])->middleware('throttle:60,1')->name('demo.become');
+Route::post('/demo/restart', [DemoController::class, 'restart'])->middleware('throttle:10,1')->name('demo.restart');
 
 // First run: no company pack installed yet.
 Route::get('/setup', [SetupController::class, 'show'])->name('setup');
