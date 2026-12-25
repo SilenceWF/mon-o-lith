@@ -11,6 +11,7 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
   can look at it as a guest, an administrator, a manager, an employee, the reception or an auditor, and can break what they like: nobody else sees it, and it is deleted when it is not used.
 
 ### Fixed
+- **Top bar:** on windows between about 1000 and 1150 pixels the Hub's name, the search box and the person's name broke onto two lines. They stay on one now, at every width.
 - **App tiles:** a "Coming soon" tile can now be changed into a link, and back. Its type buttons were locked, without looking locked.
 
 ## 0.1.12 (2026-12-22)

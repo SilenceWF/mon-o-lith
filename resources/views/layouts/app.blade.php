@@ -21,17 +21,17 @@
             <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
                 @include('partials.logo', ['size' => 'h-8 sm:h-9'])
                 @if ($hubName && app(\App\Support\Logo::class)->url())
-                    <span class="hidden text-sm font-extrabold tracking-tight text-muted lg:inline">{{ $hubName }}</span>
+                    <span class="hidden whitespace-nowrap text-sm font-extrabold tracking-tight text-muted xl:inline">{{ $hubName }}</span>
                 @endif
             </a>
 
             {{-- ⌘K / Ctrl+K --}}
-            <button type="button" class="chip ms-auto hidden min-w-56 justify-between !rounded-xl !text-muted md:inline-flex" @click="$dispatch('hub:palette')">
-                <span class="flex items-center gap-2">{!! icon_svg('bx-search', 'size-4') !!}{{ __('ui.palette.placeholder') }}</span>
-                <kbd class="rounded bg-soft px-1.5 py-0.5 text-xs font-bold" x-data x-text="navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K'">Ctrl K</kbd>
+            <button type="button" class="chip ms-auto hidden min-w-0 max-w-80 flex-1 justify-between !rounded-xl !text-muted md:inline-flex" @click="$dispatch('hub:palette')">
+                <span class="flex min-w-0 items-center gap-2">{!! icon_svg('bx-search', 'size-4 shrink-0') !!}<span class="truncate">{{ __('ui.palette.placeholder') }}</span></span>
+                <kbd class="shrink-0 whitespace-nowrap rounded bg-soft px-1.5 py-0.5 text-xs font-bold" x-data x-text="navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K'">Ctrl K</kbd>
             </button>
 
-            <div class="ms-auto flex items-center gap-1 md:ms-0">
+            <div class="ms-auto flex shrink-0 items-center gap-1 md:ms-0">
                 <button type="button" class="icon-btn md:hidden" @click="$dispatch('hub:palette')" aria-label="{{ __('ui.palette.open') }}">{!! icon_svg('bx-search', 'size-[18px]') !!}</button>
                 @if ($me)<livewire:notifications />@endif
                 @includeIf('partials.appearance-button')
