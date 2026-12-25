@@ -18,6 +18,7 @@
 /public/hot
 /public/storage
 /storage/*.key
+/storage/demo
 /storage/pail
 /vendor
 Thumbs.db

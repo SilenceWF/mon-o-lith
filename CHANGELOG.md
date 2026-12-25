@@ -6,6 +6,10 @@ All notable changes. The Hub follows [Semantic Versioning](https://semver.org). 
 
 ## Unreleased
 
+### Added
+- **A public demo** ([docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)): with `HUB_DEMO_PUBLIC=true` the Hub can be put on the internet for anybody to try. Every visitor gets a copy of the fictional company,
+  can look at it as a guest, an administrator, a manager, an employee, the reception or an auditor, and can break what they like: nobody else sees it, and it is deleted when it is not used.
+
 ### Fixed
 - **App tiles:** a "Coming soon" tile can now be changed into a link, and back. Its type buttons were locked, without looking locked.
 

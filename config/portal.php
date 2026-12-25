@@ -28,6 +28,17 @@ return [
     // Email + password login. Meant for first setup and testing; production normally uses Microsoft SSO.
     'local_auth' => (bool) env('ENABLE_LOCAL_AUTH', false),
 
+    // A Hub anybody on the internet may try: every visitor gets a copy of the fictional company, to do with as they like.
+    // The database this Hub is configured with is never opened. Never on a real company's Hub. See docs/PUBLIC_DEMO.md.
+    'demo' => [
+        'public' => (bool) env('HUB_DEMO_PUBLIC', false),
+        'dir' => env('HUB_DEMO_DIR') ?: storage_path('demo'),
+        'locale' => env('DEMO_LOCALE', 'en'),
+        'minutes' => (int) env('HUB_DEMO_MINUTES', 120),    // a copy nobody has used for this long is deleted
+        'max' => (int) env('HUB_DEMO_MAX', 200),            // copies at the same time, about 1 MB each
+        'per_hour' => (int) env('HUB_DEMO_PER_HOUR', 20),   // new copies for one address
+    ],
+
     // How open pages learn about changes made by other people:
     //   poll    - the browser asks again every few seconds while the tab is visible (no extra process needed).
     //   reverb  - Laravel Reverb pushes changes (needs the reverb process: `php artisan reverb:start`, or the

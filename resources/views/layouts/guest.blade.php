@@ -12,7 +12,7 @@
             <div class="flex items-center gap-2">@include('partials.theme-toggle')@include('partials.locale')</div>
         </header>
         <main class="flex flex-1 items-center py-10">
-            <div class="w-full">@yield('content')</div>
+            <div class="w-full">@if (config('portal.demo.public') && ! isset($exception) && ! ($bare ?? false))@include('demo.bar')@endif @yield('content')</div>
         </main>
     </div>
 </div>

@@ -27,6 +27,8 @@ docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/silencewf/mon-o-lith-demo
 Open http://localhost:8000 and sign in as `admin@helios-foods.example` with the password `password` (also `manager@`, `employee@`, `auditor@`, `reception@` at the same address). It starts in English; `-e DEMO_LOCALE=el` opens it in Greek, and nothing is kept when you stop it.
 Everything in it is fictional and the password is known to everybody, so keep it on your own computer, as the command does. No Docker? [docs/INSTALL.md](docs/INSTALL.md) has the same in four lines of PHP.
 
+**For anybody on the internet to try:** switch on the public demo, where every visitor gets a copy of the fictional company of their own: [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md).
+
 **For a real server:** download the **release zip** from the [releases page](https://github.com/SilenceWF/mon-o-lith/releases) (PHP 8.3 and a web server, no Composer or Node) or use the Docker image; both are explained in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Features

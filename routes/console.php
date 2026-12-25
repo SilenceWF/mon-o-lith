@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\Schedule;
 
+// A public demo: today's model before the first visitor asks for it, and copies nobody uses any more.
+Schedule::command('hub:demo-model')->everyTenMinutes()->when(fn () => (bool) config('portal.demo.public'));
+
 // Nightly Microsoft 365 directory sync (does nothing until switched on in Admin → Settings).
 Schedule::command('entra:sync')->dailyAt('02:15')->withoutOverlapping();
 
